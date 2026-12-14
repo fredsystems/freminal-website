@@ -53,7 +53,14 @@ describe("links", () => {
     await expect(renderMarkdown("[x](missing.md)")).rejects.toThrow(/does not point at a page/);
   });
 
-  it("leave site-absolute links and fragments alone", async () => {
+  it("pass site paths through the resolver", async () => {
+    const html = await renderMarkdown("[keys](/docs/keybindings/)", {
+      resolveLink: (href) => `/nightly${href}`,
+    });
+    expect(html).toContain('href="/nightly/docs/keybindings/"');
+  });
+
+  it("without a resolver, leave site-absolute links and fragments alone", async () => {
     const html = await renderMarkdown("[a](/download) [b](#top)");
     expect(html).toContain('href="/download"');
     expect(html).toContain('href="#top"');

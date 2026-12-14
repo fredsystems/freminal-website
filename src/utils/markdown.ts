@@ -51,10 +51,11 @@ export type LinkResolver = (href: string) => string | null;
 
 export interface MarkdownOptions {
   /**
-   * Maps a relative link, such as `osc-parsing.md#limits`, to the site URL of
-   * the page it points at, or `null` when the site has no such page. A link
-   * that resolves to nothing fails the build. Without a resolver, every
-   * relative link fails.
+   * Maps a link that is not external or a fragment (a relative link such as
+   * `osc-parsing.md#limits`, or a site path such as `/docs/keybindings/`) to
+   * the site URL of the page it points at, or `null` when the site has no
+   * such page. A link that resolves to nothing fails the build. Without a
+   * resolver, site paths are kept and relative links fail.
    */
   resolveLink?: LinkResolver | undefined;
   /**
@@ -284,12 +285,9 @@ function rehypeSiteMarkup(options: MarkdownOptions) {
           setAttribute(node, "target", "_blank");
           setAttribute(node, "rel", ["noopener", "noreferrer"]);
           node.children.push({ type: "text", value: " " }, visuallyHidden("(opens in a new tab)"));
-        } else if (
-          href !== "" &&
-          !href.startsWith("#") &&
-          !href.startsWith("/") &&
-          !href.startsWith("mailto:")
-        ) {
+        } else if (href.startsWith("/") && options.resolveLink === undefined) {
+          // A site path with nothing to map it is kept as written.
+        } else if (href !== "" && !href.startsWith("#") && !href.startsWith("mailto:")) {
           const resolved = options.resolveLink?.(href) ?? null;
           if (resolved === null) {
             throw new MarkdownError(`the link "${href}" does not point at a page on the site`);

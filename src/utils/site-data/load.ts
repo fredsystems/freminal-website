@@ -48,10 +48,17 @@ export const DEFAULT_DATA_DIR = "freminal-data";
 
 /**
  * Documentation slugs the site uses for its own pages under `/docs/`: the
- * generated references (`/docs/reference/…`) and the VT reference
- * (`/docs/vt/…`). A page named after one would collide with them.
+ * generated references and the VT reference. A page named after one would
+ * collide with it. The keybindings path is fixed by freminal itself, whose
+ * configuration reference links to `/docs/keybindings/`.
  */
-export const RESERVED_DOC_SLUGS: readonly string[] = ["reference", "vt"];
+export const RESERVED_DOC_SLUGS: readonly string[] = [
+  "cli",
+  "config",
+  "keybindings",
+  "themes",
+  "vt",
+];
 
 /** A page, file or URL slug: lower-case letters, digits and hyphens. */
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;

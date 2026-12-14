@@ -40,6 +40,9 @@
   }
 
   .table-scroll {
+    // Positioned, so the absolutely positioned visually-hidden text inside it
+    // is clipped by its scrolling too, rather than widening the page.
+    position: relative;
     max-width: 100%;
     overflow-x: auto;
   }

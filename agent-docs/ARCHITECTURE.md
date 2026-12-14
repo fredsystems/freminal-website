@@ -163,9 +163,13 @@ at the nightly pages or show the no-data state.
 | `/[...channel]/docs`        | Guides and references for a channel     |
 | `/[...channel]/docs/<slug>` | One page of `docs/*.md`                 |
 
-Generated references live at `/docs/reference/<name>` so a guide in freminal's
-`docs/` can never collide with one; the loader refuses a docs page named
-`reference` or `vt`.
+Generated references live directly under the docs root (`/docs/config`,
+`/docs/keybindings`, `/docs/themes`, `/docs/cli`, `/docs/vt`); freminal's own
+configuration reference links to `/docs/keybindings/`, which fixes that
+scheme. The loader refuses a docs page with one of those slugs, so a guide
+can never collide with a reference. Site paths written in freminal's Markdown
+(`/docs/…`) stay in the channel being read: on a nightly page they point
+under `/nightly/docs/`.
 
 `e2e/static-server.ts` mirrors nginx's routing for the end-to-end suite and
 sends nginx.conf's Content-Security-Policy, so the browser enforces the real

@@ -1,0 +1,66 @@
+---
+import NightlyBanner from "../components/NightlyBanner.astro";
+import { siteData } from "../data/site-data";
+import { docsBase } from "../utils/site-data/channels";
+import type { ChannelData } from "../utils/site-data/load";
+import BaseLayout from "./BaseLayout.astro";
+
+// The frame of every page generated from a channel's data: the nightly
+// banner (linking the same page in stable), a breadcrumb back to the
+// channel's docs index, the title, and a lede naming the version described.
+
+interface Props {
+  data: ChannelData;
+  title: string;
+  description: string;
+  /** The page's path below the docs root, such as `/themes`. */
+  path: string;
+  /** Whether stable builds the same page; the nightly banner links it. */
+  inStable?: boolean | undefined;
+  /** The breadcrumb's parent; the channel's docs index by default. */
+  parent?: { href: string; label: string } | undefined;
+}
+
+const { data, title, description, path, inStable = true, parent } = Astro.props;
+const nightly = data.channel === "nightly";
+const base = docsBase(data.channel);
+const stableHref = siteData.stable === null ? null : inStable ? `/docs${path}` : "/docs";
+const crumb = parent ?? {
+  href: base,
+  label: nightly ? "Nightly documentation" : "Documentation",
+};
+---
+
+<BaseLayout title={nightly ? `${title} (nightly)` : title} description={description}>
+  {nightly && <NightlyBanner stableHref={stableHref} />}
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href={crumb.href}>{crumb.label}</a>
+  </nav>
+  <h1>{title}</h1>
+  <p class="reference__lede">
+    <slot name="lede">{description}</slot>
+    <span class="reference__version">Describes freminal {data.manifest.version}.</span>
+  </p>
+  <slot />
+</BaseLayout>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: $touch-target;
+    font-size: 0.9375rem;
+  }
+
+  .reference__lede {
+    margin-block: $space-sm $space-lg;
+    font-size: 1.125rem;
+    color: var(--color-text-muted);
+  }
+
+  .reference__version {
+    white-space: nowrap;
+  }
+</style>

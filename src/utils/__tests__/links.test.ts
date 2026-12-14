@@ -30,6 +30,18 @@ describe("siteLinkResolver", () => {
     expect(resolve("vt/concepts/missing.md")).toBeNull();
   });
 
+  it("keeps a channel's site paths in that channel", () => {
+    expect(siteLinkResolver("/docs", "docs", pages)("/docs/keybindings/")).toBe(
+      "/docs/keybindings/",
+    );
+    expect(siteLinkResolver("/nightly/docs", "docs", pages)("/docs/keybindings/")).toBe(
+      "/nightly/docs/keybindings/",
+    );
+    expect(siteLinkResolver("/nightly/docs", "docs", pages)("/docs")).toBe("/nightly/docs");
+    expect(siteLinkResolver("/nightly/docs", "docs", pages)("/download")).toBe("/download");
+    expect(siteLinkResolver("/nightly/docs", "docs", pages)("/docsearch")).toBe("/docsearch");
+  });
+
   it("refuses a link outside the bundle's pages", () => {
     const resolve = siteLinkResolver("/docs", "docs", pages);
     expect(resolve("../config_example.toml")).toBeNull();

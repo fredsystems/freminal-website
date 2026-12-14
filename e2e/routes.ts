@@ -9,6 +9,7 @@ export const ROUTES = [
   "/docs/getting-started",
   "/nightly/docs",
   "/nightly/docs/getting-started",
+  "/docs/keybindings",
   "/docs/vt",
   "/download",
   "/changelog",

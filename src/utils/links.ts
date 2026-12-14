@@ -8,6 +8,12 @@
  * against the file's place in it and mapped to the page the site builds for
  * that file. A link to anything else resolves to `null`, which fails the
  * build (see `markdown.ts`): a broken link is a bug to fix in freminal.
+ *
+ * freminal also writes site paths into published text, such as the
+ * configuration reference's pointer to `/docs/keybindings/`. Those name the
+ * stable pages; on a nightly page they are moved under `/nightly` so the
+ * reader stays in the channel they are reading. Whether the page exists is
+ * checked by the end-to-end suite, which follows every internal link.
  */
 
 import type { LinkResolver } from "./markdown";
@@ -40,6 +46,12 @@ export function siteLinkResolver(
   pages: SitePages,
 ): LinkResolver {
   return (href: string): string | null => {
+    if (href.startsWith("/") && !href.startsWith("//")) {
+      return href === "/docs" || href.startsWith("/docs/") || href.startsWith("/docs#")
+        ? `${docsBase}${href.slice("/docs".length)}`
+        : href;
+    }
+
     let url: URL;
     try {
       url = new URL(href, `${ORIGIN}${HOMES[home]}`);

@@ -4,10 +4,16 @@
  */
 
 export interface ReferencePage {
-  /** The path below the docs root, such as `/reference/configuration`. */
+  /** The path below the docs root, such as `/config`. */
   path: string;
   title: string;
   description: string;
 }
 
-export const REFERENCE_PAGES: readonly ReferencePage[] = [];
+export const REFERENCE_PAGES: readonly ReferencePage[] = [
+  {
+    path: "/keybindings",
+    title: "Keybindings",
+    description: "Every action with its default shortcuts, for Linux, Windows and macOS.",
+  },
+];
