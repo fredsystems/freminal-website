@@ -1,4 +1,6 @@
 ---
+import ExternalLink from "./ExternalLink.astro";
+
 const year = new Date().getFullYear();
 ---
 
@@ -9,14 +11,9 @@ const year = new Date().getFullYear();
     </p>
 
     <nav class="footer__nav" aria-label="Footer">
-      <a
-        class="footer__link"
-        href="https://github.com/fredsystems/freminal-website"
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        Website source <span class="visually-hidden">(opens in a new tab)</span>
-      </a>
+      <ExternalLink class="footer__link" href="https://github.com/fredsystems/freminal-website">
+        Website source
+      </ExternalLink>
     </nav>
   </div>
 </footer>
@@ -53,7 +50,9 @@ const year = new Date().getFullYear();
     max-width: none;
   }
 
-  .footer__link {
+  // `:global` because the anchor is rendered by ExternalLink, outside this
+  // component's style scope; `.footer` keeps the rule local to the footer.
+  .footer :global(.footer__link) {
     display: inline-flex;
     align-items: center;
     min-height: $touch-target;

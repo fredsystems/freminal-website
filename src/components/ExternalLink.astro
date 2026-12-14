@@ -1,0 +1,18 @@
+---
+// A link that leaves the site: it opens in a new tab, cannot reach back
+// through `window.opener` (`noopener`), sends no referrer (`noreferrer`), and
+// tells screen-reader users it opens a new tab. Every external link outside
+// the nav uses this; the nav applies the same rule through `isExternal` in
+// src/utils/nav.ts.
+
+interface Props {
+  href: string;
+  class?: string | undefined;
+}
+
+const { href, class: className } = Astro.props;
+---
+
+<a {href} class={className} target="_blank" rel="noopener noreferrer"
+  ><slot /> <span class="visually-hidden">(opens in a new tab)</span></a
+>

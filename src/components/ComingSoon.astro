@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import ExternalLink from "./ExternalLink.astro";
 
 // A placeholder for a route whose content is generated from freminal's
 // published data. Each one is replaced by its real page when that page lands.
@@ -18,8 +19,9 @@ const { title, description } = Astro.props;
     <p class="coming-soon__lede">Coming soon. {description}</p>
     <p>
       Until then, the
-      <a href="https://github.com/fredsystems/freminal">freminal repository on GitHub</a> has the README,
-      the documentation and the releases.
+      <ExternalLink href="https://github.com/fredsystems/freminal"
+        >freminal repository on GitHub</ExternalLink
+      > has the README, the documentation and the releases.
     </p>
   </article>
 </BaseLayout>

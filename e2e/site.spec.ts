@@ -91,17 +91,26 @@ test.describe("navigation", () => {
   });
 
   test("external links open in a new tab with noopener", async ({ page }) => {
-    await page.goto("/");
+    // The home page (nav and footer) and a placeholder page, whose body also
+    // links to GitHub.
+    for (const [route, minimum] of [
+      ["/", 3],
+      ["/download", 4],
+    ] as const) {
+      await page.goto(route);
 
-    const external = page.locator('a[href^="https://"]');
-    // GitHub and Discord in the nav, plus the footer's source link.
-    expect(await external.count()).toBeGreaterThanOrEqual(3);
+      const external = page.locator('a[href^="https://"]');
+      expect(await external.count(), route).toBeGreaterThanOrEqual(minimum);
 
-    for (const link of await external.all()) {
-      await expect(link).toHaveAttribute("target", "_blank");
-      await expect(link).toHaveAttribute("rel", /noopener/);
-      await expect(link).toHaveAttribute("rel", /noreferrer/);
+      for (const link of await external.all()) {
+        await expect(link, route).toHaveAttribute("target", "_blank");
+        await expect(link, route).toHaveAttribute("rel", /noopener/);
+        await expect(link, route).toHaveAttribute("rel", /noreferrer/);
+        await expect(link, route).toHaveAccessibleName(/\(opens in a new tab\)$/);
+      }
     }
+
+    await page.goto("/");
 
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(nav.getByRole("link", { name: /GitHub/ })).toHaveAttribute(
@@ -229,11 +238,11 @@ test.describe("mobile layout", () => {
     }
   });
 
-  test("nav and theme targets meet the 44px minimum", async ({ page }) => {
+  test("nav, theme and footer targets meet the 44px minimum", async ({ page }) => {
     await page.goto("/");
 
-    const targets = page.locator(".nav__link, .nav__brand, .theme-toggle__label");
-    expect(await targets.count()).toBe(10);
+    const targets = page.locator(".nav__link, .nav__brand, .theme-toggle__label, .footer__link");
+    expect(await targets.count()).toBe(11);
 
     for (const target of await targets.all()) {
       const box = await target.boundingBox();
