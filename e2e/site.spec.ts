@@ -127,6 +127,29 @@ test.describe("navigation", () => {
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
   });
 
+  test("the 404 page is noindex and claims no canonical URL", async ({ page }) => {
+    // The 404 is served at whatever path was requested; a canonical or og:url
+    // would point search engines at /404 as if it were a real page.
+    await page.goto(MISSING_ROUTE);
+
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
+  });
+
+  test("real pages are indexable with a canonical URL", async ({ page }) => {
+    for (const route of ROUTES) {
+      await page.goto(route);
+
+      await expect(page.locator('meta[name="robots"]'), route).toHaveCount(0);
+      await expect(page.locator('link[rel="canonical"]'), route).toHaveAttribute(
+        "href",
+        /^https:\/\/freminal\.com\//,
+      );
+      await expect(page.locator('meta[property="og:url"]'), route).toHaveCount(1);
+    }
+  });
+
   test("a malformed percent-escape is a 400, not a crash", async ({ request }) => {
     // nginx answers an undecodable path with 400 Bad Request; the test server
     // must do the same rather than throw and take the suite down with it.

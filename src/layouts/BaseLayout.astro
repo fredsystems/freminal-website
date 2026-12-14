@@ -10,9 +10,14 @@ import themeScript from "../theme/theme-script.js?raw";
 interface Props {
   title: string;
   description: string;
+  /**
+   * `noindex` keeps a page out of search results and drops its canonical URL
+   * and `og:url`. For pages served at an arbitrary path, such as the 404.
+   */
+  indexing?: "index" | "noindex";
 }
 
-const { title, description } = Astro.props;
+const { title, description, indexing = "index" } = Astro.props;
 
 // Astro.site comes from `site` in astro.config.mjs, so canonical and
 // OpenGraph URLs are absolute without a hardcoded hostname.
@@ -36,7 +41,8 @@ const fullTitle = Astro.url.pathname === "/" ? title : `${title} — freminal`;
 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {indexing === "index" && <link rel="canonical" href={canonical} />}
+    {indexing === "noindex" && <meta name="robots" content="noindex" />}
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -45,7 +51,7 @@ const fullTitle = Astro.url.pathname === "/" ? title : `${title} — freminal`;
     <meta property="og:site_name" content="freminal" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {indexing === "index" && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
 
