@@ -49,7 +49,12 @@ jobs:
 
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
         with:
-          extra-conf: accept-flake-config = true
+          # fredsystems.cachix.org supplies the pcc-built hook tools
+          # (`check_docker`) if an update evaluates the dev shell.
+          extra-conf: |
+            accept-flake-config = true
+            extra-substituters = https://fredsystems.cachix.org
+            extra-trusted-public-keys = fredsystems.cachix.org-1:XeBBi2vhK7BV9Wez1VIJx2uSYNRsHdjGBQbjssp+/wk=
 
       - name: Configure git identity
         run: |

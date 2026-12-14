@@ -35,9 +35,9 @@ jobs:
 
       # The lean `default` dev shell. No `npm ci`: every hook binary comes
       # from nix.
+      # No GITHUB_TOKEN: lychee, the only hook that would use it, is off
+      # (`enableLinkCheck = false` in flake.nix).
       - name: Run pre-commit hooks
-        env:
-          GITHUB_TOKEN: ${{ github.token }} # lychee's GitHub API fallback
         run: nix develop --command pre-commit run --all-files
 
   checks:
@@ -128,6 +128,7 @@ jobs:
     needs: [pre-commit, checks, e2e, image]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Require every job to have succeeded
         env:

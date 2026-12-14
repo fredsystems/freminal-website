@@ -87,5 +87,6 @@ Expect 200, 200 and 404, each with the Content-Security-Policy header.
 ## Flaky tests
 
 A flaky test is a broken test. Find the cause; do not add retries, longer
-timeouts or `test.skip`. CI's Playwright retries exist to capture a trace, not
-to make a flaky test pass.
+timeouts or `test.skip`. Playwright runs with `retries: 0` everywhere and keeps
+the trace of every failed test (`trace: "retain-on-failure"`); CI uploads them
+with the HTML report.
