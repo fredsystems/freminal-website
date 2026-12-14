@@ -1,0 +1,87 @@
+---
+// Three-state theme choice: auto (follow the operating system), dark, light.
+//
+// Rendered `hidden`. The inline theme script (src/theme/theme-script.js) checks
+// the stored choice, wires the change handlers and removes `hidden`. Without
+// JavaScript the toggle could not work, so it never appears; the page still
+// follows `prefers-color-scheme` through plain CSS.
+//
+// Radio inputs rather than buttons: they are a single tab stop, arrow keys move
+// between the choices, and screen readers announce "1 of 3" with no ARIA.
+const choices = [
+  { value: "auto", label: "Auto" },
+  { value: "dark", label: "Dark" },
+  { value: "light", label: "Light" },
+] as const;
+---
+
+<fieldset id="theme-toggle" class="theme-toggle" hidden>
+  <legend class="visually-hidden">Colour theme</legend>
+  {
+    choices.map((choice) => (
+      <label class="theme-toggle__option">
+        <input
+          class="theme-toggle__input"
+          type="radio"
+          name="theme"
+          value={choice.value}
+          checked={choice.value === "auto"}
+        />
+        <span class="theme-toggle__label">{choice.label}</span>
+      </label>
+    ))
+  }
+</fieldset>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .theme-toggle {
+    display: inline-flex;
+    gap: $space-2xs;
+    padding: $space-2xs;
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-pill;
+
+    // `hidden` must win over `display: inline-flex` above, or the toggle
+    // would show (and do nothing) with JavaScript off.
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .theme-toggle__option {
+    position: relative;
+    display: inline-flex;
+  }
+
+  // Visually hidden but focusable and checkable; the label is the control.
+  .theme-toggle__input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .theme-toggle__label {
+    display: inline-flex;
+    align-items: center;
+    min-height: $touch-target;
+    padding-inline: $space-sm;
+    border-radius: $radius-pill;
+    font-size: 0.875rem;
+    font-weight: 550;
+    color: var(--color-text);
+  }
+
+  .theme-toggle__input:checked + .theme-toggle__label {
+    background-color: var(--color-surface-hover);
+    box-shadow: inset 0 -2px 0 0 var(--color-primary);
+  }
+
+  .theme-toggle__input:focus-visible + .theme-toggle__label {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+</style>

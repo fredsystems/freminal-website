@@ -1,0 +1,76 @@
+---
+import ThemeToggle from "../components/ThemeToggle.astro";
+import "../styles/main.scss";
+// `?raw` imports the file's exact text. The same file is hashed by
+// src/utils/__tests__/csp.test.ts, so the page and the CSP in nginx.conf
+// cannot be built from two different copies of the script.
+import themeScript from "../theme/theme-script.js?raw";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+
+// Astro.site comes from `site` in astro.config.mjs.
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const fullTitle = Astro.url.pathname === "/" ? title : `${title} — freminal`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {
+      /* First in <head> after the viewport, so a stored theme is applied
+         before the stylesheet paints anything. `is:inline` keeps Astro from
+         bundling it into an external file, which the CSP would refuse. */
+    }
+    <script is:inline set:html={themeScript} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+  </head>
+
+  <body>
+    <header class="layout__header">
+      <ThemeToggle />
+    </header>
+
+    <main id="main" class="layout__main">
+      <slot />
+    </main>
+
+    <style lang="scss">
+      @use "../styles/tokens" as *;
+
+      .layout__header {
+        display: flex;
+        justify-content: flex-end;
+        padding: $space-sm $space-md;
+      }
+
+      .layout__main {
+        flex: 1;
+        width: 100%;
+        max-width: $content-max-width;
+        margin-inline: auto;
+        padding: $space-lg $space-md $space-2xl;
+      }
+    </style>
+
+    <style lang="scss" is:global>
+      // Global because it targets <body>, outside this component's scope.
+      // Pins the footer to the bottom on short pages.
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+      }
+    </style>
+  </body>
+</html>
