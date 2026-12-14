@@ -137,6 +137,26 @@ test.describe("navigation", () => {
     expect(response.status()).toBe(200);
   });
 
+  test("the OpenGraph image is declared at its real size", async ({ page }) => {
+    // 1200x630 is what scripts/generate-og-image.sh writes and what
+    // src/utils/__tests__/og-image.test.ts checks in the PNG itself.
+    await page.goto("/");
+
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      "https://freminal.com/og-image.png",
+    );
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute(
+      "content",
+      "1200",
+    );
+    await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute(
+      "content",
+      "630",
+    );
+    expect((await page.request.get("/og-image.png")).status()).toBe(200);
+  });
+
   test("an unknown route renders the styled 404", async ({ page }) => {
     const response = await page.goto(MISSING_ROUTE);
 

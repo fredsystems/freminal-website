@@ -66,9 +66,12 @@
           # Shared by both shells. The `default` shell is what CI enters to
           # lint, so anything added here is paid for on every lint run.
           # Node 26 matches the `node:26-alpine` build stage in the Dockerfile.
+          # imagemagick and oxipng run scripts/generate-og-image.sh.
           packages = chk.enabledPackages ++ [
             pkgs.nodejs_26
             npm-chck.packages.${system}.default
+            pkgs.imagemagick
+            pkgs.oxipng
           ];
         in
         {

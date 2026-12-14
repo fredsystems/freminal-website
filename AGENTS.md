@@ -127,6 +127,7 @@ freminal-website/
 │   └── utils/           Pure, unit-tested logic (CSP, navigation)
 ├── e2e/                 Playwright specs and the test server
 ├── public/              Favicon (the freminal mark) and OpenGraph image
+├── scripts/             generate-og-image.sh (regenerates public/og-image.png)
 ├── agent-docs/          Reference documentation
 ├── Dockerfile           node:26-alpine build, nginx-unprivileged serve
 ├── nginx.conf           Routing, caching, security headers, the CSP
