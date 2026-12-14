@@ -41,15 +41,28 @@ export function cspFromNginxConf(conf: string): string {
   return headerFromNginxConf(conf, "Content-Security-Policy");
 }
 
-/** Parses a policy into directive name -> source list. */
+/**
+ * Parses a policy into lower-cased directive name -> source list.
+ *
+ * Throws on a repeated directive (names compare case-insensitively). Browsers
+ * honour the first occurrence and ignore the rest, so a repeat in nginx.conf
+ * is at best dead text and at worst a policy that reads differently from the
+ * one enforced; it is rejected rather than resolved either way.
+ */
 export function parseCsp(policy: string): Map<string, string[]> {
   const directives = new Map<string, string[]>();
 
   for (const part of policy.split(";")) {
-    const [name, ...sources] = part.trim().split(/\s+/);
-    if (name !== undefined && name.length > 0) {
-      directives.set(name.toLowerCase(), sources);
+    const [rawName, ...sources] = part.trim().split(/\s+/);
+    if (rawName === undefined || rawName.length === 0) {
+      continue;
     }
+
+    const name = rawName.toLowerCase();
+    if (directives.has(name)) {
+      throw new Error(`duplicate directive "${name}" in Content-Security-Policy`);
+    }
+    directives.set(name, sources);
   }
 
   return directives;

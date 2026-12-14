@@ -26,6 +26,20 @@ describe("parseCsp", () => {
     expect(csp.get("object-src")).toEqual(["'none'"]);
     expect(csp.size).toBe(3);
   });
+
+  it("rejects a repeated directive rather than keeping either value", () => {
+    // Browsers honour the first occurrence and ignore the rest; a parser that
+    // kept the last would test a different policy from the one enforced.
+    expect(() => parseCsp("object-src *; object-src 'none'")).toThrow(
+      /duplicate directive "object-src"/,
+    );
+  });
+
+  it("treats directive names case-insensitively when finding duplicates", () => {
+    expect(() => parseCsp("object-src 'none'; Object-Src *")).toThrow(
+      /duplicate directive "object-src"/,
+    );
+  });
 });
 
 describe("cspFromNginxConf", () => {
