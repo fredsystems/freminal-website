@@ -1,0 +1,52 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "config:best-practices", "default:pinDigestsDisabled"],
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true,
+    "schedule": ["* 0 1 * *"]
+  },
+  "timezone": "Etc/UTC",
+  "schedule": ["* 0 1 * *"],
+  "enabledManagers": ["nix", "github-actions", "dockerfile", "npm"],
+  "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
+  "prCreation": "immediate",
+  "automerge": true,
+  "platformAutomerge": true,
+  "nix": {
+    "enabled": true
+  },
+  "packageRules": [
+    {
+      "matchManagers": ["npm"],
+      "automerge": false
+    },
+    {
+      "matchManagers": ["github-actions", "nix"],
+      "matchUpdateTypes": ["major", "minor", "patch", "pin"],
+      "automerge": true
+    },
+    {
+      "groupName": "astro ecosystem",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["astro", "@astrojs/check", "@astrojs/sitemap"]
+    },
+    {
+      "groupName": "playwright",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@playwright/test", "@axe-core/playwright"]
+    },
+    {
+      "groupName": "vitest",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["vitest", "@vitest/coverage-v8"]
+    },
+    {
+      "description": "@playwright/test must stay in lockstep with nixpkgs' playwright-driver, which supplies the browser binaries via PLAYWRIGHT_BROWSERS_PATH in flake.nix. A version skew produces 'Executable doesn't exist' at test time. The playwright-core override in package.json must be bumped to the same version at the same time: @axe-core/playwright pulls a newer playwright-core, and two copies make their Page types structurally incompatible, which fails astro check. Both are reviewed by hand.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@playwright/test", "playwright-core"],
+      "automerge": false
+    }
+  ]
+}
