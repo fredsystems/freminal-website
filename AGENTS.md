@@ -87,9 +87,14 @@ To check the container the way it runs in production:
 
 ```bash
 docker build -t freminal-website .
-docker run --rm --read-only --tmpfs /tmp --cap-drop ALL -p 8080:8080 freminal-website
+docker run -d --name freminal-website-local --read-only --tmpfs /tmp --cap-drop ALL \
+  -p 8080:8080 freminal-website
 curl -i http://localhost:8080/healthz
+docker rm -f freminal-website-local
 ```
+
+The container runs detached so the `curl` checks can run in the same shell;
+remove it when done.
 
 ## Code standards
 

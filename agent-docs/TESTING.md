@@ -76,13 +76,18 @@ and run it as production does:
 
 ```bash
 docker build -t freminal-website .
-docker run --rm --read-only --tmpfs /tmp --cap-drop ALL -p 8080:8080 freminal-website
+docker run -d --name freminal-website-local --read-only --tmpfs /tmp --cap-drop ALL \
+  -p 8080:8080 freminal-website
 curl -i http://localhost:8080/healthz
 curl -i http://localhost:8080/
 curl -i http://localhost:8080/no-such-page
+curl -i http://localhost:8080/.git/config
+docker rm -f freminal-website-local
 ```
 
-Expect 200, 200 and 404, each with the Content-Security-Policy header.
+Expect 200, 200, 404 and 404 (the last two the styled page), each with the
+Content-Security-Policy header. The container runs detached so the checks can
+run in the same shell; `docker rm -f` removes it afterwards.
 
 ## Flaky tests
 
