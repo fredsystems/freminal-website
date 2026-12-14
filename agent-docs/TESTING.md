@@ -52,6 +52,16 @@ used because it daemonises on some machines and not others.
 
 Routes live in `e2e/routes.ts`; a new page is covered by adding it there.
 
+CI runs the suite the same way, in the `e2e` dev shell
+(`nix develop .#e2e --command bash -c 'npm ci && npm run test:e2e'`), in the
+`End-to-end and accessibility` job of `ci.yaml`.
+
+## CI
+
+Every job above is part of `ci.yaml`, and its aggregate job `CI Success` is
+the only required check: it fails unless pre-commit, the unit tests, the
+end-to-end suite and the image build all succeeded.
+
 ## Pre-commit
 
 `pre-commit run --all-files` runs the shared hook set from the flake: Biome,
@@ -60,8 +70,9 @@ deadnix and the whitespace fixers. Never bypass it.
 
 ## The container
 
-Not part of the automated suite. After changing the `Dockerfile` or
-`nginx.conf`, build the image and run it as production does:
+CI's `Container image` job builds the image on every pull request, but does
+not run it. After changing the `Dockerfile` or `nginx.conf`, build the image
+and run it as production does:
 
 ```bash
 docker build -t freminal-website .

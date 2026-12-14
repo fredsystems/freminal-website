@@ -109,17 +109,32 @@ are immutable, root images get thirty days.
 
 ## CI
 
-| Workflow      | Job (check name)               | Runs                                                                 |
-| ------------- | ------------------------------ | -------------------------------------------------------------------- |
-| `lint.yaml`   | `Pre-commit hooks`             | `pre-commit run --all-files` in the dev shell                        |
-| `test.yaml`   | `Types, lint and unit tests`   | `check`, `lint`, `format:check`, coverage                            |
-| `test.yaml`   | `End-to-end and accessibility` | Playwright and axe on chromium                                       |
-| `deploy.yaml` | `Build and push image`         | On `main`: GHCR `latest` and SHA tags, SBOM, provenance, attestation |
+`ci.yaml` runs on every pull request and merge-queue entry. Its jobs:
 
-The first three are the required checks. Every action is pinned to a commit
-SHA with its exact tag in a comment.
+| Job                            | Runs                                                           |
+| ------------------------------ | -------------------------------------------------------------- |
+| `Pre-commit hooks`             | `pre-commit run --all-files` in the `default` dev shell        |
+| `Types, lint and unit tests`   | `npm ci`, `check`, `lint`, `format:check`, `test:coverage`     |
+| `End-to-end and accessibility` | `npm ci`, `npm run test:e2e` in the `e2e` dev shell            |
+| `Container image`              | `docker/build-push-action` with `push: false`                  |
+| `CI Success`                   | Fails unless every job above succeeded                         |
 
-Flake inputs are not updated by a workflow here: `fredsystems/flake-update-action`
-needs a token that can open pull requests whose checks run, which a
-`GITHUB_TOKEN` cannot. Update them by hand with `nix flake update`, in a pull
-request.
+**`CI Success` is the one required check.** A new CI step goes inside one of
+these jobs, or a new job goes into `CI Success`'s `needs`; a job outside both
+can fail while everything merges. The e2e job runs in the flake's `e2e` shell,
+so CI uses the same Node and Playwright browsers as a local run. The image job
+builds what `deploy.yaml` would push, so a broken Dockerfile fails the pull
+request rather than the deploy.
+
+`deploy.yaml` runs on every push to `main` (and by `workflow_dispatch`): it
+pushes the image to GHCR as `latest` and the full commit SHA, with an SBOM,
+provenance and a signed attestation.
+
+`update-flakes.yaml` updates the flake inputs, one pull request per root input
+with automerge, through `fredsystems/flake-update-action`. It has only
+`workflow_dispatch`: the fleet scheduler (github-ci-exporter in
+fredsystems/nixos) dispatches it, so it has no `schedule:` of its own. It opens
+its pull requests with the `PAT` secret, because a pull request opened by
+`GITHUB_TOKEN` triggers no workflows and so would never get `CI Success`.
+
+Every action is pinned to a commit SHA with its exact tag in a comment.

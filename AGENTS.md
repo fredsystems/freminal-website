@@ -133,6 +133,14 @@ freminal-website/
 └── flake.nix            Dev shells and pre-commit wiring
 ```
 
+## CI
+
+`ci.yaml` runs pre-commit, the type, lint and unit checks, the end-to-end
+suite (in the `e2e` dev shell) and an image build on every pull request. Its
+`CI Success` job is the single required check; a new job must be added to its
+`needs`. `deploy.yaml` publishes the image from `main`; `update-flakes.yaml`
+is dispatched by the fleet scheduler. See `agent-docs/ARCHITECTURE.md`.
+
 ## Git
 
 Use `--no-pager` for programmatic reads:
