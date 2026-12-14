@@ -1,0 +1,66 @@
+---
+import NightlyBanner from "../../../components/NightlyBanner.astro";
+import Prose from "../../../components/Prose.astro";
+import { siteData } from "../../../data/site-data";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { siteLinkResolver } from "../../../utils/links";
+import { renderMarkdown } from "../../../utils/markdown";
+import { docsBase } from "../../../utils/site-data/channels";
+import type { ChannelData, Doc } from "../../../utils/site-data/load";
+import { pageSlugs, stableCounterpart } from "../../../utils/site-data/pages";
+import { presentChannels, channelParam } from "../../../utils/site-data/channels";
+
+// One documentation page from the bundle's docs/<slug>.md, for each channel
+// that has it: /docs/<slug> and /nightly/docs/<slug>.
+
+export function getStaticPaths() {
+  return presentChannels(siteData).flatMap((data) =>
+    data.docs.map((doc) => ({
+      params: { channel: channelParam(data.channel), slug: doc.slug },
+      props: { data, doc },
+    })),
+  );
+}
+
+interface Props {
+  data: ChannelData;
+  doc: Doc;
+}
+
+const { data, doc } = Astro.props;
+const base = docsBase(data.channel);
+const html = await renderMarkdown(doc.body, {
+  resolveLink: siteLinkResolver(base, "docs", pageSlugs(data)),
+});
+const stableHref = stableCounterpart(siteData, `/${doc.slug}`, (stable) =>
+  stable.docs.some((page) => page.slug === doc.slug),
+);
+const nightly = data.channel === "nightly";
+---
+
+<BaseLayout title={nightly ? `${doc.title} (nightly)` : doc.title} description={doc.description}>
+  {nightly && <NightlyBanner stableHref={stableHref} />}
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href={base}>{nightly ? "Nightly documentation" : "Documentation"}</a>
+  </nav>
+  <h1>{doc.title}</h1>
+  <p class="doc__description">{doc.description}</p>
+  <Prose html={html} class="doc__body" />
+</BaseLayout>
+
+<style lang="scss">
+  @use "../../../styles/tokens" as *;
+
+  .breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: $touch-target;
+    font-size: 0.9375rem;
+  }
+
+  .doc__description {
+    margin-block: $space-sm $space-lg;
+    font-size: 1.125rem;
+    color: var(--color-text-muted);
+  }
+</style>

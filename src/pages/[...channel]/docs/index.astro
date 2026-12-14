@@ -1,0 +1,136 @@
+---
+import NightlyBanner from "../../../components/NightlyBanner.astro";
+import NoData from "../../../components/NoData.astro";
+import { siteData } from "../../../data/site-data";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { docsBase } from "../../../utils/site-data/channels";
+import type { ChannelData } from "../../../utils/site-data/load";
+import { REFERENCE_PAGES } from "../../../utils/site-data/references";
+
+// The documentation index for each channel: the guides from docs/*.md in
+// their `order`, then the generated references. /docs always exists, because
+// the navigation links to it: without stable data it points at the nightly
+// documentation, and without any data it says the docs are on their way.
+
+export function getStaticPaths() {
+  return [
+    { params: { channel: undefined }, props: { data: siteData.stable } },
+    ...(siteData.nightly === null
+      ? []
+      : [{ params: { channel: "nightly" }, props: { data: siteData.nightly } }]),
+  ];
+}
+
+interface Props {
+  data: ChannelData | null;
+}
+
+const { data } = Astro.props;
+const nightly = data?.channel === "nightly";
+const base = data === null ? "/docs" : docsBase(data.channel);
+const references = data === null ? [] : REFERENCE_PAGES;
+---
+
+<BaseLayout
+  title={nightly ? "Nightly documentation" : "Documentation"}
+  description="Installing, configuring and using freminal, generated from the freminal repository."
+>
+  {nightly && <NightlyBanner stableHref={siteData.stable === null ? null : "/docs"} />}
+  <h1>{nightly ? "Nightly documentation" : "Documentation"}</h1>
+
+  {
+    data === null ? (
+      siteData.nightly === null ? (
+        <NoData />
+      ) : (
+        <p class="lede">
+          No stable release has published its documentation yet.{" "}
+          <a href="/nightly/docs">Read the nightly documentation</a>, built from the main branch.
+        </p>
+      )
+    ) : (
+      <>
+        <p class="lede">
+          The documentation for freminal {data.manifest.version}, written and published by the
+          freminal repository.
+        </p>
+
+        {data.docs.length > 0 && (
+          <section aria-labelledby="guides-title">
+            <h2 id="guides-title">Guides</h2>
+            <ul class="pages" role="list">
+              {data.docs.map((doc) => (
+                <li class="pages__item">
+                  <a class="pages__link" href={`${base}/${doc.slug}`}>
+                    {doc.title}
+                  </a>
+                  <p>{doc.description}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {references.length > 0 && (
+          <section aria-labelledby="reference-title">
+            <h2 id="reference-title">Reference</h2>
+            <ul class="pages" role="list">
+              {references.map((page) => (
+                <li class="pages__item">
+                  <a class="pages__link" href={`${base}${page.path}`}>
+                    {page.title}
+                  </a>
+                  <p>{page.description}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </>
+    )
+  }
+</BaseLayout>
+
+<style lang="scss">
+  @use "../../../styles/tokens" as *;
+
+  .lede {
+    margin-block: $space-sm $space-lg;
+    font-size: 1.125rem;
+    color: var(--color-text-muted);
+  }
+
+  section + section {
+    margin-block-start: $space-xl;
+  }
+
+  .pages {
+    display: grid;
+    gap: $space-sm;
+    margin-block-start: $space-sm;
+    padding: 0;
+
+    @media (min-width: $bp-tablet) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .pages__item {
+    padding: $space-xs $space-md $space-sm;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-md;
+
+    p {
+      font-size: 0.9375rem;
+      color: var(--color-text-muted);
+    }
+  }
+
+  .pages__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: $touch-target;
+    font-weight: 600;
+  }
+</style>

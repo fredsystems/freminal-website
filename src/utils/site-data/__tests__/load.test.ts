@@ -80,8 +80,20 @@ describe("the fixture bundle", () => {
     expect(concept?.body.startsWith("OSC 99 is")).toBe(true);
   });
 
-  it("has no docs pages yet, which is not an error", () => {
-    expect(site.stable?.docs).toEqual([]);
+  it("reads the docs pages in their order", () => {
+    // freminal has not published docs/ yet; the fixture's pages are
+    // hand-written (see agent-docs/TESTING.md).
+    expect(site.stable?.docs.map((doc) => doc.slug)).toEqual([
+      "getting-started",
+      "configuration-guide",
+    ]);
+    expect(site.nightly?.docs.map((doc) => doc.slug)).toContain("nightly-only");
+  });
+
+  it("treats a bundle without docs/ as having no pages", () => {
+    const root = copyOfFixture();
+    rmSync(join(root, "stable", "docs"), { recursive: true });
+    expect(loadChannel(root, "stable")?.docs).toEqual([]);
   });
 });
 
@@ -176,7 +188,6 @@ describe("invalid data fails loudly", () => {
 
   it("refuses something other than a Markdown page among the docs", () => {
     const root = copyOfFixture();
-    mkdirSync(join(root, "stable", "docs"));
     writeFileSync(join(root, "stable", "docs", "notes.txt"), "x");
     expect(() => loadChannel(root, "stable")).toThrow(/notes\.txt: is not a Markdown page/);
   });
@@ -202,6 +213,7 @@ describe("docs pages", () => {
   it("are loaded sorted by order, then slug", () => {
     const root = copyOfFixture();
     const dir = join(root, "stable", "docs");
+    rmSync(dir, { recursive: true });
     mkdirSync(dir);
     writeFileSync(join(dir, "zeta.md"), page("title: Z\ndescription: z\norder: 1"));
     writeFileSync(join(dir, "alpha.md"), page("title: A\ndescription: a\norder: 2"));

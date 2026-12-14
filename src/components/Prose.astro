@@ -1,0 +1,14 @@
+---
+// Rendered Markdown. The HTML comes from src/utils/markdown.ts, which turns
+// any raw HTML in the source into text and sanitises the result before
+// adding the site's own markup, so it is safe to insert here.
+
+interface Props {
+  html: string;
+  class?: string | undefined;
+}
+
+const { html, class: className } = Astro.props;
+---
+
+<div class:list={["prose", className]} set:html={html} />

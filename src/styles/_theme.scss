@@ -1,6 +1,7 @@
 @use "sass:color";
 @use "sass:map";
 @use "flavors";
+@use "contrast";
 
 // ═══════════════════════════════════════════════════════════════════════════
 //  Semantic token emission
@@ -162,4 +163,16 @@
 
   // Translucent scrim for the focus ring's outer glow.
   --color-focus-ring: #{rgba(map.get($f, "blue"), 0.4)};
+
+  // ── Code ─────────────────────────────────────────────────────────────────
+  // One token per palette colour, for the highlighted code in `_code.scss`.
+  // Code blocks sit on `--color-surface` (`base`), and each colour is moved
+  // just far enough from it to reach WCAG AA. Mocha's accents already do and
+  // are emitted exactly as published (only its dimmest overlays move);
+  // Latte's yellow, peach, sky, green and others do not (its yellow is 2.2:1
+  // on base), so they are darkened, hue kept: the same trade as the darkened
+  // Latte link colour above.
+  @each $colour-name, $value in $f {
+    --code-#{$colour-name}: #{contrast.ensure($value, $base)};
+  }
 }

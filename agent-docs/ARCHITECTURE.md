@@ -93,6 +93,43 @@ nightly pages; without any data they show the "arrives with the first data
 sync" state. Neither case fails the build, so CI and the image stay green
 before the first sync.
 
+## Markdown
+
+The docs pages, the concept pages, the VT descriptions, the changelog and the
+configuration descriptions are Markdown written in freminal.
+`src/utils/markdown.ts` renders them at build time with unified, remark and
+rehype (remark-parse, remark-gfm, remark-rehype, rehype-sanitize,
+rehype-stringify), plus Shiki for code. Why this pipeline:
+
+- It is the ecosystem Astro's Markdown support was built on, and every piece
+  is a small, widely used library; Astro 7's own default processor
+  (Sätteri) is new, takes Markdown files rather than strings, and gives no
+  control over raw HTML.
+- It works on a syntax tree, so the site can refuse raw HTML structurally:
+  HTML in the source becomes text before it becomes HTML, then the result is
+  sanitised with GitHub's schema (which also drops `javascript:` URLs). A
+  string-based renderer such as `marked` would need its output scrubbed
+  afterwards instead. freminal's `site-data` already refuses HTML in published
+  text; the site does not rely on it.
+- Links, headings and code are rewritten on the tree: relative `.md` links
+  resolve to the page the site builds (`src/utils/links.ts`), and a link that
+  resolves to nothing fails the build; external links get the
+  `ExternalLink.astro` treatment; headings shift under the page's `h1` and get
+  ids; tables scroll in their own frame; images (the CSP allows none from
+  elsewhere) become links.
+
+Shiki tokenises code with its Catppuccin Mocha and Latte themes, and the two
+agree on the Catppuccin colour name of every token (a unit test checks this
+for the languages the docs use). Each token gets a class naming that colour
+(`hl-mauve`); `src/styles/_code.scss` colours it from the theme's `--code-*`
+tokens, so a theme switch recolours code with no script, and the CSP needs no
+inline styles. The `--code-*` tokens are the palette moved just far enough
+from the code surface to reach WCAG AA (`_contrast.scss`): Mocha's accents are
+unchanged, Latte's yellow, peach and the like are darkened.
+
+Every rendered fragment goes inside `Prose.astro` (the `prose` class in
+`src/styles/_prose.scss`).
+
 ## Build pipeline
 
 `npm run build` is `astro check && astro build`:
@@ -113,8 +150,22 @@ Each route is a file under `src/pages/`. Directory format means
 `try_files $uri $uri/index.html $uri/ =404`, so extensionless URLs work with no
 redirect. Unknown paths get `src/pages/404.astro` with a real 404 status.
 
-The routes in the navigation (Docs, VT reference, Download, Changelog) are
-"coming soon" placeholders until their generated pages replace them.
+Channel-aware pages live under `src/pages/[...channel]/`: the rest parameter
+is `undefined` for stable (so `/docs/…`) and `nightly` for `/nightly/docs/…`.
+Each route's `getStaticPaths` builds one page per present channel; the
+section index pages also build the stable path without stable data, to point
+at the nightly pages or show the no-data state.
+
+| Route                       | Page                                    |
+| --------------------------- | --------------------------------------- |
+| `/`                         | Landing page                            |
+| `/download`                 | Both channels' files, Nix, verification |
+| `/[...channel]/docs`        | Guides and references for a channel     |
+| `/[...channel]/docs/<slug>` | One page of `docs/*.md`                 |
+
+Generated references live at `/docs/reference/<name>` so a guide in freminal's
+`docs/` can never collide with one; the loader refuses a docs page named
+`reference` or `vt`.
 
 `e2e/static-server.ts` mirrors nginx's routing for the end-to-end suite and
 sends nginx.conf's Content-Security-Policy, so the browser enforces the real

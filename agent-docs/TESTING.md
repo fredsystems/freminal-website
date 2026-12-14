@@ -37,8 +37,15 @@ files with their real hashes. The unit tests read it directly, and the
 end-to-end suite builds the site from it (`FREMINAL_DATA_DIR` in
 `playwright.config.ts`).
 
-Treat it like `freminal-data/`: regenerate it from freminal rather than
-editing it, so it stays a true sample of the bundle. The pre-commit fixers
+The one exception is `docs/` in each channel: freminal has not published its
+user documentation yet, so those pages are hand-written test pages that
+exercise the Markdown pipeline (highlighting, tables, links between pages, raw
+HTML that must be shown and never run) and the nightly banner (a page only
+the nightly has). Replace them with generated pages once freminal publishes
+`docs/`, keeping a page with raw HTML in some form for the escaping tests.
+
+Otherwise treat it like `freminal-data/`: regenerate it from freminal rather
+than editing it, so it stays a true sample of the bundle. The pre-commit fixers
 exclude it for the same reason. When the bundle's shape changes, regenerate
 it in the same pull request as the schema change.
 

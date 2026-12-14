@@ -87,3 +87,46 @@ describe("theme stylesheet", () => {
     expect(css).not.toMatch(/--brand-/);
   });
 });
+
+/** WCAG relative luminance of a `#rrggbb` colour. */
+function luminance(hex: string): number {
+  const channels = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
+  const [r = 0, g = 0, b = 0] = channels.map((c) =>
+    c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
+  );
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
+}
+
+describe("code highlighting colours", () => {
+  for (const [name, theme] of [
+    ["Mocha", dark],
+    ["Latte", light],
+  ] as const) {
+    it(`reach WCAG AA on the code surface in ${name}`, () => {
+      // Code blocks sit on --color-surface (base). Every token colour must
+      // clear 4.5:1 against it, or axe fails the page.
+      const surface = theme.get("--color-base") ?? "";
+      const tokens = [...theme].filter(([key]) => key.startsWith("--code-"));
+
+      expect(tokens.length).toBe(26);
+      for (const [key, value] of tokens) {
+        expect(contrast(value, surface), `${key} ${value}`).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+  }
+
+  it("leaves Mocha's accents exactly as published", () => {
+    expect(dark.get("--code-mauve")).toBe("#cba6f7");
+    expect(dark.get("--code-yellow")).toBe("#f9e2af");
+  });
+
+  it("keeps Latte's accents that already pass, and darkens the rest", () => {
+    expect(light.get("--code-text")).toBe("#4c4f69");
+    expect(light.get("--code-yellow")).not.toBe("#df8e1d");
+  });
+});
