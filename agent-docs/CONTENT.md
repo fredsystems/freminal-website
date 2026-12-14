@@ -6,6 +6,11 @@ Only the presentation: layout, navigation, styling, page templates, and the
 landing page's marketing copy. That copy is the one piece of prose written in
 this repository, adapted from freminal's README.
 
+The download page's Nix and checksum instructions are the one other piece:
+the bundle carries no install commands, so the page writes the two that
+follow from facts it does have (the flake's GitHub URL, pinned to the stable
+tag, and `sha256sum --check` against the release's `SHA256SUMS`).
+
 Everything that describes freminal itself is published by freminal and
 rendered here:
 

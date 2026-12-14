@@ -1,8 +1,88 @@
 ---
-import ComingSoon from "../components/ComingSoon.astro";
+import ChannelDownloads from "../components/ChannelDownloads.astro";
+import NoData from "../components/NoData.astro";
+import { siteData } from "../data/site-data";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { presentChannels } from "../utils/site-data/channels";
+
+// Both channels from their `assets.json`, stable first. With no stable data
+// yet, only the nightly is listed; with no data at all, the page says so.
+
+const channels = presentChannels(siteData);
+const stableTag = siteData.stable?.manifest.tag ?? null;
 ---
 
-<ComingSoon
+<BaseLayout
   title="Download"
   description="Stable and nightly builds of freminal for Linux, macOS and Windows, and Nix."
-/>
+>
+  <h1>Download</h1>
+
+  {
+    channels.length === 0 ? (
+      <NoData />
+    ) : (
+      <>
+        <p class="lede">
+          Every platform is listed below, with each file's size and SHA-256.
+          {channels.length > 1 &&
+            " The stable release is the one to use; nightly builds come from the main branch."}
+        </p>
+
+        {channels.map((data) => (
+          <ChannelDownloads data={data} />
+        ))}
+
+        <section class="section" aria-labelledby="nix-title">
+          <h2 id="nix-title">Nix</h2>
+          <p>freminal is a Nix flake. Run it without installing, or add it to your profile:</p>
+          <pre tabindex="0">
+            <code>
+              {[
+                stableTag === null
+                  ? "nix run github:fredsystems/freminal"
+                  : `nix run github:fredsystems/freminal/${stableTag}`,
+                "nix profile install github:fredsystems/freminal",
+              ].join("\n")}
+            </code>
+          </pre>
+          <p>
+            {stableTag === null
+              ? "The flake follows the main branch, which is what the nightly builds are made from."
+              : "Without a tag, the flake follows the main branch, which is what the nightly builds are made from."}
+          </p>
+        </section>
+
+        <section class="section" aria-labelledby="verify-title">
+          <h2 id="verify-title">Verifying a download</h2>
+          <p>
+            Each release lists the SHA-256 of every file in its SHA256SUMS. With the file and
+            SHA256SUMS in the same directory:
+          </p>
+          <pre tabindex="0">
+            <code>sha256sum --check --ignore-missing SHA256SUMS</code>
+          </pre>
+        </section>
+      </>
+    )
+  }
+</BaseLayout>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .lede {
+    margin-block-start: $space-sm;
+    font-size: 1.125rem;
+    color: var(--color-text-muted);
+  }
+
+  .section {
+    margin-block-start: $space-2xl;
+
+    p,
+    pre {
+      margin-block-start: $space-sm;
+    }
+  }
+</style>

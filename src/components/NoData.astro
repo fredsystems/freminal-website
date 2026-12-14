@@ -1,0 +1,38 @@
+---
+import ExternalLink from "./ExternalLink.astro";
+
+// Shown in place of a generated page's content when the site was built
+// without any of freminal's published data: before the first data sync, the
+// site still builds, and each section page says why it is empty. See
+// "Missing data" in agent-docs/ARCHITECTURE.md.
+---
+
+<div class="no-data" role="note">
+  <p>
+    This page is generated from the data each freminal release publishes. The documentation arrives
+    with the first data sync.
+  </p>
+  <p>
+    Until then, the
+    <ExternalLink href="https://github.com/fredsystems/freminal"
+      >freminal repository on GitHub</ExternalLink
+    > has the README, the documentation and the releases.
+  </p>
+</div>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .no-data {
+    margin-block-start: $space-md;
+    padding: $space-md;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-inline-start: 4px solid var(--color-accent-lavender);
+    border-radius: $radius-md;
+
+    p + p {
+      margin-block-start: $space-sm;
+    }
+  }
+</style>
