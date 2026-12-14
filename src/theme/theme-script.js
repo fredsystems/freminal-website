@@ -8,7 +8,8 @@
 // theme. With no stored choice ("auto") it sets nothing, and the CSS follows
 // `prefers-color-scheme`. Then, once the document is parsed, it wires the
 // toggle and un-hides it: without JavaScript the toggle stays hidden, because
-// it could not work.
+// it could not work. It re-syncs when the page comes back from the
+// back/forward cache and when another tab changes the choice.
 (() => {
   const KEY = "freminal-theme";
   const root = document.documentElement;
@@ -42,6 +43,17 @@
     }
   };
 
+  const radios = () => document.querySelectorAll('#theme-toggle input[name="theme"]');
+
+  // Apply the stored choice and show it on the toggle.
+  const sync = () => {
+    const current = read();
+    apply(current);
+    for (const input of radios()) {
+      input.checked = input.value === current;
+    }
+  };
+
   apply(read());
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -50,9 +62,8 @@
       return;
     }
 
-    const current = read();
-    for (const input of toggle.querySelectorAll('input[name="theme"]')) {
-      input.checked = input.value === current;
+    sync();
+    for (const input of radios()) {
       input.addEventListener("change", () => {
         apply(input.value);
         store(input.value);
@@ -60,5 +71,21 @@
     }
 
     toggle.hidden = false;
+  });
+
+  // A page restored from the back/forward cache does not re-run this script,
+  // so a choice made elsewhere in the meantime is re-read here.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      sync();
+    }
+  });
+
+  // Another tab changed the choice: follow it. `key` is null when storage was
+  // cleared, which also means "auto".
+  window.addEventListener("storage", (event) => {
+    if (event.key === KEY || event.key === null) {
+      sync();
+    }
   });
 })();

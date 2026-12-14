@@ -101,6 +101,68 @@ test.describe("with JavaScript", () => {
   });
 });
 
+test.describe("when storage is blocked", () => {
+  test("the toggle still works for the page view, with no errors", async ({ page }) => {
+    // Some privacy settings make merely touching `window.localStorage` throw
+    // a SecurityError. The script must treat that as "nothing stored".
+    await page.addInitScript(() => {
+      Object.defineProperty(window, "localStorage", {
+        configurable: true,
+        get() {
+          throw new DOMException("The operation is insecure.", "SecurityError");
+        },
+      });
+    });
+    const errors: Error[] = [];
+    page.on("pageerror", (error) => errors.push(error));
+
+    await page.goto("/");
+
+    await expect(page.getByRole("group", { name: "Colour theme" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Auto" })).toBeChecked();
+
+    await choose(page, "Dark");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    expect(await flavor(page)).toBe('"mocha"');
+    expect(errors.map((error) => error.message)).toEqual([]);
+  });
+});
+
+test.describe("keeping in step", () => {
+  test("a page restored from the back/forward cache re-reads the choice", async ({ page }) => {
+    // A page restored from the bfcache does not re-run its scripts, so a choice
+    // made on another page in the meantime would be missing. The restore
+    // fires `pageshow` with `persisted: true`, simulated here because
+    // headless browsers do not reliably use the bfcache.
+    await page.goto("/");
+    await expect(page.getByRole("radio", { name: "Auto" })).toBeChecked();
+
+    await page.evaluate((key) => {
+      localStorage.setItem(key, "light");
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    }, KEY);
+
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.getByRole("radio", { name: "Light" })).toBeChecked();
+  });
+
+  test("other open tabs follow a choice", async ({ context }) => {
+    const first = await context.newPage();
+    const second = await context.newPage();
+    await first.goto("/");
+    await second.goto("/download");
+    await expect(second.getByRole("radio", { name: "Auto" })).toBeChecked();
+
+    await choose(first, "Dark");
+    await expect(second.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(second.getByRole("radio", { name: "Dark" })).toBeChecked();
+
+    await choose(first, "Auto");
+    await expect(second.locator("html")).not.toHaveAttribute("data-theme", /.*/);
+    await expect(second.getByRole("radio", { name: "Auto" })).toBeChecked();
+  });
+});
+
 test.describe("without JavaScript", () => {
   test("the toggle stays hidden and the system preference decides", async ({ browser }) => {
     for (const colorScheme of ["dark", "light"] as const) {
