@@ -1,0 +1,39 @@
+// Global stylesheet. Imported exactly once, by BaseLayout.astro.
+//
+// Order matters: the theme must be emitted before the reset and typography
+// consume its tokens.
+
+@use "theme";
+@use "reset";
+@use "typography";
+
+// ── Theme selection ─────────────────────────────────────────────────────────
+// Two themes: Mocha (dark) and Latte (light). Which one applies is decided
+// entirely in CSS, in this order:
+//
+//   1. `data-theme="dark"` or `data-theme="light"` on <html>: the reader chose
+//      one with the theme toggle. The inline theme script sets the attribute
+//      from localStorage before first paint.
+//   2. No `data-theme` attribute: "auto". `prefers-color-scheme` decides.
+//
+// With JavaScript off, the attribute is never set, so the page always follows
+// the operating system's preference. That is the whole of the no-JS
+// behaviour, and it needs no script.
+//
+// Mocha is also the bare `:root` default, so a browser that does not report a
+// colour-scheme preference gets the dark theme.
+
+:root,
+[data-theme="dark"] {
+  @include theme.emit-flavor("mocha");
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    @include theme.emit-flavor("latte");
+  }
+}
+
+[data-theme="light"] {
+  @include theme.emit-flavor("latte");
+}

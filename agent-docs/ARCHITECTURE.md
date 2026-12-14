@@ -1,0 +1,140 @@
+# Architecture
+
+## Who owns what
+
+freminal.com is generated from freminal, not written alongside it. The split
+is strict:
+
+| Lives in the freminal repository            | Lives here                         |
+| ------------------------------------------- | ---------------------------------- |
+| Configuration options, defaults, docs       | Layout, navigation, styling        |
+| Default keybindings                         | Page templates and data transforms |
+| Themes (the real palettes)                  | The landing page's marketing copy  |
+| Command line reference                      | nginx, the container, CI           |
+| Escape-sequence reference and concept pages | Tests of all of the above          |
+| Changelog                                   |                                    |
+| User documentation (`docs/*.md`)            |                                    |
+| Release assets and their SHA-256 sums       |                                    |
+
+Everything in the left column changes in the same freminal pull request as the
+code it describes, so the site cannot drift from the program. If a page here
+is wrong about freminal, the fix is in freminal; the next sync brings it here.
+
+## How the data arrives
+
+1. freminal's CI runs `cargo xtask site-data`, which writes a versioned
+   `site-data` bundle (JSON and markdown). Release and nightly builds attach
+   it to the GitHub release as `site-data.tar.gz`, alongside `SHA256SUMS`.
+2. freminal then sends a `repository_dispatch` to this repository.
+3. The data sync workflow (`sync-data.yaml`) downloads the bundle, verifies its
+   SHA-256 against the dispatch payload and the release's `SHA256SUMS`, and
+   replaces `freminal-data/stable/` or `freminal-data/nightly/`. It writes
+   `freminal-data/<channel>.lock.json` with the tag, commit and hash, and
+   commits to `main` as the sync GitHub App. A daily run of the same workflow
+   catches a missed dispatch.
+4. That push triggers `deploy.yaml`, which builds and publishes a new image.
+
+The sync workflow is not in the repository yet; until it lands,
+`freminal-data/` holds only its README. Nothing under it is ever edited by
+hand, and the pre-commit fixers exclude the synced files so their bytes match
+the recorded hash.
+
+There are two channels and no per-version archive: stable at `/docs/…`,
+nightly at `/nightly/docs/…`. Until the first stable bundle exists, the site
+builds from the nightly data alone, and stable pages and `/v1/latest.json` are
+omitted.
+
+## Build pipeline
+
+`npm run build` is `astro check && astro build`:
+
+- `astro check` is the type gate. The shared `tsc` pre-commit hook is off
+  because it cannot parse `.astro` files; see the comment in `flake.nix`.
+- `astro build` emits fully static HTML into `dist/` (`output: "static"`,
+  `build.format: "directory"`), plus the sitemap.
+
+Data that breaks the site's schemas fails the build, and because the
+Dockerfile runs the same build, it fails the image too. A broken bundle never
+deploys.
+
+## Routing
+
+Each route is a file under `src/pages/`. Directory format means
+`/download` is `dist/download/index.html`; nginx resolves it with
+`try_files $uri $uri/index.html $uri/ =404`, so extensionless URLs work with no
+redirect. Unknown paths get `src/pages/404.astro` with a real 404 status.
+
+The routes in the navigation (Docs, VT reference, Download, Changelog) are
+"coming soon" placeholders until their generated pages replace them.
+
+`e2e/static-server.ts` mirrors nginx's routing for the end-to-end suite and
+sends nginx.conf's Content-Security-Policy, so the browser enforces the real
+policy during tests. If the `try_files` directive changes, change the test
+server too.
+
+## Navigation
+
+`src/utils/nav.ts` holds the nav items and the rule for which one is current
+(longest path-segment match, so `/docs/vt/…` marks "VT reference" and not
+"Docs"; nightly pages mark their stable item). `Nav.astro` renders it. There
+is no hamburger menu, because it would need JavaScript; the links wrap.
+
+## The one script
+
+`src/theme/theme-script.js` is inlined into `<head>` by `BaseLayout.astro`
+with a `?raw` import, so the page carries the file's exact bytes. It applies a
+stored theme before first paint and wires the theme toggle. The CSP allows it
+by hash; see `THEMING.md`.
+
+## Container
+
+Two stages:
+
+1. `node:26-alpine` (digest-pinned) runs `npm ci` (no install scripts) and
+   `npm run build`. It copies `freminal-data/` from the build context; the
+   image build has no network access to freminal or GitHub.
+2. `nginx/nginx-unprivileged` (digest-pinned) serves `dist/` as UID 101 on
+   port 8080, with `nginx.conf` as its server config.
+
+At runtime the container depends on nothing: no API calls, no database, no
+writable paths. It runs as
+`docker run --read-only --tmpfs /tmp --cap-drop ALL -p 8080:8080`, behind the
+maintainer's front nginx, which terminates TLS. `/healthz` answers `ok` for
+the health check.
+
+`nginx.conf` keeps every `add_header` at server level (a location with its own
+`add_header` would silently drop the security headers) and computes
+`Cache-Control` through a `map`: HTML always revalidates, `/_astro/` assets
+are immutable, root images get thirty days.
+
+## CI
+
+`ci.yaml` runs on every pull request and merge-queue entry. Its jobs:
+
+| Job                            | Runs                                                           |
+| ------------------------------ | -------------------------------------------------------------- |
+| `Pre-commit hooks`             | `pre-commit run --all-files` in the `default` dev shell        |
+| `Types, lint and unit tests`   | `npm ci`, `check`, `lint`, `format:check`, `test:coverage`     |
+| `End-to-end and accessibility` | `npm ci`, `npm run test:e2e` in the `e2e` dev shell            |
+| `Container image`              | `docker/build-push-action` with `push: false`                  |
+| `CI Success`                   | Fails unless every job above succeeded                         |
+
+**`CI Success` is the one required check.** A new CI step goes inside one of
+these jobs, or a new job goes into `CI Success`'s `needs`; a job outside both
+can fail while everything merges. The e2e job runs in the flake's `e2e` shell,
+so CI uses the same Node and Playwright browsers as a local run. The image job
+builds what `deploy.yaml` would push, so a broken Dockerfile fails the pull
+request rather than the deploy.
+
+`deploy.yaml` runs on every push to `main` (and by `workflow_dispatch`): it
+pushes the image to GHCR as `latest` and the full commit SHA, with an SBOM,
+provenance and a signed attestation.
+
+`update-flakes.yaml` updates the flake inputs, one pull request per root input
+with automerge, through `fredsystems/flake-update-action`. It has only
+`workflow_dispatch`: the fleet scheduler (github-ci-exporter in
+fredsystems/nixos) dispatches it, so it has no `schedule:` of its own. It opens
+its pull requests with the `PAT` secret, because a pull request opened by
+`GITHUB_TOKEN` triggers no workflows and so would never get `CI Success`.
+
+Every action is pinned to a commit SHA with its exact tag in a comment.

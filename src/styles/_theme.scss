@@ -1,0 +1,165 @@
+@use "sass:color";
+@use "sass:map";
+@use "flavors";
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  Semantic token emission
+// ═══════════════════════════════════════════════════════════════════════════
+
+// Emits the full semantic token set for one flavour. `main.scss` calls it for
+// Mocha and Latte under the `[data-theme]` selectors and the
+// `prefers-color-scheme` fallback.
+@mixin emit-flavor($name) {
+  $f: map.get(flavors.$flavors, $name);
+
+  @if $f == null {
+    @error "Unknown Catppuccin flavour #{$name}. Valid: #{map.keys(flavors.$flavors)}.";
+  }
+
+  $base: map.get($f, "base");
+  $crust: map.get($f, "crust");
+  $is-light: color.channel($base, "lightness", $space: hsl) > 50%;
+
+  // See the note on --color-primary below for why these are darkened on light
+  // flavours only.
+  $primary: map.get($f, "blue");
+  $primary-alt: map.get($f, "sapphire");
+
+  @if $is-light {
+    $primary: color.scale($primary, $lightness: -18%);
+    $primary-alt: color.scale($primary-alt, $lightness: -25%);
+  }
+
+  // Tells the browser to render its own chrome — scrollbars, form controls,
+  // spellcheck underlines — to match. Derived from the actual lightness of
+  // `base` rather than a hardcoded list, so a future flavour needs no edit
+  // here.
+  @if $is-light {
+    color-scheme: light;
+  } @else {
+    color-scheme: dark;
+  }
+
+  // Lets a test or a reader in devtools confirm which flavour is in effect.
+  --flavor-name: "#{$name}";
+
+  // ── Raw palette surfaces ─────────────────────────────────────────────────
+  // Emitted for completeness. Components should use the elevation tokens
+  // below instead, which carry the accessibility guarantee.
+  --color-crust: #{$crust};
+  --color-mantle: #{map.get($f, "mantle")};
+  --color-base: #{$base};
+  --color-surface0: #{map.get($f, "surface0")};
+  --color-surface1: #{map.get($f, "surface1")};
+  --color-surface2: #{map.get($f, "surface2")};
+
+  // ── Elevation ────────────────────────────────────────────────────────────
+  // One ordering that holds for light and dark flavours alike:
+  //
+  //   band (crust)  <  page (mantle)  <  surface (base)
+  //
+  // Nav and footer are the darkest bands, the page sits above them, and cards
+  // sit above the page. In Latte that still reads correctly, because Latte's
+  // crust/mantle/base run dark to light exactly as the dark flavours do.
+  //
+  // Card content deliberately lands on `base`. Catppuccin tunes every accent
+  // ramp to clear 4.5:1 against `base` specifically, so anything placed
+  // inside a card inherits that guarantee for free.
+  //
+  // Putting cards on `surface0` is the intuitive choice and is wrong:
+  // `surface0` is lighter than `base` in Mocha and darker than it in Latte,
+  // so accent text misses AA. Measured in Latte:
+  //
+  //   blue  #256bf5 on surface0  = 3.02:1
+  //   subtext1      on surface0  = 3.93:1
+  --color-band: #{$crust};
+  --color-page: #{map.get($f, "mantle")};
+  --color-surface: #{$base};
+
+  // Hover fill for controls whose text is `--color-text`, which stays legible
+  // against it in every flavour. Not for anything using an accent or muted
+  // colour — see the measurements above.
+  --color-surface-hover: #{map.get($f, "surface0")};
+
+  // Foreground for filled `--color-primary` controls.
+  //
+  // The dark flavours pair the dark `base` against their light blue. Latte's
+  // blue is dark, and its near-white `base` only reaches 4.12:1 against it,
+  // so it uses pure white (5.12:1). White is outside the Catppuccin palette,
+  // and this is the one place that is justified: a filled button has no other
+  // legible pairing in a light flavour.
+  @if $is-light {
+    --color-on-primary: #ffffff;
+  } @else {
+    --color-on-primary: #{$base};
+  }
+
+  // ── Text ─────────────────────────────────────────────────────────────────
+  --color-text: #{map.get($f, "text")};
+  --color-subtext1: #{map.get($f, "subtext1")};
+  --color-subtext0: #{map.get($f, "subtext0")};
+
+  // The semantic token for secondary text — notes, captions, "last updated",
+  // destination hints. Components use THIS, never `--color-subtext0`.
+  //
+  // It maps to `subtext1`, not `subtext0`, for a measured accessibility
+  // reason. `subtext0` fails WCAG AA (4.5:1 for text under 18.66px) in Latte:
+  //
+  //   Latte   #6c6f85 on mantle   #e6e9ef  = 4.06:1
+  //   Latte   #6c6f85 on base     #eff1f5  = 4.36:1
+  //
+  // The axe audit in e2e/accessibility.spec.ts runs in both themes and is
+  // what catches a regression here. `subtext0` is still
+  // emitted above for large or decorative text, but it must not be used for
+  // body-sized copy.
+  --color-text-muted: #{map.get($f, "subtext1")};
+
+  // ── Borders and dividers ─────────────────────────────────────────────────
+  --color-overlay0: #{map.get($f, "overlay0")};
+  --color-overlay1: #{map.get($f, "overlay1")};
+  --color-overlay2: #{map.get($f, "overlay2")};
+
+  // ── Semantic roles ───────────────────────────────────────────────────────
+  // Components reference these, never `--color-blue`. Swapping the accent
+  // hue for the whole site is then a one-line change here.
+  //
+  // The link colours are darkened in light flavours. Catppuccin Latte's blue
+  // reaches only 4.29:1 against `base` and less against `mantle`, so unmodified
+  // it fails WCAG AA for body text, and documentation is full of links.
+  // Deviating from the published hex by a measured amount is
+  // the lesser evil against shipping links that some readers cannot resolve.
+  // Mocha clears AA unmodified and is left exactly as published.
+  --color-primary: #{$primary};
+  --color-primary-alt: #{$primary-alt};
+  --color-success: #{map.get($f, "green")};
+  --color-warning: #{map.get($f, "yellow")};
+  --color-danger: #{map.get($f, "red")};
+  --color-info: #{map.get($f, "sky")};
+
+  // Visited links. Distinguishable from `--color-primary` without leaving
+  // the palette.
+  --color-visited: #{map.get($f, "mauve")};
+
+  // ── Accents ──────────────────────────────────────────────────────────────
+  // `accent-warm` is the flavour's peach.
+  //
+  // ⚠ DECORATIVE ONLY — rules, borders, underlines, icons. NOT for text.
+  // Latte's peach is #fe640b, which reaches 2.63:1 against `base`. Latte has no warm ramp
+  // that clears 4.5:1 except `red`, which is already spoken for as the danger
+  // colour. Warm text is therefore not available in every flavour, and
+  // anything that must read as text uses `--color-text`.
+  --color-accent-warm: #{map.get($f, "peach")};
+  --color-accent-mauve: #{map.get($f, "mauve")};
+  --color-accent-lavender: #{map.get($f, "lavender")};
+  --color-accent-teal: #{map.get($f, "teal")};
+
+  // ── Derived ──────────────────────────────────────────────────────────────
+  // Shadows tinted with the flavour's own darkest colour rather than pure
+  // black, so they read as depth instead of grime — particularly on Latte,
+  // where a black shadow looks like a smudge.
+  --color-shadow: #{rgba($crust, 0.35)};
+  --color-shadow-strong: #{rgba($crust, 0.55)};
+
+  // Translucent scrim for the focus ring's outer glow.
+  --color-focus-ring: #{rgba(map.get($f, "blue"), 0.4)};
+}

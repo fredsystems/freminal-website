@@ -1,0 +1,55 @@
+# Everything the image build does not need. Keeping this tight matters for
+# more than speed: files listed here can never accidentally end up in a layer.
+
+# Version control
+.git/
+.gitattributes
+.gitignore
+
+# Nix / direnv: the image build uses plain node, not the dev shell
+.direnv/
+flake.nix
+flake.lock
+result
+result-*
+
+# Dev tooling and lint configuration
+.pre-commit-config.yaml
+.dictionary.txt
+.envrc
+biome.json
+.prettierrc
+renovate.json
+
+# Installed inside the image by `npm ci`
+node_modules/
+
+# Build output, regenerated in the image
+dist/
+.astro/
+
+# Tests never run in the image build
+e2e/
+playwright.config.ts
+vitest.config.ts
+coverage/
+playwright-report/
+test-results/
+
+# Documentation
+AGENTS.md
+agent-docs/
+README.md
+
+# Environment files must never reach a layer
+.env
+.env.*
+
+# CI
+.github/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp

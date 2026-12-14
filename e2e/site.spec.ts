@@ -1,0 +1,252 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { expect, test } from "@playwright/test";
+import { cspFromNginxConf, parseCsp, sha256Source } from "../src/utils/csp.ts";
+import { MISSING_ROUTE, ROUTES } from "./routes.ts";
+
+const SCRIPT_SRC = parseCsp(
+  cspFromNginxConf(readFileSync(resolve(process.cwd(), "nginx.conf"), "utf8")),
+).get("script-src");
+
+test.describe("scripts", () => {
+  test("every page ships exactly one inline script, allowed by the CSP hash", async ({ page }) => {
+    // The site's script budget is the inline theme script and nothing else:
+    // no bundles, no framework islands, no third-party tags. An Astro
+    // `client:` directive or a stray `<script>` in a component would fail
+    // here, as would a build step that altered the inlined text so that its
+    // hash no longer matched nginx.conf.
+    for (const route of [...ROUTES, MISSING_ROUTE]) {
+      await page.goto(route);
+
+      await expect(page.locator("script[src]"), `${route}: external script`).toHaveCount(0);
+      await expect(page.locator("script"), `${route}: inline scripts`).toHaveCount(1);
+
+      const text = await page.locator("script").textContent();
+      expect([sha256Source(text ?? "")], `${route}: script hash vs nginx.conf`).toEqual(SCRIPT_SRC);
+    }
+  });
+
+  test("no page triggers a Content-Security-Policy violation", async ({ page }) => {
+    // Styles are external files (`inlineStylesheets: "never"`) and style-src
+    // is 'self' only; any inline <style> or style attribute that crept back
+    // in would be refused, and reported here.
+    const violations: string[] = [];
+    page.on("console", (message) => {
+      if (message.text().includes("Content Security Policy")) {
+        violations.push(message.text());
+      }
+    });
+
+    for (const route of [...ROUTES, MISSING_ROUTE]) {
+      await page.goto(route);
+      await expect(page.locator("style, [style]"), `${route}: inline styles`).toHaveCount(0);
+    }
+    expect(violations).toEqual([]);
+  });
+
+  test("the site is fully usable with JavaScript disabled", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await nav.getByRole("link", { name: "Download" }).click();
+    await expect(page).toHaveURL(/\/download\/?$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Download");
+
+    // The toggle cannot work without the script, so it is not shown.
+    await expect(page.locator("#theme-toggle")).toBeHidden();
+
+    await context.close();
+  });
+});
+
+test.describe("navigation", () => {
+  test("the nav carries every destination, in order", async ({ page }) => {
+    await page.goto("/");
+
+    const links = page.getByRole("navigation", { name: "Main" }).getByRole("link");
+    await expect(links).toHaveText([
+      "Docs",
+      "VT reference",
+      "Download",
+      "Changelog",
+      "GitHub (opens in a new tab)",
+      "Discord (opens in a new tab)",
+    ]);
+  });
+
+  test("every internal nav link resolves to a page", async ({ page }) => {
+    await page.goto("/");
+    const hrefs = await page
+      .getByRole("navigation", { name: "Main" })
+      .locator('a[href^="/"]')
+      .evaluateAll((anchors) => anchors.map((a) => a.getAttribute("href") ?? ""));
+
+    expect(hrefs).toHaveLength(4);
+    for (const href of hrefs) {
+      const response = await page.goto(href);
+      expect(response?.status(), href).toBe(200);
+    }
+  });
+
+  test("external links open in a new tab with noopener", async ({ page }) => {
+    // The home page (nav and footer) and a placeholder page, whose body also
+    // links to GitHub.
+    for (const [route, minimum] of [
+      ["/", 3],
+      ["/download", 4],
+    ] as const) {
+      await page.goto(route);
+
+      const external = page.locator('a[href^="https://"]');
+      expect(await external.count(), route).toBeGreaterThanOrEqual(minimum);
+
+      for (const link of await external.all()) {
+        await expect(link, route).toHaveAttribute("target", "_blank");
+        await expect(link, route).toHaveAttribute("rel", /noopener/);
+        await expect(link, route).toHaveAttribute("rel", /noreferrer/);
+        await expect(link, route).toHaveAccessibleName(/\(opens in a new tab\)$/);
+      }
+    }
+
+    await page.goto("/");
+
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await expect(nav.getByRole("link", { name: /GitHub/ })).toHaveAttribute(
+      "href",
+      "https://github.com/fredsystems/freminal",
+    );
+    await expect(nav.getByRole("link", { name: /Discord/ })).toHaveAttribute(
+      "href",
+      "https://discord.freminal.com",
+    );
+  });
+
+  test("the current section is marked, and only one", async ({ page }) => {
+    await page.goto("/docs/vt");
+
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+    await expect(nav.getByRole("link", { name: "VT reference" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  test("the brand links home and the favicon is the freminal mark", async ({ page }) => {
+    await page.goto("/download");
+
+    await page.locator(".nav__brand").click();
+    await expect(page).toHaveURL(/\/$/);
+
+    const icon = page.locator('link[rel="icon"]');
+    await expect(icon).toHaveAttribute("href", "/favicon.svg");
+    const response = await page.request.get("/favicon.svg");
+    expect(response.status()).toBe(200);
+  });
+
+  test("the OpenGraph image is declared at its real size", async ({ page }) => {
+    // 1200x630 is what scripts/generate-og-image.sh writes and what
+    // src/utils/__tests__/og-image.test.ts checks in the PNG itself.
+    await page.goto("/");
+
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      "https://freminal.com/og-image.png",
+    );
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute(
+      "content",
+      "1200",
+    );
+    await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute(
+      "content",
+      "630",
+    );
+    expect((await page.request.get("/og-image.png")).status()).toBe(200);
+  });
+
+  test("an unknown route renders the styled 404", async ({ page }) => {
+    const response = await page.goto(MISSING_ROUTE);
+
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+  });
+
+  test("hidden files are a styled 404, not a 403", async ({ page }) => {
+    // nginx denies dot-paths and maps the 403 to the site's 404 page, so a
+    // probe for /.git/config learns nothing beyond "not found".
+    const response = await page.goto("/.git/config");
+
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+  });
+
+  test("the 404 page is noindex and claims no canonical URL", async ({ page }) => {
+    // The 404 is served at whatever path was requested; a canonical or og:url
+    // would point search engines at /404 as if it were a real page.
+    await page.goto(MISSING_ROUTE);
+
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
+  });
+
+  test("real pages are indexable with a canonical URL", async ({ page }) => {
+    for (const route of ROUTES) {
+      await page.goto(route);
+
+      await expect(page.locator('meta[name="robots"]'), route).toHaveCount(0);
+      await expect(page.locator('link[rel="canonical"]'), route).toHaveAttribute(
+        "href",
+        /^https:\/\/freminal\.com\//,
+      );
+      await expect(page.locator('meta[property="og:url"]'), route).toHaveCount(1);
+    }
+  });
+
+  test("a malformed percent-escape is a 400, not a crash", async ({ request }) => {
+    // nginx answers an undecodable path with 400 Bad Request; the test server
+    // must do the same rather than throw and take the suite down with it.
+    const response = await request.get("/%E0%A4%A");
+    expect(response.status()).toBe(400);
+
+    // And the server is still up afterwards.
+    expect((await request.get("/healthz")).status()).toBe(200);
+  });
+
+  test("the skip link is the first thing a keyboard user reaches", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Tab");
+
+    await expect(page.locator(":focus")).toHaveText(/Skip to main content/);
+  });
+});
+
+test.describe("mobile layout", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test("no page scrolls horizontally at 320px", async ({ page }) => {
+    for (const route of [...ROUTES, MISSING_ROUTE]) {
+      await page.goto(route);
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${route} overflows horizontally at 320px`).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test("nav, theme and footer targets meet the 44px minimum", async ({ page }) => {
+    await page.goto("/");
+
+    const targets = page.locator(".nav__link, .nav__brand, .theme-toggle__label, .footer__link");
+    expect(await targets.count()).toBe(11);
+
+    for (const target of await targets.all()) {
+      const box = await target.boundingBox();
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    }
+  });
+});

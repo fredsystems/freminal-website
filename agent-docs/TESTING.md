@@ -1,0 +1,97 @@
+# Testing
+
+Every change carries tests for what it changes, and a bug fix carries a
+regression test that fails without the fix. Break-check a new test: undo the
+change it covers, watch it fail, restore it.
+
+## Type checking
+
+`npm run check` (`astro check`) type-checks TypeScript and `.astro` files
+under `astro/tsconfigs/strictest`. It must report 0 errors, 0 warnings and
+0 hints. It also runs as the first half of `npm run build`, so the image build
+fails on a type error.
+
+## Unit tests
+
+Vitest, in `src/**/__tests__/*.test.ts` (the `include` in `vitest.config.ts`
+keeps the Playwright specs out). Run `npm test`, or `npm run test:coverage`
+for the thresholds CI enforces on `src/utils/`.
+
+| Test                             | Guards                                                          |
+| -------------------------------- | --------------------------------------------------------------- |
+| `utils/__tests__/csp.test.ts`    | The CSP hash matches `theme-script.js`; the policy stays strict |
+| `utils/__tests__/nav.test.ts`    | Nav items, external links, the current-section rule             |
+| `styles/__tests__/theme.test.ts` | The compiled `[data-theme]` and `prefers-color-scheme` contract |
+
+Pure logic belongs in `src/utils/` so it can be tested here; components stay
+thin and are covered end to end.
+
+## End-to-end and accessibility
+
+Playwright, in `e2e/`, on desktop Chrome and a Pixel 5 viewport. Run it in the
+e2e shell, which supplies nixpkgs' browsers:
+
+```bash
+nix develop .#e2e --command npm run test:e2e
+```
+
+`@playwright/test` must be the same version as nixpkgs' `playwright-driver`,
+or Playwright reports "Executable doesn't exist". The `playwright-core`
+override in `package.json` moves with it. Renovate leaves both for review.
+
+The suite builds the site, then serves `dist/` with `e2e/static-server.ts`, a
+foreground server that mirrors nginx's routing and sends nginx.conf's real
+Content-Security-Policy. Playwright owns its lifecycle; `astro preview` is not
+used because it daemonises on some machines and not others.
+
+| Spec                    | Covers                                                                                                                                                               |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site.spec.ts`          | Exactly one inline script, no external script, its hash matches the CSP; usable with JavaScript off; nav, external links, 404, skip link, 320px layout, 44px targets |
+| `theme.spec.ts`         | Toggle states, persistence, pre-paint application, junk values, no-JavaScript fallback                                                                               |
+| `accessibility.spec.ts` | axe (WCAG 2.1 A and AA) on every route in both themes                                                                                                                |
+
+Routes live in `e2e/routes.ts`; a new page is covered by adding it there.
+
+CI runs the suite the same way, in the `e2e` dev shell
+(`nix develop .#e2e --command bash -c 'npm ci && npm run test:e2e'`), in the
+`End-to-end and accessibility` job of `ci.yaml`.
+
+## CI
+
+Every job above is part of `ci.yaml`, and its aggregate job `CI Success` is
+the only required check: it fails unless pre-commit, the unit tests, the
+end-to-end suite and the image build all succeeded.
+
+## Pre-commit
+
+`pre-commit run --all-files` runs the shared hook set from the flake: Biome,
+Prettier, markdownlint, codespell, hadolint, actionlint, nixfmt, statix,
+deadnix and the whitespace fixers. Never bypass it.
+
+## The container
+
+CI's `Container image` job builds the image on every pull request, but does
+not run it. After changing the `Dockerfile` or `nginx.conf`, build the image
+and run it as production does:
+
+```bash
+docker build -t freminal-website .
+docker run -d --name freminal-website-local --read-only --tmpfs /tmp --cap-drop ALL \
+  -p 8080:8080 freminal-website
+curl -i http://localhost:8080/healthz
+curl -i http://localhost:8080/
+curl -i http://localhost:8080/no-such-page
+curl -i http://localhost:8080/.git/config
+docker rm -f freminal-website-local
+```
+
+Expect 200, 200, 404 and 404 (the last two the styled page), each with the
+Content-Security-Policy header. The container runs detached so the checks can
+run in the same shell; `docker rm -f` removes it afterwards.
+
+## Flaky tests
+
+A flaky test is a broken test. Find the cause; do not add retries, longer
+timeouts or `test.skip`. Playwright runs with `retries: 0` everywhere and keeps
+the trace of every failed test (`trace: "retain-on-failure"`); CI uploads them
+with the HTML report.

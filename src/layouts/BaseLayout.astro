@@ -1,0 +1,130 @@
+---
+import Footer from "../components/Footer.astro";
+import Nav from "../components/Nav.astro";
+import "../styles/main.scss";
+// `?raw` imports the file's exact text. The same file is hashed by
+// src/utils/__tests__/csp.test.ts, so the page and the CSP in nginx.conf
+// cannot be built from two different copies of the script.
+import themeScript from "../theme/theme-script.js?raw";
+
+interface Props {
+  title: string;
+  description: string;
+  /**
+   * `noindex` keeps a page out of search results and drops its canonical URL
+   * and `og:url`. For pages served at an arbitrary path, such as the 404.
+   */
+  indexing?: "index" | "noindex";
+}
+
+const { title, description, indexing = "index" } = Astro.props;
+
+// Astro.site comes from `site` in astro.config.mjs, so canonical and
+// OpenGraph URLs are absolute without a hardcoded hostname.
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL("/og-image.png", Astro.site).href;
+const fullTitle = Astro.url.pathname === "/" ? title : `${title} — freminal`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {
+      /* First in <head> after the viewport, so a stored theme is applied
+         before the stylesheet paints anything. `is:inline` keeps Astro from
+         bundling it into an external file, which the CSP would refuse. */
+    }
+    <script is:inline set:html={themeScript} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {indexing === "index" && <link rel="canonical" href={canonical} />}
+    {indexing === "noindex" && <meta name="robots" content="noindex" />}
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="freminal" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {indexing === "index" && <meta property="og:url" content={canonical} />}
+    {
+      /* public/og-image.png is generated at exactly this size by
+         scripts/generate-og-image.sh; a unit test checks the file. */
+    }
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {
+      /* No <meta name="theme-color">: its hex value would duplicate a palette
+         colour and could not follow the reader's theme choice. The
+         `color-scheme` property emitted by _theme.scss tints the browser's
+         own chrome and does follow it. */
+    }
+  </head>
+
+  <body>
+    <!-- Lets keyboard and screen-reader users jump past the navigation,
+         which is otherwise repeated on every page. -->
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <Nav />
+
+    <main id="main" class="layout__main">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <style lang="scss">
+      @use "../styles/tokens" as *;
+
+      .skip-link {
+        position: absolute;
+        // Off-screen until focused, rather than display:none, which would
+        // remove it from the tab order and defeat the purpose.
+        inset-inline-start: -9999px;
+        top: 0;
+        z-index: 10;
+
+        padding: $space-sm $space-md;
+        background-color: var(--color-surface);
+        color: var(--color-text);
+        border: 2px solid var(--color-primary);
+        border-radius: 0 0 $radius-md 0;
+
+        &:focus {
+          inset-inline-start: 0;
+        }
+      }
+
+      .layout__main {
+        flex: 1;
+        width: 100%;
+        max-width: $content-max-width;
+        margin-inline: auto;
+        padding: $space-lg $space-md $space-2xl;
+
+        @media (min-width: $bp-tablet) {
+          padding-inline: $space-lg;
+        }
+      }
+    </style>
+
+    <style lang="scss" is:global>
+      // Global because it targets <body>, outside this component's scope.
+      // Pins the footer to the bottom on short pages.
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+      }
+    </style>
+  </body>
+</html>

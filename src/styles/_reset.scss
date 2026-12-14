@@ -1,0 +1,93 @@
+// Baseline reset. Opinionated only where an opinion prevents a bug.
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  // Stop iOS Safari inflating text after a rotation.
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// Media should never be the reason a page scrolls sideways.
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+// Long unbroken strings — escape sequences, URLs, option names — must wrap
+// rather than force a horizontal scrollbar.
+p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+li,
+a {
+  overflow-wrap: break-word;
+}
+
+// Lists are reset because most lists here are navigation. Any list that is
+// genuinely a list for a screen reader keeps its semantics via an explicit
+// `role="list"`, which is also what stops Safari dropping list semantics when
+// `list-style: none` is applied.
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+// Respect a reduced-motion preference globally rather than trusting every
+// component to remember. `!important` is the point here: this must override
+// any component's own, more specific, transition or animation.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    // biome-ignore-start lint/complexity/noImportantStyles: reversing the cascade is the intent; see above.
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+    // biome-ignore-end lint/complexity/noImportantStyles: reversing the cascade is the intent; see above.
+  }
+}

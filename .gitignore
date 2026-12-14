@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Astro build output and generated type cache
+dist/
+.astro/
+
+# Environment files — never commit secrets
+.env
+.env.local
+.env.*.local
+.env.production
+
+# Keep the example file (no real values)
+!.env.example
+
+# Nix / direnv
+.direnv/
+.pre-commit-config.yaml
+result
+result-*
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+
+# TypeScript
+*.tsbuildinfo
+
+# Test output
+coverage/
+playwright-report/
+test-results/
