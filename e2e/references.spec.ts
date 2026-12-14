@@ -31,3 +31,57 @@ test.describe("keybindings", () => {
     );
   });
 });
+
+test.describe("configuration reference", () => {
+  const config = fixture("stable/config.json") as {
+    sections: Array<{
+      key: string;
+      options: Array<{
+        key: string;
+        default: string | null;
+        deprecated: boolean;
+        values: unknown[];
+      }>;
+    }>;
+  };
+
+  test("has a section for every table, in file order", async ({ page }) => {
+    await page.goto("/docs/config");
+
+    await expect(page.locator("main section > h2")).toHaveText(
+      config.sections.map((section) => `[${section.key}]`),
+    );
+    await expect(page.locator("article.option")).toHaveCount(
+      config.sections.reduce((n, section) => n + section.options.length, 0),
+    );
+  });
+
+  test("shows an option's default, values and deprecation", async ({ page }) => {
+    await page.goto("/docs/config");
+
+    const shape = page.locator("#cursor-shape").locator("xpath=..");
+    await expect(shape).toContainText('Default: shape = "block"');
+    await expect(shape.locator("dt")).toHaveText(["block", "underline", "bar"]);
+
+    await expect(page.locator("#font-family").locator("xpath=..")).toContainText("Default: unset");
+
+    const deprecated = config.sections
+      .flatMap((section) => section.options.map((option) => ({ section: section.key, option })))
+      .find(({ option }) => option.deprecated);
+    await expect(
+      page.locator(`#${deprecated?.section}-${deprecated?.option.key}`).locator("xpath=.."),
+    ).toContainText("Deprecated");
+  });
+
+  test("links to the keybindings reference in the same channel", async ({ page }) => {
+    await page.goto("/docs/config");
+    await expect(
+      page.locator("#keybindings").locator("xpath=..").getByRole("link"),
+    ).toHaveAttribute("href", "/docs/keybindings/");
+
+    await page.goto("/nightly/docs/config");
+    await expect(
+      page.locator("#keybindings").locator("xpath=..").getByRole("link"),
+    ).toHaveAttribute("href", "/nightly/docs/keybindings/");
+  });
+});

@@ -12,6 +12,11 @@ export interface ReferencePage {
 
 export const REFERENCE_PAGES: readonly ReferencePage[] = [
   {
+    path: "/config",
+    title: "Configuration reference",
+    description: "Every option of config.toml, with its type, default and description.",
+  },
+  {
     path: "/keybindings",
     title: "Keybindings",
     description: "Every action with its default shortcuts, for Linux, Windows and macOS.",

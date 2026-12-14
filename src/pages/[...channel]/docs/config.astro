@@ -1,0 +1,185 @@
+---
+import Prose from "../../../components/Prose.astro";
+import { siteData } from "../../../data/site-data";
+import ReferenceLayout from "../../../layouts/ReferenceLayout.astro";
+import { defaultLine, optionAnchor, optionCount } from "../../../utils/config-reference";
+import { siteLinkResolver } from "../../../utils/links";
+import { renderInline, renderMarkdown } from "../../../utils/markdown";
+import { channelPaths, docsBase } from "../../../utils/site-data/channels";
+import type { ChannelData } from "../../../utils/site-data/load";
+import { pageSlugs } from "../../../utils/site-data/pages";
+
+// Every option of config.toml, from the bundle's config.json: its type,
+// default and description, in file order. freminal generates config.json
+// from the doc comments on its configuration types.
+
+export function getStaticPaths() {
+  return channelPaths(siteData);
+}
+
+interface Props {
+  data: ChannelData;
+}
+
+const { data } = Astro.props;
+const markdown = { resolveLink: siteLinkResolver(docsBase(data.channel), "docs", pageSlugs(data)) };
+const sections = await Promise.all(
+  data.config.sections.map(async (section) => ({
+    ...section,
+    html: await renderMarkdown(section.description, { ...markdown, topHeadingLevel: 3 }),
+    options: await Promise.all(
+      section.options.map(async (option) => ({
+        ...option,
+        anchor: optionAnchor(section.key, option.key),
+        line: defaultLine(option),
+        html: await renderMarkdown(option.description, { ...markdown, topHeadingLevel: 4 }),
+        values: await Promise.all(
+          option.values.map(async (value) => ({
+            ...value,
+            html: await renderInline(value.description, markdown),
+          })),
+        ),
+      })),
+    ),
+  })),
+);
+---
+
+<ReferenceLayout
+  data={data}
+  title="Configuration reference"
+  description="Every option of freminal's config.toml, with its type, default and description."
+  path="/config"
+>
+  <Fragment slot="lede">
+    Every option of <code>config.toml</code> ({optionCount(sections)} options in {sections.length} sections),
+    with its type, default and description. Every option is optional.
+  </Fragment>
+
+  <nav class="toc" aria-labelledby="toc-title">
+    <h2 id="toc-title" class="toc__title">Sections</h2>
+    <ul class="toc__list" role="list">
+      {
+        sections.map((section) => (
+          <li>
+            <a href={`#${section.key}`}>[{section.key}]</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  {
+    sections.map((section) => (
+      <section class="section" aria-labelledby={section.key}>
+        <h2 id={section.key}>
+          <code>[{section.key}]</code>
+        </h2>
+        <Prose html={section.html} />
+
+        {section.options.map((option) => (
+          <article class="option" aria-labelledby={option.anchor}>
+            <h3 id={option.anchor} class="option__name">
+              <code>{option.key}</code>
+            </h3>
+            <p class="option__meta">
+              <span>{option.type}</span>
+              {option.deprecated && <strong class="option__deprecated">Deprecated</strong>}
+            </p>
+            <p class="option__default">
+              Default: {option.line === null ? "unset" : <code>{option.line}</code>}
+            </p>
+            <Prose html={option.html} />
+            {option.values.length > 0 && (
+              <dl class="option__values">
+                {option.values.map((value) => (
+                  <>
+                    <dt>
+                      <code>{value.value}</code>
+                    </dt>
+                    <dd set:html={value.html} />
+                  </>
+                ))}
+              </dl>
+            )}
+          </article>
+        ))}
+      </section>
+    ))
+  }
+</ReferenceLayout>
+
+<style lang="scss">
+  @use "../../../styles/tokens" as *;
+
+  .toc__title {
+    font-size: 1.125rem;
+  }
+
+  .toc__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 $space-md;
+    padding: 0;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: $touch-target;
+    }
+  }
+
+  .section {
+    margin-block-start: $space-2xl;
+  }
+
+  .option {
+    margin-block-start: $space-md;
+    padding: $space-md;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-md;
+
+    > * + * {
+      margin-block-start: $space-xs;
+    }
+  }
+
+  .option__name {
+    overflow-wrap: anywhere;
+  }
+
+  .option__meta,
+  .option__default {
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+  }
+
+  .option__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-sm;
+  }
+
+  .option__deprecated {
+    color: var(--color-danger);
+  }
+
+  .option__default code {
+    overflow-wrap: anywhere;
+  }
+
+  .option__values {
+    display: grid;
+    gap: $space-2xs $space-md;
+    margin-block-start: $space-sm;
+
+    @media (min-width: $bp-tablet) {
+      grid-template-columns: max-content 1fr;
+    }
+
+    dd {
+      margin: 0 0 $space-xs;
+    }
+  }
+</style>

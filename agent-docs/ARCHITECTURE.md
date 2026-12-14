@@ -156,12 +156,14 @@ Each route's `getStaticPaths` builds one page per present channel; the
 section index pages also build the stable path without stable data, to point
 at the nightly pages or show the no-data state.
 
-| Route                       | Page                                    |
-| --------------------------- | --------------------------------------- |
-| `/`                         | Landing page                            |
-| `/download`                 | Both channels' files, Nix, verification |
-| `/[...channel]/docs`        | Guides and references for a channel     |
-| `/[...channel]/docs/<slug>` | One page of `docs/*.md`                 |
+| Route                            | Page                                     |
+| -------------------------------- | ---------------------------------------- |
+| `/`                              | Landing page                             |
+| `/download`                      | Both channels' files, Nix, verification  |
+| `/[...channel]/docs`             | Guides and references for a channel      |
+| `/[...channel]/docs/<slug>`      | One page of `docs/*.md`                  |
+| `/[...channel]/docs/config`      | Every configuration option               |
+| `/[...channel]/docs/keybindings` | Default shortcuts, `Ctrl+` and `⌘` forms |
 
 Generated references live directly under the docs root (`/docs/config`,
 `/docs/keybindings`, `/docs/themes`, `/docs/cli`, `/docs/vt`); freminal's own
