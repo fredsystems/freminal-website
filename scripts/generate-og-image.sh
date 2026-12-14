@@ -3,7 +3,7 @@
 # Regenerates public/og-image.png, the 1200x630 OpenGraph image link previews
 # show: freminal's icon mark (public/favicon.svg, copied from freminal's
 # assets/source/freminal-icon-mark.svg), centred on Catppuccin Mocha's base
-# colour, with no transparency.
+# colour (from src/styles/_flavors.scss), with no transparency.
 #
 # Run from the repository root in the dev shell, which provides imagemagick
 # and oxipng:
@@ -19,8 +19,23 @@ readonly SOURCE="public/favicon.svg"
 readonly OUTPUT="public/og-image.png"
 readonly WIDTH=1200
 readonly HEIGHT=630
-readonly MARK=440           # the mark's edge, in pixels
-readonly BACKGROUND="#1e1e2e" # Catppuccin Mocha base
+readonly MARK=440 # the mark's edge, in pixels
+readonly PALETTE="src/styles/_flavors.scss"
+
+# The background is Catppuccin Mocha's `base`, read from the site's palette so
+# no colour is written outside src/styles/. The awk walks the "mocha" map up
+# to its closing paren and prints the hex of its "base" entry.
+BACKGROUND="$(awk '
+  /"mocha": \(/ { in_mocha = 1; next }
+  in_mocha && /^[[:space:]]*\)/ { exit }
+  in_mocha && /"base":/ { if (match($0, /#[0-9a-fA-F]{6}/)) { print substr($0, RSTART, RLENGTH); exit } }
+' "$PALETTE")"
+readonly BACKGROUND
+
+if [[ ! "$BACKGROUND" =~ ^#[0-9a-fA-F]{6}$ ]]; then
+  echo "could not read Mocha's base colour from $PALETTE" >&2
+  exit 1
+fi
 
 if [[ ! -f "$SOURCE" ]]; then
   echo "run from the repository root: $SOURCE not found" >&2
