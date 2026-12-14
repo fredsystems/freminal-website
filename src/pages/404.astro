@@ -1,0 +1,51 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+// A static 404. nginx serves this document for any unmatched path (see
+// nginx.conf), so it must work without JavaScript and must not depend on the
+// requested URL.
+const links = [
+  { label: "Home", href: "/" },
+  { label: "Documentation", href: "/docs" },
+  { label: "VT reference", href: "/docs/vt" },
+  { label: "Download", href: "/download" },
+];
+---
+
+<BaseLayout title="Page not found" description="That page does not exist on freminal.com.">
+  <article>
+    <h1>Page not found</h1>
+    <p class="notfound__lede">That address does not exist on this site.</p>
+
+    <h2 class="notfound__heading">Try one of these</h2>
+    <ul class="notfound__links" role="list">
+      {
+        links.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </article>
+</BaseLayout>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .notfound__lede {
+    margin-block: $space-sm $space-lg;
+    font-size: 1.125rem;
+    color: var(--color-subtext1);
+  }
+
+  .notfound__heading {
+    margin-block-end: $space-sm;
+  }
+
+  .notfound__links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: $touch-target;
+  }
+</style>

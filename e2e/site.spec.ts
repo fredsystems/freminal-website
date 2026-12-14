@@ -1,0 +1,163 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { expect, test } from "@playwright/test";
+import { cspFromNginxConf, parseCsp, sha256Source } from "../src/utils/csp.ts";
+import { MISSING_ROUTE, ROUTES } from "./routes.ts";
+
+const SCRIPT_SRC = parseCsp(
+  cspFromNginxConf(readFileSync(resolve(process.cwd(), "nginx.conf"), "utf8")),
+).get("script-src");
+
+test.describe("scripts", () => {
+  test("every page ships exactly one inline script, allowed by the CSP hash", async ({ page }) => {
+    // The site's script budget is the inline theme script and nothing else:
+    // no bundles, no framework islands, no third-party tags. An Astro
+    // `client:` directive or a stray `<script>` in a component would fail
+    // here, as would a build step that altered the inlined text so that its
+    // hash no longer matched nginx.conf.
+    for (const route of [...ROUTES, MISSING_ROUTE]) {
+      await page.goto(route);
+
+      await expect(page.locator("script[src]"), `${route}: external script`).toHaveCount(0);
+      await expect(page.locator("script"), `${route}: inline scripts`).toHaveCount(1);
+
+      const text = await page.locator("script").textContent();
+      expect([sha256Source(text ?? "")], `${route}: script hash vs nginx.conf`).toEqual(SCRIPT_SRC);
+    }
+  });
+
+  test("the site is fully usable with JavaScript disabled", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+
+    await page.goto("/");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await nav.getByRole("link", { name: "Download" }).click();
+    await expect(page).toHaveURL(/\/download\/?$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Download");
+
+    // The toggle cannot work without the script, so it is not shown.
+    await expect(page.locator("#theme-toggle")).toBeHidden();
+
+    await context.close();
+  });
+});
+
+test.describe("navigation", () => {
+  test("the nav carries every destination, in order", async ({ page }) => {
+    await page.goto("/");
+
+    const links = page.getByRole("navigation", { name: "Main" }).getByRole("link");
+    await expect(links).toHaveText([
+      "Docs",
+      "VT reference",
+      "Download",
+      "Changelog",
+      "GitHub (opens in a new tab)",
+      "Discord (opens in a new tab)",
+    ]);
+  });
+
+  test("every internal nav link resolves to a page", async ({ page }) => {
+    await page.goto("/");
+    const hrefs = await page
+      .getByRole("navigation", { name: "Main" })
+      .locator('a[href^="/"]')
+      .evaluateAll((anchors) => anchors.map((a) => a.getAttribute("href") ?? ""));
+
+    expect(hrefs).toHaveLength(4);
+    for (const href of hrefs) {
+      const response = await page.goto(href);
+      expect(response?.status(), href).toBe(200);
+    }
+  });
+
+  test("external links open in a new tab with noopener", async ({ page }) => {
+    await page.goto("/");
+
+    const external = page.locator('a[href^="https://"]');
+    // GitHub and Discord in the nav, plus the footer's source link.
+    expect(await external.count()).toBeGreaterThanOrEqual(3);
+
+    for (const link of await external.all()) {
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", /noopener/);
+      await expect(link).toHaveAttribute("rel", /noreferrer/);
+    }
+
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await expect(nav.getByRole("link", { name: /GitHub/ })).toHaveAttribute(
+      "href",
+      "https://github.com/fredsystems/freminal",
+    );
+    await expect(nav.getByRole("link", { name: /Discord/ })).toHaveAttribute(
+      "href",
+      "https://discord.freminal.com",
+    );
+  });
+
+  test("the current section is marked, and only one", async ({ page }) => {
+    await page.goto("/docs/vt");
+
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+    await expect(nav.getByRole("link", { name: "VT reference" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  test("the brand links home and the favicon is the freminal mark", async ({ page }) => {
+    await page.goto("/download");
+
+    await page.locator(".nav__brand").click();
+    await expect(page).toHaveURL(/\/$/);
+
+    const icon = page.locator('link[rel="icon"]');
+    await expect(icon).toHaveAttribute("href", "/favicon.svg");
+    const response = await page.request.get("/favicon.svg");
+    expect(response.status()).toBe(200);
+  });
+
+  test("an unknown route renders the styled 404", async ({ page }) => {
+    const response = await page.goto(MISSING_ROUTE);
+
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+    await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+  });
+
+  test("the skip link is the first thing a keyboard user reaches", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Tab");
+
+    await expect(page.locator(":focus")).toHaveText(/Skip to main content/);
+  });
+});
+
+test.describe("mobile layout", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test("no page scrolls horizontally at 320px", async ({ page }) => {
+    for (const route of [...ROUTES, MISSING_ROUTE]) {
+      await page.goto(route);
+
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${route} overflows horizontally at 320px`).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test("nav and theme targets meet the 44px minimum", async ({ page }) => {
+    await page.goto("/");
+
+    const targets = page.locator(".nav__link, .nav__brand, .theme-toggle__label");
+    expect(await targets.count()).toBe(10);
+
+    for (const target of await targets.all()) {
+      const box = await target.boundingBox();
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+    }
+  });
+});

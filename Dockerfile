@@ -21,6 +21,7 @@ RUN npm ci
 
 COPY astro.config.mjs tsconfig.json ./
 COPY src/ ./src/
+COPY public/ ./public/
 
 # freminal's published data, committed by the data sync workflow. The build
 # reads it from the build context: there is no network access to freminal or
