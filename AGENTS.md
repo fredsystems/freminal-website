@@ -33,6 +33,11 @@ Its contents are written only by the data sync workflow and must match the
 bundle hash recorded in its lock files. A wrong fact on the site is fixed in
 the freminal repository, in the same pull request as the code it describes.
 
+The build reads `freminal-data/` unless `FREMINAL_DATA_DIR` points elsewhere;
+the tests point it at the fixture in `test/fixtures/site-data/`. The site must
+build with either channel, or both, missing; see "Missing data" in
+`agent-docs/ARCHITECTURE.md`.
+
 ### One script, allowed by its hash
 
 The site ships exactly one script: the inline theme script in
@@ -128,9 +133,11 @@ freminal-website/
 │   ├── layouts/         BaseLayout, the html shell and the inline script
 │   ├── pages/           Routes
 │   ├── styles/          Palette, theme tokens, reset, typography
+│   ├── data/            site-data.ts: loads freminal-data/ once per build
 │   ├── theme/           theme-script.js, the site's only script
-│   └── utils/           Pure, unit-tested logic (CSP, navigation)
+│   └── utils/           Pure, unit-tested logic (CSP, navigation, site data)
 ├── e2e/                 Playwright specs and the test server
+├── test/fixtures/       A real site-data bundle the tests render
 ├── public/              Favicon (the freminal mark) and OpenGraph image
 ├── scripts/             generate-og-image.sh (regenerates public/og-image.png)
 ├── agent-docs/          Reference documentation

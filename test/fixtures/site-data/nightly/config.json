@@ -1,0 +1,1080 @@
+{
+  "sections": [
+    {
+      "description": "The terminal font: family, size, ligatures and line spacing.",
+      "key": "font",
+      "options": [
+        {
+          "default": null,
+          "deprecated": false,
+          "description": "The primary font family, for example `\"CaskaydiaCove Nerd Font\"`. Leave\nit unset to use the font bundled with freminal.",
+          "key": "family",
+          "type": "string",
+          "values": []
+        },
+        {
+          "default": "12.0",
+          "deprecated": false,
+          "description": "The font size in points. Default: `12.0`.",
+          "key": "size",
+          "type": "number",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "Enable OpenType ligatures (`liga`, `clig`).  Default: `true`.",
+          "key": "ligatures",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "1.05",
+          "deprecated": false,
+          "description": "Line-height multiplier applied to the font's tight `ascent + descent`\nink box to derive the row pitch. Values above `1.0` add leading (blank\nspace) between rows, split evenly above and below the glyphs; this\naffects vertical spacing only and never scales the glyphs themselves.\nDefault: `1.05`.",
+          "key": "line_height",
+          "type": "number",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "The cursor: its shape, blinking, trail animation and how it looks when a pane or window is not focused.",
+      "key": "cursor",
+      "options": [
+        {
+          "default": "\"block\"",
+          "deprecated": false,
+          "description": "The cursor shape used until a program asks for another one: `\"block\"`,\n`\"underline\"` or `\"bar\"`. Default: `\"block\"`.",
+          "key": "shape",
+          "type": "string",
+          "values": [
+            {
+              "description": "A filled block covering the whole cell. Default.",
+              "value": "block"
+            },
+            {
+              "description": "A thin line along the bottom of the cell.",
+              "value": "underline"
+            },
+            {
+              "description": "A thin vertical line at the left edge of the cell.",
+              "value": "bar"
+            }
+          ]
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "Whether the cursor blinks. Default: `true`.",
+          "key": "blink",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "false",
+          "deprecated": false,
+          "description": "Enable smooth cursor trail animation (cursor glides to new position).",
+          "key": "trail",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "150",
+          "deprecated": false,
+          "description": "Duration of the cursor trail animation in milliseconds.",
+          "key": "trail_duration_ms",
+          "type": "integer",
+          "values": []
+        },
+        {
+          "default": "\"hollow\"",
+          "deprecated": false,
+          "description": "How the cursor is drawn in an unfocused pane or window.",
+          "key": "unfocused_style",
+          "type": "string",
+          "values": [
+            {
+              "description": "An unfocused pane or window draws a steady hollow block. Default.",
+              "value": "hollow"
+            },
+            {
+              "description": "The application's DECSCUSR shape is kept, drawn solid but steady.",
+              "value": "unchanged"
+            },
+            {
+              "description": "No cursor is drawn in inactive panes or unfocused windows (the\nprevious behaviour for inactive panes).",
+              "value": "hidden"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "The colour theme: which built-in palette to use, separately for dark and light, and whether to follow the operating system's light or dark preference.",
+      "key": "theme",
+      "options": [
+        {
+          "default": "\"catppuccin-mocha\"",
+          "deprecated": false,
+          "description": "Theme to use when `mode = \"dark\"` or as the dark variant when `mode = \"auto\"`.",
+          "key": "dark_name",
+          "type": "string",
+          "values": []
+        },
+        {
+          "default": "\"catppuccin-latte\"",
+          "deprecated": false,
+          "description": "Theme to use when `mode = \"light\"` or as the light variant when `mode = \"auto\"`.",
+          "key": "light_name",
+          "type": "string",
+          "values": []
+        },
+        {
+          "default": "\"dark\"",
+          "deprecated": false,
+          "description": "How to choose between `dark_name` and `light_name`.\n`\"dark\"` (default), `\"light\"`, or `\"auto\"` (follow OS preference).",
+          "key": "mode",
+          "type": "string",
+          "values": [
+            {
+              "description": "Always use the dark theme (`dark_name`). Default.",
+              "value": "dark"
+            },
+            {
+              "description": "Always use the light theme (`light_name`).",
+              "value": "light"
+            },
+            {
+              "description": "Automatically follow the OS light/dark preference.\nUses `dark_name` when the OS is in dark mode, `light_name` in light mode.",
+              "value": "auto"
+            }
+          ]
+        },
+        {
+          "default": null,
+          "deprecated": true,
+          "description": "**Deprecated.** Legacy alias for `dark_name`.\nSupported for backward compatibility: a config file that only sets `name`\nwill continue to work, with `name` used as the dark theme name.\n\n`name` is ignored once `dark_name` is set to anything other than its\ndefault (`\"catppuccin-mocha\"`); while `dark_name` is unset or set to that\ndefault, `name` still takes effect.",
+          "key": "name",
+          "type": "string",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "The program started in each new pane and the `TERM` value programs are told about.",
+      "key": "shell",
+      "options": [
+        {
+          "default": null,
+          "deprecated": false,
+          "description": "Default shell path. When unset, the system default shell is used.",
+          "key": "path",
+          "type": "string",
+          "values": []
+        },
+        {
+          "default": null,
+          "deprecated": false,
+          "description": "The `TERM` value advertised to programs run in a pane. When unset, the platform default\napplies (`xterm-freminal`; `xterm-256color` on Windows). A value that is not a valid\nterminal name is ignored, with a warning in the log, and the default applies.",
+          "key": "term",
+          "type": "string",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "The log file written by freminal: how much detail it records.",
+      "key": "logging",
+      "options": [
+        {
+          "default": "false",
+          "deprecated": true,
+          "description": "**Deprecated.** File logging is now always on. The key is still accepted,\nso older configuration files load, but it has no effect.",
+          "key": "write_to_file",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": null,
+          "deprecated": false,
+          "description": "Log level for the file appender. Accepts standard tracing level strings:\n`\"trace\"`, `\"debug\"`, `\"info\"`, `\"warn\"`, `\"error\"`.\nDefault: `\"info\"`.",
+          "key": "level",
+          "type": "string",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "How much scrollback history each pane keeps.",
+      "key": "scrollback",
+      "options": [
+        {
+          "default": "10000",
+          "deprecated": false,
+          "description": "Maximum number of scrollback lines. Must be in the range `1..=100_000`.",
+          "key": "limit",
+          "type": "integer",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "The window: menu bar visibility, background opacity, background image and link detection.",
+      "key": "ui",
+      "options": [
+        {
+          "default": "false",
+          "deprecated": false,
+          "description": "Hide the menu bar at the top of the window. Default: `false`.",
+          "key": "hide_menu_bar",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "1.0",
+          "deprecated": false,
+          "description": "Background opacity (0.0 = fully transparent, 1.0 = fully opaque).\nOnly affects the terminal and menu bar backgrounds; text and content\nremain fully opaque.",
+          "key": "background_opacity",
+          "type": "number",
+          "values": []
+        },
+        {
+          "default": null,
+          "deprecated": false,
+          "description": "Path to a background image displayed behind the terminal grid.\nSupports PNG, JPEG, and WebP. Leave it unset for no background image.",
+          "key": "background_image",
+          "type": "string",
+          "values": []
+        },
+        {
+          "default": "\"cover\"",
+          "deprecated": false,
+          "description": "How to fit the background image within the terminal viewport.\n`\"fill\"`, `\"fit\"`, `\"cover\"` (default), or `\"tile\"`.",
+          "key": "background_image_mode",
+          "type": "string",
+          "values": [
+            {
+              "description": "Stretch the image to fill the entire viewport, ignoring aspect ratio.",
+              "value": "fill"
+            },
+            {
+              "description": "Scale the image to fit within the viewport while preserving aspect ratio\n(letterboxed — empty areas show through to the terminal background).",
+              "value": "fit"
+            },
+            {
+              "description": "Scale the image to cover the entire viewport while preserving aspect\nratio (excess is cropped). Default.",
+              "value": "cover"
+            },
+            {
+              "description": "Repeat the image in both dimensions (tile pattern).",
+              "value": "tile"
+            }
+          ]
+        },
+        {
+          "default": "0.5",
+          "deprecated": false,
+          "description": "Opacity of the background image (0.0–1.0). Applied on top of the\nimage itself; `background_opacity` then layers over that. Default: `0.5`.",
+          "key": "background_image_opacity",
+          "type": "number",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "Automatically detect plain URLs (http/https/file/ftp/mailto) in\nterminal output and make them clickable, in addition to OSC 8\nhyperlinks. OSC 8 links always take precedence when they overlap\nwith an auto-detected URL. Default: `true`.",
+          "key": "auto_detect_urls",
+          "type": "boolean",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "An optional custom GLSL post-processing shader applied to the whole terminal.",
+      "key": "shader",
+      "options": [
+        {
+          "default": null,
+          "deprecated": false,
+          "description": "Path to a custom GLSL fragment shader for post-processing.\n\nThe shader receives these uniforms:\n- `uniform sampler2D u_terminal` — the terminal framebuffer texture\n- `uniform vec2 u_resolution` — viewport size in pixels\n- `uniform float u_time` — elapsed time in seconds\n\nLeave it unset for no post-processing (the default), which costs nothing.",
+          "key": "path",
+          "type": "string",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "When `true`, reload and recompile the shader automatically when the\nfile on disk changes.  Default: `true`.",
+          "key": "hot_reload",
+          "type": "boolean",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "The tab bar and how tabs and split panes behave.",
+      "key": "tabs",
+      "options": [
+        {
+          "default": "false",
+          "deprecated": false,
+          "description": "Whether to show the tab bar when only one tab is open.\nDefault: `false` (tab bar only appears with multiple tabs).",
+          "key": "show_single_tab",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "\"top\"",
+          "deprecated": false,
+          "description": "Position of the tab bar: `\"top\"` or `\"bottom\"`.",
+          "key": "position",
+          "type": "string",
+          "values": [
+            {
+              "description": "Tab bar above the terminal (default).",
+              "value": "top"
+            },
+            {
+              "description": "Tab bar below the terminal.",
+              "value": "bottom"
+            }
+          ]
+        },
+        {
+          "default": "false",
+          "deprecated": false,
+          "description": "Whether toggling broadcast input *on* requires a confirmation dialog.\nWhen `true`, the first activation of broadcast in a tab\nprompts \"You are about to broadcast keyboard input to N panes.\nContinue?\". Disabling broadcast never prompts. Default: `false`.",
+          "key": "confirm_broadcast",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "Whether keyboard focus follows the mouse across split panes.\nWhen `true` (default), mousing into a pane in a muxed session\nfocuses it without a click. When `false`, panes are focused only by\nclicking (the legacy behavior). Tab switching is always click-to-focus\nregardless of this setting.",
+          "key": "focus_follows_mouse",
+          "type": "boolean",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "How tab titles are chosen when a program sets a title and the tab also has a name you gave it.",
+      "key": "tab_title",
+      "options": [
+        {
+          "default": "\"prefix\"",
+          "deprecated": false,
+          "description": "Precedence policy when a tab has both a custom name and an OSC title.\n\n- `\"prefix\"` — show `\"{custom}: {osc}\"` (default)\n- `\"suffix\"` — show `\"{osc}: {custom}\"`\n- `\"custom_wins\"` — show custom only\n- `\"osc_wins\"` — show osc only; OSC events clear `custom_name`",
+          "key": "policy",
+          "type": "string",
+          "values": [
+            {
+              "description": "Show `\"{custom}{separator}{osc}\"` when both are present.  Default.",
+              "value": "prefix"
+            },
+            {
+              "description": "Show `\"{osc}{separator}{custom}\"` when both are present.",
+              "value": "suffix"
+            },
+            {
+              "description": "Show the custom name only; ignore the OSC title for display.",
+              "value": "custom_wins"
+            },
+            {
+              "description": "Show the OSC title only; OSC events clear `custom_name`.",
+              "value": "osc_wins"
+            }
+          ]
+        },
+        {
+          "default": "\": \"",
+          "deprecated": false,
+          "description": "Separator used in the `prefix` and `suffix` policies.  Default: `\": \"`.",
+          "key": "separator",
+          "type": "string",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "What happens when a program rings the terminal bell.",
+      "key": "bell",
+      "options": [
+        {
+          "default": "\"visual\"",
+          "deprecated": false,
+          "description": "Bell mode: `\"visual\"` (default) or `\"none\"`.",
+          "key": "mode",
+          "type": "string",
+          "values": [
+            {
+              "description": "Flash the terminal area briefly (visual bell).",
+              "value": "visual"
+            },
+            {
+              "description": "Do nothing.",
+              "value": "none"
+            },
+            {
+              "description": "Best-effort system beep via the native platform API (`\\x07` to stderr\non Linux, `NSBeep` on macOS, `MessageBeep` on Windows).  See\n`gui::platform::system_beep` for details.",
+              "value": "audio"
+            },
+            {
+              "description": "Both the visual flash and the system beep.",
+              "value": "both"
+            }
+          ]
+        },
+        {
+          "default": "false",
+          "deprecated": false,
+          "description": "When `true`, ring the bell (using the configured `mode`) on an\nOSC 133 `D` (command finished) event.  Lets long-running commands beep\neven when no `\\x07` was emitted by the program.\n\nDefault: `false`.",
+          "key": "on_command_finished",
+          "type": "boolean",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "What programs running in the terminal are allowed to ask freminal to do, such as reading the clipboard or resizing the window.",
+      "key": "security",
+      "options": [
+        {
+          "default": "false",
+          "deprecated": false,
+          "description": "Allow applications to read the system clipboard via OSC 52 query.\n\nDefault: `false` (clipboard reads return an empty response).\nWhen `true`, OSC 52 queries return the current clipboard contents\nbase64-encoded.  This is a potential security risk if untrusted\nprograms run inside the terminal.",
+          "key": "allow_clipboard_read",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "\"active_pane\"",
+          "deprecated": false,
+          "description": "Which panes may write the system clipboard via OSC 52.\n\n- `\"active_pane\"` -- only the active pane of the focused window\n  (default)\n- `\"all\"` -- every pane, including background tabs\n- `\"off\"` -- never\n\nA write whose decoded payload exceeds 1 MiB is always dropped.",
+          "key": "allow_clipboard_write",
+          "type": "string",
+          "values": [
+            {
+              "description": "Honour OSC 52 writes only from the active pane of the focused window.\nWrites from any other pane are dropped.  Default.",
+              "value": "active_pane"
+            },
+            {
+              "description": "Honour OSC 52 writes from every pane, including background tabs.",
+              "value": "all"
+            },
+            {
+              "description": "Never honour OSC 52 writes.",
+              "value": "off"
+            }
+          ]
+        },
+        {
+          "default": "false",
+          "deprecated": false,
+          "description": "Allow applications to make the terminal read local files and shared\nmemory objects via the kitty graphics protocol (`t=f`, `t=t`, `t=s`).\n\nDefault: `false` (such transmissions are refused with the same reply as\nan unreadable file, and nothing is opened, read or deleted).\nWhen `true`, any program writing to the terminal -- including a remote\nhost over `ssh` or untrusted `cat` output -- can make the terminal read\n(and, for `t=t` temporary files and `t=s` shared memory, remove) a path\nof its choosing, and can probe the reply to learn whether it succeeded.\nDirect transmission (`t=d`) is unaffected.",
+          "key": "allow_kitty_file_transfer",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "false",
+          "deprecated": false,
+          "description": "Allow applications to change the window through XTWINOPS escape\nsequences (`CSI Ps ; Ps ; Ps t`): de-iconify (1), minimize (2), move\n(3), resize in pixels (4) or characters (8), maximize/restore (9) and\nfull-screen (10).  Equivalent to xterm's `allowWindowOps` resource.\n\nDefault: `false` (such requests are dropped).\nWhen `true`, any program writing to the terminal -- including a remote\nhost over `ssh` or untrusted `cat` output -- can move, resize,\nminimize or full-screen the window (targets are clamped to the\nmonitor size, or to a fixed 16384 px extent when the monitor is\nunknown).  Report-only queries (window size, position and state,\ntitle) and title push/pop are unaffected.",
+          "key": "allow_window_ops",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "Show a lock icon in the tab bar when the foreground process disables\nterminal echo (e.g. password prompts from `sudo`, `ssh`, `passwd`).\n\nDefault: `true`.",
+          "key": "password_indicator",
+          "type": "boolean",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "The confirmation shown before pasting text that could be dangerous, such as several lines or control characters.",
+      "key": "paste_guard",
+      "options": [
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "Master switch. When `false`, no paste is ever intercepted regardless of\nthe per-trigger toggles below.\n\nDefault: `true` (safer-by-default).",
+          "key": "enabled",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "Confirm any paste containing a newline (`\\n`).\n\nDefault: `true`.",
+          "key": "multiline",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "Confirm any paste containing control characters (ESC, BEL, etc.) other\nthan the line feeds covered by `multiline` and the\nbracketed-paste markers freminal wraps the payload with.\n\nDefault: `true`.",
+          "key": "control_chars",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "When `true`, additionally match the payload against\n`pattern_list` and escalate the warning when a\ndangerous pattern is found.\n\nDefault: `true`.",
+          "key": "patterns",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "['\\brm\\s+-rf?\\b', '\\bcurl\\b[^|]+\\|\\s*(sh|bash|zsh|fish)\\b', '\\bwget\\b[^|]+\\|\\s*(sh|bash|zsh|fish)\\b', '\\bsudo\\b', '\\bdoas\\b', '\\bdd\\s+.*of=/dev/', '\\bmkfs\\.']",
+          "deprecated": false,
+          "description": "Regex patterns (Rust `regex` syntax) treated as dangerous. Matched\nonly when `patterns` is `true`.\n\nDefaults to `default_paste_guard_patterns`.",
+          "key": "pattern_list",
+          "type": "array of string",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "The confirmation shown before closing a pane, tab or window that is still running a command.",
+      "key": "close_guard",
+      "options": [
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "Master switch. When `false`, no close-guard checks run and every close\nproceeds immediately.\n\nDefault: `true`.",
+          "key": "enabled",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "false",
+          "deprecated": false,
+          "description": "When `true`, also block close for panes whose command status is unknown\n(no OSC 133 markers ever received — e.g. a raw `sh` without shell\nintegration, or a directly-launched `vim`).\n\nDefault: `false` (matches pre-v0.9.0 behavior — unknown panes close\nfreely).",
+          "key": "unknown_blocks",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "When `true`, the app-quit path runs the guard. When `false`, app quit\nbypasses the guard and only individual close-window / close-tab /\nclose-pane actions are guarded.\n\nDefault: `true`. Note: freminal's \"Quit\" closes only the focused\nwindow (there is no multi-window quit), so in practice every exit\nalready routes through the window-close guard regardless of this flag.",
+          "key": "guard_app_quit",
+          "type": "boolean",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "The bundled shell scripts that let freminal see where each command starts and ends.",
+      "key": "shell_integration",
+      "options": [
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "When `true`, freminal sets `TERM_PROGRAM=freminal` and\n`TERM_PROGRAM_VERSION` in the PTY environment, and injects the env\nneeded for spawn-time auto-loading of the bundled shell-integration\nscripts.\n\nDefault: `true`.  Disable only if you have an external workflow that\nconflicts with either the inherited `TERM_PROGRAM` or with our shell\nhooks.",
+          "key": "set_term_program",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "When `true`, the bundled bash, zsh and fish integrations wrap `sudo`\nso it keeps `TERMINFO` (`sudo --preserve-env=TERMINFO ...`), which\n`sudo`'s default `env_reset` would otherwise drop, so programs run\nunder `sudo` still find freminal's own terminfo entry.  `sudo -e` /\n`--edit` (sudoedit) is called unchanged.  Behaves like Ghostty's\n`sudo` shell-integration feature, except that it is on by default\nhere (it is opt-in in Ghostty).\n\nDefault: `true`.  A sudoers policy that forbids preserving the\nenvironment makes `sudo` refuse the command; set this to `false`\nthere.  Has no effect unless `set_term_program` is also `true`, and\napplies to panes spawned after the change.",
+          "key": "sudo_preserve_terminfo",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "When `true`, a shell-integration command-end marker (OSC 133 `D`\ncarrying freminal's own `freminal=1;fid=` tag) that closes an open\ncommand block turns off the input-reporting modes a crashed or killed\nprogram can leave on, so they do not print garbage at the prompt:\nmouse tracking and encoding, focus reporting (`?1004`), the kitty\nkeyboard flags on both screens, modifyOtherKeys, in-band resize\n(`?2048`) and the application escape key (`?7727`).  Bracketed paste,\nDECCKM, keypad mode, DECBKM and alternate scroll are left alone.\n\nDefault: `true`.  Set to `false` to keep every mode until the program\nthat set it clears it (or the terminal is reset).  Does not depend on\n`set_term_program`, and applies to running panes immediately.",
+          "key": "reset_input_modes_on_command_end",
+          "type": "boolean",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "Command blocks: grouping each command with its output, the gutter beside them, and the duration shown for slow commands.",
+      "key": "command_blocks",
+      "options": [
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "Master switch.  When `false`, OSC 133 markers are still parsed\n(because `FtcsState` matters for other features) but `command_blocks`\nis left empty in snapshots and the GUI shows no command-aware\naffordances.  Default: `true`.",
+          "key": "enabled",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "Display the duration of long-running commands next to the gutter\n(e.g. `\"3s\"`, `\"2m15s\"`, `\"1h5m\"`).  Sub-second commands always\nshow as `\"1s\"`; durations are truncated to whole seconds —\nfractional and millisecond labels are never emitted.  Default:\n`true`.",
+          "key": "show_duration",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "2.0",
+          "deprecated": false,
+          "description": "Minimum command duration (in seconds) before a duration label is\nrendered.  Below this threshold the label is suppressed to avoid\nflicker on fast commands.  Default: `2.0`.",
+          "key": "duration_threshold_secs",
+          "type": "number",
+          "values": []
+        },
+        {
+          "default": "\"left\"",
+          "deprecated": false,
+          "description": "Where the per-command status gutter is drawn.  `\"left\"` reserves a\nthin strip on the left edge of the terminal area; `\"off\"` disables\nthe gutter entirely.  Default: `\"left\"`.",
+          "key": "gutter",
+          "type": "string",
+          "values": [
+            {
+              "description": "Reserve a thin strip on the left edge of the terminal area and draw a\nper-command status color bar in it.  Default.",
+              "value": "left"
+            },
+            {
+              "description": "No gutter.  The full terminal width is used for cell content and no\nstatus bar is drawn.",
+              "value": "off"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Notifications: which programs and events may notify you, and whether each one appears as an in-app toast, a desktop notification or both.",
+      "key": "notifications",
+      "options": [
+        {
+          "default": "false",
+          "deprecated": false,
+          "description": "Master switch for the notification system.  When `false`, no\nnotifications of any kind are produced.  Default: `false` (opt-in).",
+          "key": "enabled",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "When `true`, OSC 9 (iTerm2) text payloads create notifications.\nDefault: `true`.",
+          "key": "osc_9",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "When `true`, OSC 777 (`notify;TITLE;BODY`) payloads create\nnotifications.  Default: `true`.",
+          "key": "osc_777",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "When `true`, OSC 99 (kitty stateful) notifications are honoured.\nDefault: `true`. (This is the on/off kill-switch; the per-notification\noccasion gating is separate. The drain-site enforcement lives where\nnotifications are drained; this only makes the option loadable.)",
+          "key": "osc_99",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "When `true`, an OSC 133 `D` (command finished) event fires a\nnotification.  Default: `true`.",
+          "key": "on_command_finished",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "10.0",
+          "deprecated": false,
+          "description": "Minimum command duration (in seconds) before a command-finished\nnotification fires.  Avoids spamming notifications for fast commands.\nDefault: `10.0`.",
+          "key": "command_finished_threshold_secs",
+          "type": "number",
+          "values": []
+        },
+        {
+          "default": "\"both\"",
+          "deprecated": false,
+          "description": "Routing for error-category notifications.  Default:\n`\"both\"`.",
+          "key": "routing_error",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast only.",
+              "value": "toast"
+            },
+            {
+              "description": "Desktop notification only.",
+              "value": "system"
+            },
+            {
+              "description": "Both an in-app toast and a desktop notification.",
+              "value": "both"
+            },
+            {
+              "description": "Desktop notification when freminal is unfocused; an in-app toast when\nit is focused.  Default for command-finished events.",
+              "value": "system_when_unfocused"
+            },
+            {
+              "description": "Suppressed entirely: no in-app toast, no desktop notification.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"toast\"",
+          "deprecated": false,
+          "description": "Routing for OSC 9 (iTerm2/WezTerm) and OSC 777 (`notify;TITLE;BODY`,\nurxvt) text notifications.  Default: `\"toast\"`.\n\nAccepts the deprecated key name `routing_info` as an alias for\nbackwards compatibility (it has since been renamed); a config still using\n`routing_info` loads correctly and logs a one-time deprecation warning.",
+          "key": "routing_osc_text",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast only.",
+              "value": "toast"
+            },
+            {
+              "description": "Desktop notification only.",
+              "value": "system"
+            },
+            {
+              "description": "Both an in-app toast and a desktop notification.",
+              "value": "both"
+            },
+            {
+              "description": "Desktop notification when freminal is unfocused; an in-app toast when\nit is focused.  Default for command-finished events.",
+              "value": "system_when_unfocused"
+            },
+            {
+              "description": "Suppressed entirely: no in-app toast, no desktop notification.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"both\"",
+          "deprecated": false,
+          "description": "Routing for OSC 99 (kitty stateful) notifications.  Default:\n`\"both\"`.",
+          "key": "routing_osc99",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast only.",
+              "value": "toast"
+            },
+            {
+              "description": "Desktop notification only.",
+              "value": "system"
+            },
+            {
+              "description": "Both an in-app toast and a desktop notification.",
+              "value": "both"
+            },
+            {
+              "description": "Desktop notification when freminal is unfocused; an in-app toast when\nit is focused.  Default for command-finished events.",
+              "value": "system_when_unfocused"
+            },
+            {
+              "description": "Suppressed entirely: no in-app toast, no desktop notification.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"system_when_unfocused\"",
+          "deprecated": false,
+          "description": "Routing for command-finished notifications.  Default:\n`\"system_when_unfocused\"`.",
+          "key": "routing_command_finished",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast only.",
+              "value": "toast"
+            },
+            {
+              "description": "Desktop notification only.",
+              "value": "system"
+            },
+            {
+              "description": "Both an in-app toast and a desktop notification.",
+              "value": "both"
+            },
+            {
+              "description": "Desktop notification when freminal is unfocused; an in-app toast when\nit is focused.  Default for command-finished events.",
+              "value": "system_when_unfocused"
+            },
+            {
+              "description": "Suppressed entirely: no in-app toast, no desktop notification.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"toast\"",
+          "deprecated": false,
+          "description": "Routing for the 'copied to clipboard' toast (local Ctrl+C / menu\nCopy). Default: `\"toast\"`.",
+          "key": "routing_clipboard_copy",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast.",
+              "value": "toast"
+            },
+            {
+              "description": "Suppressed entirely.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"toast\"",
+          "deprecated": false,
+          "description": "Routing for the OSC 52 remote-clipboard toast (an application wrote\nto, or was blocked from reading, the clipboard). Default:\n`\"toast\"`.",
+          "key": "routing_clipboard_remote",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast.",
+              "value": "toast"
+            },
+            {
+              "description": "Suppressed entirely.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "When `true`, a transient overlay showing the terminal's new size\n(cols×rows) appears while the OS window is being resized (not on\nsplit-border / pane-border drags, whose whole-window readout does not\nchange), and fades shortly after. Default: `true`.",
+          "key": "show_resize_overlay",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "\"toast\"",
+          "deprecated": false,
+          "description": "Routing for the layout saved/loaded toast. Default:\n`\"toast\"`.",
+          "key": "routing_layout",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast.",
+              "value": "toast"
+            },
+            {
+              "description": "Suppressed entirely.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"toast\"",
+          "deprecated": false,
+          "description": "Routing for the recording started/stopped toast. Default:\n`\"toast\"`.",
+          "key": "routing_recording",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast.",
+              "value": "toast"
+            },
+            {
+              "description": "Suppressed entirely.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"toast\"",
+          "deprecated": false,
+          "description": "Routing for the 'paste blocked' toast (smart-paste guard). Default:\n`\"toast\"`.",
+          "key": "routing_paste_blocked",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast.",
+              "value": "toast"
+            },
+            {
+              "description": "Suppressed entirely.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"toast\"",
+          "deprecated": false,
+          "description": "Routing for the 'config reloaded' toast. Default:\n`\"toast\"`.",
+          "key": "routing_config_reload",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast.",
+              "value": "toast"
+            },
+            {
+              "description": "Suppressed entirely.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"{command} finished in {duration} (exit {exit_code})\"",
+          "deprecated": false,
+          "description": "Template for the body of command-finished notifications.\n\nSupported tokens, substituted at notification time:\n\n- `{command}` — the command text (or `Command` if it scrolled out\n  of the buffer before extraction);\n- `{duration}` — human-readable elapsed time (e.g. `3s`, `2m15s`);\n- `{exit_code}` — the numeric exit code, or `?` when the shell\n  omitted it;\n- `{cwd}` — the working directory captured at prompt start, or an\n  empty string when unknown;\n- `{tab_name}` — the display name of the tab the command ran in.\n\nDefault: `\"{command} finished in {duration} (exit {exit_code})\"`.",
+          "key": "command_finished_template",
+          "type": "string",
+          "values": []
+        },
+        {
+          "default": "[]",
+          "deprecated": false,
+          "description": "User filters for OSC 99 (kitty stateful) notifications, one rule per\nentry, in kitty's style.\n\nA rule is either the bare word `all` (matches every notification) or\n`location:regex`, where `location` is one of `title`, `body`, `app`\n(the `f=` application name) or `type` (any `t=` value) and `regex` is\na Rust regular expression searched (not anchored) within that field.\nMatching is case-sensitive; use `(?i)` for case-insensitive.\n\nA notification matching any rule is dropped silently: it is not\ndisplayed and the application gets no reply. An invalid rule is\nlogged and ignored. Default: empty (nothing is filtered).",
+          "key": "osc99_filters",
+          "type": "array of string",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "The look of the interface around the terminal: menus, tabs, dialogs and toasts.",
+      "key": "chrome",
+      "options": [
+        {
+          "default": "\"modern\"",
+          "deprecated": false,
+          "description": "The chrome style profile: Modern (rounded/soft) or Retro (sharp/dense).\n\nDefault: `\"modern\"`.",
+          "key": "profile",
+          "type": "string",
+          "values": [
+            {
+              "description": "Rounded corners, soft borders, and generous spacing.\n\nIntended to match the visual style of modern applications such as\nVS Code and Ghostty.",
+              "value": "modern"
+            },
+            {
+              "description": "Sharp (zero-radius) corners, harder borders, and tighter spacing.\n\nIntended to evoke the look of classic terminal applications and\nolder desktop environments.",
+              "value": "retro"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "The progress indicator that programs can show for a pane.",
+      "key": "progress",
+      "options": [
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "Whether the per-pane OSC 9;4 progress indicator is drawn.\n\nDefault: `true`.",
+          "key": "enabled",
+          "type": "boolean",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "How keyboard input is handled.",
+      "key": "keyboard",
+      "options": [
+        {
+          "default": "\"none\"",
+          "deprecated": false,
+          "description": "Which macOS Option keys act as Alt: `\"none\"` (default), `\"left\"`,\n`\"right\"` or `\"both\"`.  Ignored on other platforms.",
+          "key": "macos_option_as_alt",
+          "type": "string",
+          "values": [
+            {
+              "description": "Both Option keys compose characters (the macOS default).",
+              "value": "none"
+            },
+            {
+              "description": "The left Option key acts as Alt; the right one keeps composing\ncharacters.",
+              "value": "left"
+            },
+            {
+              "description": "The right Option key acts as Alt; the left one keeps composing\ncharacters.",
+              "value": "right"
+            },
+            {
+              "description": "Both Option keys act as Alt.",
+              "value": "both"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Text selection and the middle-click paste of the PRIMARY selection (Linux and BSD).",
+      "key": "selection",
+      "options": [
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "Also publish a finished selection as the PRIMARY selection.\nDefault: `true`.",
+          "key": "primary_on_select",
+          "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "Paste the PRIMARY selection on a middle-click.  Default: `true`.",
+          "key": "middle_click_paste",
+          "type": "boolean",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "Keyboard shortcut overrides. Each key is an action name and each value is a key combination; only the shortcuts you list change. See the [keybindings reference](/docs/keybindings/) for every action and its default shortcut.",
+      "key": "keybindings",
+      "options": []
+    },
+    {
+      "description": "Startup and layout configuration.",
+      "key": "startup",
+      "options": [
+        {
+          "default": null,
+          "deprecated": false,
+          "description": "Layout name or path to load on startup.\n\nIf this is a bare name (no path separators, no `.toml` extension), the\nlayout file `~/.config/freminal/layouts/<name>.toml` is used.\nOtherwise it is treated as a file path.\n\nOverridden by the `--layout` CLI flag.",
+          "key": "layout",
+          "type": "string",
+          "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "When `true`, save the current layout topology on exit and restore it\non next launch (unless `--layout` is given on the command line).\n\nThe saved layout is written to\n`~/.config/freminal/layouts/last_session.toml`.\n\nDefaults to `true` — session restore is the expected behaviour for a\ndaily-driver terminal. Users who prefer a clean session each launch\ncan opt out by setting this to `false` in `config.toml`.",
+          "key": "restore_last_session",
+          "type": "boolean",
+          "values": []
+        }
+      ]
+    },
+    {
+      "description": "**Deprecated.** Ignored; kept so older configuration files still load.",
+      "key": "onboarding",
+      "options": [
+        {
+          "default": "false",
+          "deprecated": true,
+          "description": "**Deprecated.** Ignored: whether the welcome overlay was dismissed is\nnow kept in freminal's state file, not in `config.toml`. A `true` value\nhere is moved to the state file on first launch.",
+          "key": "first_run_complete",
+          "type": "boolean",
+          "values": []
+        }
+      ]
+    }
+  ]
+}

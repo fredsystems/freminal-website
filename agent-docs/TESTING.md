@@ -17,14 +17,30 @@ Vitest, in `src/**/__tests__/*.test.ts` (the `include` in `vitest.config.ts`
 keeps the Playwright specs out). Run `npm test`, or `npm run test:coverage`
 for the thresholds CI enforces on `src/utils/`.
 
-| Test                             | Guards                                                          |
-| -------------------------------- | --------------------------------------------------------------- |
-| `utils/__tests__/csp.test.ts`    | The CSP hash matches `theme-script.js`; the policy stays strict |
-| `utils/__tests__/nav.test.ts`    | Nav items, external links, the current-section rule             |
-| `styles/__tests__/theme.test.ts` | The compiled `[data-theme]` and `prefers-color-scheme` contract |
+| Test                                         | Guards                                                          |
+| -------------------------------------------- | --------------------------------------------------------------- |
+| `utils/__tests__/csp.test.ts`                | The CSP hash matches `theme-script.js`; the policy stays strict |
+| `utils/__tests__/nav.test.ts`                | Nav items, external links, the current-section rule             |
+| `styles/__tests__/theme.test.ts`             | The compiled `[data-theme]` and `prefers-color-scheme` contract |
+| `utils/site-data/__tests__/load.test.ts`     | The schemas accept the fixture and refuse every kind of damage  |
+| `utils/site-data/__tests__/channels.test.ts` | The missing-channel rule and the channel URL prefixes           |
 
 Pure logic belongs in `src/utils/` so it can be tested here; components stay
 thin and are covered end to end.
+
+## The fixture bundle
+
+`test/fixtures/site-data/` holds a `stable/` and a `nightly/` channel generated
+by `cargo xtask site-data` from freminal, so the tests render real data rather
+than hand-written samples. The stable channel's `assets.json` lists dummy
+files with their real hashes. The unit tests read it directly, and the
+end-to-end suite builds the site from it (`FREMINAL_DATA_DIR` in
+`playwright.config.ts`).
+
+Treat it like `freminal-data/`: regenerate it from freminal rather than
+editing it, so it stays a true sample of the bundle. The pre-commit fixers
+exclude it for the same reason. When the bundle's shape changes, regenerate
+it in the same pull request as the schema change.
 
 ## End-to-end and accessibility
 

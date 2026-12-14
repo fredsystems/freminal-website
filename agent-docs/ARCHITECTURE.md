@@ -40,9 +40,58 @@ hand, and the pre-commit fixers exclude the synced files so their bytes match
 the recorded hash.
 
 There are two channels and no per-version archive: stable at `/docs/…`,
-nightly at `/nightly/docs/…`. Until the first stable bundle exists, the site
-builds from the nightly data alone, and stable pages and `/v1/latest.json` are
-omitted.
+nightly at `/nightly/docs/…`.
+
+## Reading the data
+
+`src/data/site-data.ts` loads both channels once per build and exports
+`siteData`; every data page imports it. The logic is in
+`src/utils/site-data/`, unit-tested:
+
+| File          | Does                                                              |
+| ------------- | ----------------------------------------------------------------- |
+| `schemas.ts`  | Zod schemas mirroring freminal's output types, `schema_version` 1 |
+| `load.ts`     | Reads and validates a channel; the `FREMINAL_DATA_DIR` override   |
+| `channels.ts` | Which channels get pages, and their URL prefixes                  |
+
+The schemas mirror `xtask/src/site_data/output.rs` in freminal field for
+field. Every object is strict, so a field the site does not know fails the
+build, and nullable fields are `null`, never absent. Beyond the schemas, the
+loader checks what freminal's own checks guarantee (unique ids, every VT
+reference names a known source, every linked concept has a page, the docs
+front matter), so a damaged bundle fails here rather than rendering badly.
+When freminal changes the bundle, the schemas change in step; see freminal's
+`freminal-site-data` skill.
+
+### Where the data is read from
+
+The loader reads `freminal-data/` unless the environment variable
+`FREMINAL_DATA_DIR` names another directory (relative to the project root, or
+absolute). The image build sets nothing, so production always renders what
+the sync committed. The unit tests and the end-to-end suite read the fixture
+bundle in `test/fixtures/site-data/` (Playwright sets the variable in
+`playwright.config.ts`). For local development against real data:
+
+```bash
+FREMINAL_DATA_DIR=test/fixtures/site-data npm run dev
+```
+
+### Missing data
+
+A channel whose directory is absent or empty is simply not there; a channel
+that is present must be a complete, valid bundle. What gets built:
+
+| Data present | Built                                                                   |
+| ------------ | ----------------------------------------------------------------------- |
+| Both         | Everything                                                              |
+| Nightly only | Nightly pages; stable pages and `/v1/latest.json` are omitted           |
+| Neither      | The section pages, saying the documentation arrives with the first sync |
+
+The section pages linked from the navigation (`/docs`, `/docs/vt`,
+`/download`, `/changelog`) always exist. Without stable data they point at the
+nightly pages; without any data they show the "arrives with the first data
+sync" state. Neither case fails the build, so CI and the image stay green
+before the first sync.
 
 ## Build pipeline
 
@@ -111,13 +160,13 @@ are immutable, root images get thirty days.
 
 `ci.yaml` runs on every pull request and merge-queue entry. Its jobs:
 
-| Job                            | Runs                                                           |
-| ------------------------------ | -------------------------------------------------------------- |
-| `Pre-commit hooks`             | `pre-commit run --all-files` in the `default` dev shell        |
-| `Types, lint and unit tests`   | `npm ci`, `check`, `lint`, `format:check`, `test:coverage`     |
-| `End-to-end and accessibility` | `npm ci`, `npm run test:e2e` in the `e2e` dev shell            |
-| `Container image`              | `docker/build-push-action` with `push: false`                  |
-| `CI Success`                   | Fails unless every job above succeeded                         |
+| Job                            | Runs                                                       |
+| ------------------------------ | ---------------------------------------------------------- |
+| `Pre-commit hooks`             | `pre-commit run --all-files` in the `default` dev shell    |
+| `Types, lint and unit tests`   | `npm ci`, `check`, `lint`, `format:check`, `test:coverage` |
+| `End-to-end and accessibility` | `npm ci`, `npm run test:e2e` in the `e2e` dev shell        |
+| `Container image`              | `docker/build-push-action` with `push: false`              |
+| `CI Success`                   | Fails unless every job above succeeded                     |
 
 **`CI Success` is the one required check.** A new CI step goes inside one of
 these jobs, or a new job goes into `CI Success`'s `needs`; a job outside both
