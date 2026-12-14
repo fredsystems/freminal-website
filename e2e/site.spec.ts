@@ -26,6 +26,24 @@ test.describe("scripts", () => {
     }
   });
 
+  test("no page triggers a Content-Security-Policy violation", async ({ page }) => {
+    // Styles are external files (`inlineStylesheets: "never"`) and style-src
+    // is 'self' only; any inline <style> or style attribute that crept back
+    // in would be refused, and reported here.
+    const violations: string[] = [];
+    page.on("console", (message) => {
+      if (message.text().includes("Content Security Policy")) {
+        violations.push(message.text());
+      }
+    });
+
+    for (const route of [...ROUTES, MISSING_ROUTE]) {
+      await page.goto(route);
+      await expect(page.locator("style, [style]"), `${route}: inline styles`).toHaveCount(0);
+    }
+    expect(violations).toEqual([]);
+  });
+
   test("the site is fully usable with JavaScript disabled", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
@@ -125,6 +143,15 @@ test.describe("navigation", () => {
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+  });
+
+  test("hidden files are a styled 404, not a 403", async ({ page }) => {
+    // nginx denies dot-paths and maps the 403 to the site's 404 page, so a
+    // probe for /.git/config learns nothing beyond "not found".
+    const response = await page.goto("/.git/config");
+
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
   });
 
   test("the 404 page is noindex and claims no canonical URL", async ({ page }) => {

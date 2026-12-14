@@ -16,8 +16,13 @@ export default defineConfig({
   // dist/download.html. That lets nginx resolve a clean, extensionless
   // /download URL with `try_files` and no rewrite rules, and it makes
   // /download and /download/ both work without a redirect.
+  //
+  // `inlineStylesheets: "never"` keeps every stylesheet an external file under
+  // /_astro/, so the Content-Security-Policy can be `style-src 'self'` with no
+  // 'unsafe-inline'. The files are content-hashed and cached immutably.
   build: {
     format: "directory",
+    inlineStylesheets: "never",
   },
 
   integrations: [sitemap()],

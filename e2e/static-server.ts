@@ -122,7 +122,9 @@ const server = createServer((request, response) => {
     return;
   }
 
-  const file = resolveFile(decoded);
+  // nginx.conf denies any path with a dot-segment (`location ~ /\.`) and maps
+  // that 403 to the 404 page; mirror it so a dotfile in dist/ is never served.
+  const file = /\/\./.test(decoded) ? null : resolveFile(decoded);
 
   if (file === null) {
     const notFound = join(ROOT, "404.html");

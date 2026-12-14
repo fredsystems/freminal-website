@@ -18,23 +18,27 @@ export function sha256Source(scriptText: string): string {
 }
 
 /**
- * Extracts the Content-Security-Policy value from nginx.conf.
+ * Extracts the value of one `add_header <name> "<value>"` from nginx.conf.
  *
- * Throws unless exactly one `add_header Content-Security-Policy` directive
- * exists: a second one (in a location block, say) would be a second policy to
- * keep in step, and none means the policy is gone.
+ * Throws unless exactly one such directive exists: a second one (in a location
+ * block, say) would be a second value to keep in step, and none means the
+ * header is gone.
  */
-export function cspFromNginxConf(conf: string): string {
-  const matches = [...conf.matchAll(/^\s*add_header\s+Content-Security-Policy\s+"([^"]*)"/gm)];
+export function headerFromNginxConf(conf: string, name: string): string {
+  const pattern = new RegExp(`^\\s*add_header\\s+${name}\\s+"([^"]*)"`, "gm");
+  const matches = [...conf.matchAll(pattern)];
 
   if (matches.length !== 1) {
-    throw new Error(
-      `expected exactly one Content-Security-Policy header in nginx.conf, found ${matches.length}`,
-    );
+    throw new Error(`expected exactly one ${name} header in nginx.conf, found ${matches.length}`);
   }
 
   const [match] = matches;
   return match?.[1] ?? "";
+}
+
+/** The Content-Security-Policy from nginx.conf; see `headerFromNginxConf`. */
+export function cspFromNginxConf(conf: string): string {
+  return headerFromNginxConf(conf, "Content-Security-Policy");
 }
 
 /** Parses a policy into directive name -> source list. */

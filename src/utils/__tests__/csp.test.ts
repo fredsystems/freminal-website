@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { cspFromNginxConf, parseCsp, sha256Source } from "../csp";
+import { cspFromNginxConf, headerFromNginxConf, parseCsp, sha256Source } from "../csp";
 
 const repoFile = (path: string): string =>
   readFileSync(fileURLToPath(new URL(`../../../${path}`, import.meta.url)), "utf8");
@@ -38,6 +38,12 @@ describe("cspFromNginxConf", () => {
     expect(() => cspFromNginxConf("server {}")).toThrow(/found 0/);
   });
 
+  it("reads other headers by name", () => {
+    const conf = `add_header Referrer-Policy "no-referrer" always;`;
+    expect(headerFromNginxConf(conf, "Referrer-Policy")).toBe("no-referrer");
+    expect(() => headerFromNginxConf(conf, "X-Frame-Options")).toThrow(/found 0/);
+  });
+
   it("refuses a config with two policies to keep in step", () => {
     const header = `add_header Content-Security-Policy "default-src 'none'" always;`;
     expect(() => cspFromNginxConf(`${header}\n${header}`)).toThrow(/found 2/);
@@ -57,11 +63,30 @@ describe("the deployed Content-Security-Policy", () => {
     expect(policy.get("script-src")).toEqual([sha256Source(script)]);
   });
 
-  it("keeps the rest of the policy strict", () => {
-    expect(policy.get("default-src")).toEqual(["'self'"]);
-    expect(policy.get("form-action")).toEqual(["'none'"]);
-    expect(policy.get("object-src")).toEqual(["'none'"]);
-    expect(policy.get("frame-ancestors")).toEqual(["'none'"]);
-    expect(policy.get("base-uri")).toEqual(["'self'"]);
+  it("is exactly the expected policy, directive by directive", () => {
+    // Every directive pinned, so loosening any of them (adding 'unsafe-inline'
+    // back to style-src, a host to img-src, dropping object-src) fails here
+    // and has to be a deliberate edit to this test.
+    expect(Object.fromEntries(policy)).toEqual({
+      "default-src": ["'self'"],
+      "script-src": [sha256Source(script)],
+      "style-src": ["'self'"],
+      "img-src": ["'self'", "data:"],
+      "font-src": ["'self'"],
+      "connect-src": ["'self'"],
+      "base-uri": ["'self'"],
+      "form-action": ["'none'"],
+      "frame-ancestors": ["'none'"],
+      "object-src": ["'none'"],
+    });
+  });
+});
+
+describe("the deployed Permissions-Policy", () => {
+  it("denies every feature the site could ask for", () => {
+    // browsing-topics replaced the retired interest-cohort (FLoC) opt-out.
+    expect(headerFromNginxConf(repoFile("nginx.conf"), "Permissions-Policy")).toBe(
+      "geolocation=(), microphone=(), camera=(), browsing-topics=()",
+    );
   });
 });
