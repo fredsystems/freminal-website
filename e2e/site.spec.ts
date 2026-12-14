@@ -90,6 +90,26 @@ test.describe("navigation", () => {
     }
   });
 
+  test("every internal link on every page resolves", async ({ page, request }) => {
+    // Generated pages link to each other heavily (sequences to concepts, the
+    // docs index to the references); a link to a page that a missing channel
+    // left out, or to a misspelt slug, fails here.
+    const targets = new Set<string>();
+    for (const route of [...ROUTES, MISSING_ROUTE]) {
+      await page.goto(route);
+      const hrefs = await page
+        .locator('a[href^="/"]')
+        .evaluateAll((anchors) => anchors.map((a) => a.getAttribute("href") ?? ""));
+      for (const href of hrefs) {
+        targets.add(href.split("#")[0] ?? href);
+      }
+    }
+
+    for (const target of targets) {
+      expect((await request.get(target)).status(), target).toBe(200);
+    }
+  });
+
   test("external links open in a new tab with noopener", async ({ page }) => {
     // The home page (nav and footer) and a placeholder page, whose body also
     // links to GitHub.

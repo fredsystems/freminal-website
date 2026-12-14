@@ -1,0 +1,48 @@
+@use "tokens" as *;
+
+// Global controls shared by several pages. Component-specific styling stays in
+// the component; these are the pieces that look the same everywhere.
+
+// A link styled as a button. Links, not <button>s: every action on the site
+// is navigation, and a link works with JavaScript off.
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: $touch-target;
+  padding-inline: $space-md;
+
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-overlay0);
+  border-radius: $radius-md;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color $transition-fast;
+  }
+
+  &:visited {
+    color: var(--color-text);
+  }
+
+  &:hover {
+    color: var(--color-text);
+    text-decoration: none;
+    background-color: var(--color-surface-hover);
+  }
+}
+
+// The filled variant for the one main action on a page.
+.button--primary {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+
+  &:visited,
+  &:hover {
+    color: var(--color-on-primary);
+    background-color: var(--color-primary-alt);
+  }
+}

@@ -1,11 +1,183 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteData } from "../data/site-data";
+
+// The landing page. Its prose is the one piece of hand-written copy on the
+// site, adapted from freminal's README (see agent-docs/CONTENT.md). Every
+// fact that can come from the published data does: the current versions and
+// the number of themes. Feature claims link to the generated pages for detail.
+
+const { stable, nightly } = siteData;
+const themeCount = (stable ?? nightly)?.themes.length;
+
+interface Reason {
+  title: string;
+  body: string;
+}
+
+const reasons: readonly Reason[] = [
+  {
+    title: "It is fast",
+    body: "Every character is drawn on the GPU, and the terminal and the renderer never wait on each other, so scrolling, resizing and heavy output stay smooth under load.",
+  },
+  {
+    title: "It gets the details right",
+    body: "Vim, tmux, htop, fzf, yazi and Neovim just work. Compatibility is enforced by an integration test suite that fails the build if behaviour drifts.",
+  },
+  {
+    title: "It has a multiplexer built in",
+    body: "Split panes, keyboard navigation, resizing, zoom, tabs and multiple windows. You do not need tmux to work the way tmux users work.",
+  },
+  {
+    title: "It remembers your workspace",
+    body: "Describe a project's panes, commands, directories and environment in one layout file, load it, and the whole session appears ready to go.",
+  },
+  {
+    title: "It looks good out of the box",
+    body: `${themeCount === undefined ? "Built-in" : `${themeCount} built-in`} themes, from Catppuccin to Tokyo Night, previewed live as you pick them. Ligatures for programming fonts, colour emoji and adjustable transparency.`,
+  },
+  {
+    title: "It records everything",
+    body: "Start a session with one flag and every keystroke, every byte of output, every pane and every window is captured to a single file for replay and post-mortems.",
+  },
+];
 ---
 
 <BaseLayout
-  title="freminal"
-  description="freminal is a modern terminal emulator written in Rust, with deep escape-sequence compatibility."
+  title="freminal: a modern terminal emulator"
+  description="freminal is a modern, GPU-accelerated terminal emulator written in Rust, built for speed, correctness and the way people actually work in a terminal."
 >
-  <h1>freminal</h1>
-  <p>A modern terminal emulator written in Rust.</p>
+  <section class="hero" aria-labelledby="hero-title">
+    <h1 id="hero-title" class="hero__title">freminal</h1>
+    <p class="hero__tagline">
+      A modern, GPU-accelerated terminal emulator built for speed, correctness, and the way people
+      actually work in a terminal.
+    </p>
+
+    <div class="hero__actions">
+      <a class="button button--primary" href="/download">Download</a>
+      <a class="button" href="/docs">Read the documentation</a>
+    </div>
+
+    {
+      (stable !== null || nightly !== null) && (
+        <p class="hero__versions">
+          {stable !== null && (
+            <span>
+              Latest release: <a href="/changelog">{stable.manifest.version}</a>
+            </span>
+          )}
+          {nightly !== null && (
+            <span>
+              Nightly: <a href="/download#nightly">{nightly.manifest.tag ?? nightly.manifest.version}</a>
+            </span>
+          )}
+        </p>
+      )
+    }
+  </section>
+
+  <section class="reasons" aria-labelledby="reasons-title">
+    <h2 id="reasons-title">Why freminal?</h2>
+    <ul class="reasons__list" role="list">
+      {
+        reasons.map((reason) => (
+          <li class="reasons__item">
+            <h3 class="reasons__heading">{reason.title}</h3>
+            <p>{reason.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="details" aria-labelledby="details-title">
+    <h2 id="details-title">Look closer</h2>
+    <ul class="details__list" role="list">
+      <li>
+        <a href="/docs/vt">The escape-sequence reference</a>: every control sequence, mode and SGR
+        code, with how much of it freminal supports.
+      </li>
+      <li>
+        <a href="/docs">The documentation</a>: installing, configuring and using freminal.
+      </li>
+      <li>
+        <a href="/changelog">The changelog</a>: what changed in every release.
+      </li>
+    </ul>
+  </section>
 </BaseLayout>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .hero {
+    padding-block: $space-xl $space-2xl;
+  }
+
+  .hero__title {
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    line-height: 1.1;
+  }
+
+  .hero__tagline {
+    margin-block: $space-md $space-lg;
+    font-size: 1.25rem;
+    color: var(--color-text-muted);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-sm;
+  }
+
+  .hero__versions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs $space-lg;
+    margin-block-start: $space-lg;
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+  }
+
+  .reasons__list {
+    display: grid;
+    gap: $space-md;
+    margin-block-start: $space-md;
+    padding: 0;
+
+    @media (min-width: $bp-tablet) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: $bp-desktop) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .reasons__item {
+    padding: $space-md;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-md;
+  }
+
+  .reasons__heading {
+    margin-block-end: $space-xs;
+    font-size: 1.0625rem;
+  }
+
+  .details {
+    margin-block-start: $space-2xl;
+  }
+
+  .details__list {
+    margin-block-start: $space-sm;
+    padding-inline-start: $space-lg;
+
+    li + li {
+      margin-block-start: $space-xs;
+    }
+  }
+</style>

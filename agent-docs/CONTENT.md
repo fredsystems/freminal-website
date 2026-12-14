@@ -29,6 +29,9 @@ text, and never edit `freminal-data/`.
 - Describe what freminal is and why someone would use it. Claims about
   features must be true of the current stable release; link to the generated
   pages for detail rather than restating it.
+- A fact the data carries comes from the data, not the copy: the landing
+  page reads the current versions and the number of themes from
+  `siteData`, and still reads correctly when there is no data yet.
 - No task numbers, plan references or issue numbers.
 - Keep it short and scannable: the docs carry the detail.
 
