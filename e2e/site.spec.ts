@@ -127,6 +127,16 @@ test.describe("navigation", () => {
     await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
   });
 
+  test("a malformed percent-escape is a 400, not a crash", async ({ request }) => {
+    // nginx answers an undecodable path with 400 Bad Request; the test server
+    // must do the same rather than throw and take the suite down with it.
+    const response = await request.get("/%E0%A4%A");
+    expect(response.status()).toBe(400);
+
+    // And the server is still up afterwards.
+    expect((await request.get("/healthz")).status()).toBe(200);
+  });
+
   test("the skip link is the first thing a keyboard user reaches", async ({ page }) => {
     await page.goto("/");
     await page.keyboard.press("Tab");

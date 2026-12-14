@@ -61,15 +61,29 @@ function isFile(path: string): boolean {
 }
 
 /**
+ * Percent-decodes a request path, or returns null when it is malformed
+ * (`%E0%A4%A`). nginx answers such a request with 400 Bad Request, and so does
+ * this server, rather than letting `decodeURIComponent` throw out of the
+ * request handler and stop the server mid-suite.
+ */
+function decodePath(urlPath: string): string | null {
+  try {
+    return decodeURIComponent(urlPath);
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Resolves a request path to a file on disk, mirroring nginx's
  * `try_files $uri $uri/index.html $uri/`.
  *
- * Returns null when nothing matches, which the caller answers with the site's
- * own 404 document.
+ * Takes the already percent-decoded path. Returns null when nothing matches,
+ * which the caller answers with the site's own 404 document.
  */
-function resolveFile(urlPath: string): string | null {
+function resolveFile(decodedPath: string): string | null {
   // Normalise before joining so that "../" cannot escape the document root.
-  const relative = normalize(decodeURIComponent(urlPath)).replace(/^(\.\.[/\\])+/, "");
+  const relative = normalize(decodedPath).replace(/^(\.\.[/\\])+/, "");
   const target = join(ROOT, relative);
 
   if (!target.startsWith(ROOT + sep) && target !== ROOT) {
@@ -98,7 +112,17 @@ const server = createServer((request, response) => {
     return;
   }
 
-  const file = resolveFile(urlPath);
+  const decoded = decodePath(urlPath);
+  if (decoded === null) {
+    response.writeHead(400, {
+      "content-type": "text/plain; charset=utf-8",
+      "content-security-policy": CSP,
+    });
+    response.end("Bad Request\n");
+    return;
+  }
+
+  const file = resolveFile(decoded);
 
   if (file === null) {
     const notFound = join(ROOT, "404.html");

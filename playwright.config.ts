@@ -7,8 +7,13 @@ export default defineConfig({
 
   // A committed `test.only` would silently reduce CI to a single test.
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  reporter: process.env.CI ? "github" : "html",
+  // No retries, anywhere. A test that passes on a second attempt is a flaky
+  // test, and a flaky test is a broken one: a retry would hide it.
+  retries: 0,
+
+  // On CI, annotations in the run plus the HTML report that the workflow
+  // uploads as an artifact (with the traces of any failure).
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "html",
 
   // Spread rather than `workers: isCI ? 1 : undefined`, because
   // `exactOptionalPropertyTypes` rejects an explicitly-passed `undefined`.
@@ -18,7 +23,9 @@ export default defineConfig({
 
   use: {
     baseURL: BASE_URL,
-    trace: "on-first-retry",
+    // Without retries, "on-first-retry" would never record anything; keep the
+    // trace of every failed test instead.
+    trace: "retain-on-failure",
   },
 
   projects: [
