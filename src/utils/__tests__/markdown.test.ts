@@ -143,6 +143,15 @@ describe("headings", () => {
     expect(html).toContain('href="#p-user-content-fn-1"');
   });
 
+  it("follow a percent-encoded fragment link to its heading", async () => {
+    // remark-rehype encodes link targets, so `#über` arrives as `#%C3%BCber`.
+    const html = await renderMarkdown("## Über\n\n[x](#über) [y](#%E0%A4)", { idPrefix: "p-" });
+    expect(html).toContain('<h2 id="p-über">');
+    expect(html).toContain('href="#p-über"');
+    // A malformed escape is left as written.
+    expect(html).toContain('href="#%E0%A4"');
+  });
+
   it("get unique ids", async () => {
     const html = await renderMarkdown("## Usage\n\n## Usage");
     expect(html).toContain('id="usage"');

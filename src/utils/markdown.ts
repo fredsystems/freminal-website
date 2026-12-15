@@ -391,12 +391,25 @@ function rehypeSiteMarkup(options: MarkdownOptions) {
     // fragment that names no heading here (`#top`, a footnote link, which
     // already carries the prefix) is left for the page.
     for (const link of fragmentLinks) {
-      const target = authored.get(attribute(link, "href").slice(1));
+      const target = authored.get(decodeFragment(attribute(link, "href").slice(1)));
       if (target !== undefined) {
         setAttribute(link, "href", `#${target}`);
       }
     }
   };
+}
+
+/**
+ * A link's fragment as the heading ids are written: remark-rehype
+ * percent-encodes link targets (`#über` arrives as `#%C3%BCber`). A malformed
+ * escape is kept as written, and then simply matches no heading.
+ */
+function decodeFragment(fragment: string): string {
+  try {
+    return decodeURIComponent(fragment);
+  } catch {
+    return fragment;
+  }
 }
 
 function visuallyHidden(text: string): Element {
