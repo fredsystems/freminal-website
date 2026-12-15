@@ -5,7 +5,7 @@ export default defineConfig({
     // Scoped to the unit tests. Without an explicit `include`, Vitest also
     // collects `e2e/*.spec.ts`, which are Playwright tests and fail under
     // Vitest because `@playwright/test` has no Vitest-compatible runner.
-    include: ["src/**/__tests__/**/*.test.ts"],
+    include: ["src/**/__tests__/**/*.test.ts", "scripts/**/__tests__/**/*.test.ts"],
     exclude: [
       "node_modules",
       "dist",
@@ -22,7 +22,10 @@ export default defineConfig({
 
       // Only the pure logic is measured. `.astro` components are covered by
       // the Playwright suite instead.
-      include: ["src/utils/**/*.ts"],
+      // `scripts/sync/main.ts` is only the data sync's I/O (environment,
+      // GitHub API, workflow outputs); its logic is in the modules it calls.
+      include: ["src/utils/**/*.ts", "scripts/sync/**/*.ts"],
+      exclude: ["**/__tests__/**", "scripts/sync/main.ts"],
 
       thresholds: {
         lines: 90,

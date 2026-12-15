@@ -13,9 +13,10 @@ fails on a type error.
 
 ## Unit tests
 
-Vitest, in `src/**/__tests__/*.test.ts` (the `include` in `vitest.config.ts`
-keeps the Playwright specs out). Run `npm test`, or `npm run test:coverage`
-for the thresholds CI enforces on `src/utils/`.
+Vitest, in `src/**/__tests__/*.test.ts` and `scripts/**/__tests__/*.test.ts`
+(the `include` in `vitest.config.ts` keeps the Playwright specs out). Run
+`npm test`, or `npm run test:coverage` for the thresholds CI enforces on
+`src/utils/` and `scripts/sync/` (except `main.ts`, which is only I/O).
 
 | Test                                         | Guards                                                          |
 | -------------------------------------------- | --------------------------------------------------------------- |
@@ -24,6 +25,7 @@ for the thresholds CI enforces on `src/utils/`.
 | `styles/__tests__/theme.test.ts`             | The compiled `[data-theme]` and `prefers-color-scheme` contract |
 | `utils/site-data/__tests__/load.test.ts`     | The schemas accept the fixture and refuse every kind of damage  |
 | `utils/site-data/__tests__/channels.test.ts` | The missing-channel rule and the channel URL prefixes           |
+| `scripts/sync/__tests__/*.test.ts`           | The data sync's selection, hash, archive and manifest checks    |
 
 Pure logic belongs in `src/utils/` so it can be tested here; components stay
 thin and are covered end to end.

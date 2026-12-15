@@ -1,0 +1,195 @@
+---
+name: Sync freminal data
+
+# Brings freminal's published site-data bundle into freminal-data/ and pushes
+# it to main, which triggers deploy.yaml. See the freminal-data-sync skill.
+on:
+  # freminal's release and nightly jobs send this after attaching a bundle,
+  # with client_payload {channel, tag, sha256}.
+  repository_dispatch:
+    types: [freminal-site-data]
+  # The daily catch-up for a missed dispatch: the newest release of both
+  # channels. After freminal's nightly (06:00 UTC) has had time to publish.
+  schedule:
+    - cron: "17 9 * * *"
+  # Re-running a sync, or pinning a channel to an older release.
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel to sync"
+        required: true
+        type: choice
+        options: [stable, nightly]
+      tag:
+        description: "Release tag to sync (empty: the channel's newest release with a bundle)"
+        required: false
+        type: string
+        default: ""
+
+# One run per channel at a time (the schedule, which syncs both, has its own
+# group). A run waits for the one in progress rather than cancelling it, but
+# GitHub keeps only one pending run per group: an older pending run is
+# dropped when a newer one queues. Nothing is lost for long, because the
+# daily schedule syncs both channels within 24 hours. Runs in different
+# groups may push at the same time; the rebase-and-push retries below handle
+# that.
+concurrency:
+  group: >-
+    sync-data-${{ github.event_name == 'schedule' && 'schedule'
+    || github.event.client_payload.channel || inputs.channel }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Sync and push
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # The sync App's private key lives in this environment, which only main
+    # may use. That, not the guard step below, is what keeps the key away
+    # from any other branch.
+    environment: site-sync
+    steps:
+      # The push goes to main, so the sync must start from main. A
+      # workflow_dispatch run on another branch is refused, not redirected.
+      # Defence in depth only: the site-sync environment is what withholds
+      # the App key from other branches.
+      - name: Refuse to run off main
+        if: github.ref != 'refs/heads/main'
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          echo "::error::The data sync pushes to main and must run on main, not $REF."
+          exit 1
+
+      # Full history, so the rebase onto a main that moved during the run has
+      # a merge base. The push uses the App token explicitly (below), so the
+      # checkout keeps no credentials.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            extra-substituters = https://fredsystems.cachix.org
+            extra-trusted-public-keys = fredsystems.cachix.org-1:XeBBi2vhK7BV9Wez1VIJx2uSYNRsHdjGBQbjssp+/wk=
+
+      # Every outside value reaches the script through env:, never through
+      # the shell; scripts/sync/inputs.ts validates each before use. A
+      # channel with no bundle yet is a notice, not a failure.
+      - name: Download, verify and apply the bundle
+        id: sync
+        env:
+          SYNC_EVENT: ${{ github.event_name }}
+          SYNC_PAYLOAD_CHANNEL: ${{ github.event.client_payload.channel }}
+          SYNC_PAYLOAD_TAG: ${{ github.event.client_payload.tag }}
+          SYNC_PAYLOAD_SHA256: ${{ github.event.client_payload.sha256 }}
+          SYNC_INPUT_CHANNEL: ${{ inputs.channel }}
+          SYNC_INPUT_TAG: ${{ inputs.tag }}
+          # Optional repository variables pinning a channel to one tag; unset
+          # or empty means the channel follows its newest release.
+          SYNC_STABLE_PIN: ${{ vars.FREMINAL_STABLE_PIN }}
+          SYNC_NIGHTLY_PIN: ${{ vars.FREMINAL_NIGHTLY_PIN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          nix develop --command node scripts/sync/main.ts \
+            --data-dir freminal-data \
+            --work-dir "$RUNNER_TEMP" \
+            --changes "$RUNNER_TEMP/sync-changes"
+
+      # The real build: the Zod schemas and astro check reject data the site
+      # cannot render. A failure stops the job before anything is committed.
+      # `!cancelled()`: channels that synced are still built, committed and
+      # pushed when another channel failed (the sync step then fails the job).
+      - name: Build the site with the new data
+        id: build
+        if: ${{ !cancelled() && steps.sync.outputs.changed == 'true' }}
+        run: |
+          nix develop --command bash -c '
+            set -euo pipefail
+            npm ci
+            npm run build
+          '
+
+      # One commit per synced channel. Each line of the changes file is
+      # "<channel> <tag>", written by the script after validating both.
+      - name: Commit the synced data
+        id: commit
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          CHANGES: ${{ runner.temp }}/sync-changes
+        run: |
+          set -euo pipefail
+          git config user.name 'freminal-site-sync[bot]'
+          git config user.email '369175225+freminal-site-sync[bot]@users.noreply.github.com'
+          while read -r channel tag; do
+            git add --all -- "freminal-data/$channel" "freminal-data/$channel.lock.json"
+            git commit -m "data: sync $channel $tag"
+          done < "$CHANGES"
+
+      # Pushing: up to three attempts of "rebase onto main (building again if
+      # it moved), then push". The App token never shares a step with
+      # `npm ci` or the build, which run third-party code: rebasing and
+      # building happen in steps without it, the token is minted after the
+      # first of them, and only the push steps receive it, as a one-shot
+      # http.extraheader. It is never in a remote URL or the git config.
+      - name: Rebase onto main (attempt 1)
+        id: rebase-1
+        if: ${{ !cancelled() && steps.commit.outcome == 'success' }}
+        run: scripts/sync/rebase-and-build.sh
+
+      # The sync App is the main ruleset's bypass actor, and a push it makes
+      # triggers deploy.yaml (a GITHUB_TOKEN push would not). Minted only when
+      # there is something to push, so runs with nothing to sync need no App.
+      # With no owner or repositories given, the token is scoped to this
+      # repository alone.
+      - name: Mint the sync App token
+        id: app-token
+        if: ${{ !cancelled() && steps.rebase-1.outcome == 'success' }}
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SITE_SYNC_CLIENT_ID }}
+          private-key: ${{ secrets.SITE_SYNC_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Push to main (attempt 1)
+        id: push-1
+        if: ${{ !cancelled() && steps.app-token.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: &push |
+          set -euo pipefail
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+            push origin HEAD:refs/heads/main
+
+      - name: Rebase onto main (attempt 2)
+        id: rebase-2
+        if: ${{ !cancelled() && steps.push-1.outcome == 'failure' }}
+        run: scripts/sync/rebase-and-build.sh
+
+      - name: Push to main (attempt 2)
+        id: push-2
+        if: ${{ !cancelled() && steps.rebase-2.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: *push
+
+      - name: Rebase onto main (attempt 3)
+        id: rebase-3
+        if: ${{ !cancelled() && steps.push-2.outcome == 'failure' }}
+        run: scripts/sync/rebase-and-build.sh
+
+      - name: Push to main (attempt 3)
+        id: push-3
+        if: ${{ !cancelled() && steps.rebase-3.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: *push
