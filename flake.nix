@@ -39,6 +39,9 @@
           extraExcludes = [
             "^freminal-data/(stable|nightly)/"
             "^freminal-data/[^/]+\\.lock\\.json$"
+            # The test fixture is real `cargo xtask site-data` output, kept
+            # byte for byte for the same reason.
+            "^test/fixtures/site-data/"
           ];
 
           check_javascript = true;

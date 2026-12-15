@@ -1,0 +1,26 @@
+@use "sass:map";
+@use "flavors";
+
+// Highlighted code. src/utils/markdown.ts gives each token a class naming its
+// Catppuccin colour (`hl-mauve`), the colour Shiki's catppuccin-mocha and
+// catppuccin-latte themes both give it. The class takes the colour from the
+// theme's `--code-*` token (see `_theme.scss`), so a theme switch recolours
+// the code with no script and no inline style.
+
+@each $name in map.keys(map.get(flavors.$flavors, "mocha")) {
+  .hl-#{$name} {
+    color: var(--code-#{$name});
+  }
+}
+
+.hl-italic {
+  font-style: italic;
+}
+
+.hl-bold {
+  font-weight: 700;
+}
+
+.hl-underline {
+  text-decoration: underline;
+}

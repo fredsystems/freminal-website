@@ -9,20 +9,28 @@ const SCRIPT_SRC = parseCsp(
 ).get("script-src");
 
 test.describe("scripts", () => {
-  test("every page ships exactly one inline script, allowed by the CSP hash", async ({ page }) => {
-    // The site's script budget is the inline theme script and nothing else:
-    // no bundles, no framework islands, no third-party tags. An Astro
-    // `client:` directive or a stray `<script>` in a component would fail
-    // here, as would a build step that altered the inlined text so that its
-    // hash no longer matched nginx.conf.
+  test("every page ships the theme script inline and the search script, nothing else", async ({
+    page,
+  }) => {
+    // The site's script budget: the inline theme script, allowed by its
+    // hash, and the search module, a file on this origin. No bundles, no
+    // framework islands, no third-party tags. An Astro `client:` directive or
+    // a stray `<script>` in a component would fail here, as would a build
+    // step that altered the inlined text so that its hash no longer matched
+    // nginx.conf.
     for (const route of [...ROUTES, MISSING_ROUTE]) {
       await page.goto(route);
 
-      await expect(page.locator("script[src]"), `${route}: external script`).toHaveCount(0);
-      await expect(page.locator("script"), `${route}: inline scripts`).toHaveCount(1);
+      await expect(page.locator("script:not([src])"), `${route}: inline scripts`).toHaveCount(1);
+      const external = await page
+        .locator("script[src]")
+        .evaluateAll((scripts) =>
+          scripts.map((s) => [s.getAttribute("src"), s.getAttribute("type")]),
+        );
+      expect(external, `${route}: external scripts`).toEqual([["/search.js", "module"]]);
 
-      const text = await page.locator("script").textContent();
-      expect([sha256Source(text ?? "")], `${route}: script hash vs nginx.conf`).toEqual(SCRIPT_SRC);
+      const text = await page.locator("script:not([src])").textContent();
+      expect(SCRIPT_SRC, `${route}: script hash vs nginx.conf`).toContain(sha256Source(text ?? ""));
     }
   });
 
@@ -56,6 +64,8 @@ test.describe("scripts", () => {
 
     // The toggle cannot work without the script, so it is not shown.
     await expect(page.locator("#theme-toggle")).toBeHidden();
+    // Neither can search.
+    await expect(page.locator("#site-search")).toBeHidden();
 
     await context.close();
   });
@@ -90,23 +100,69 @@ test.describe("navigation", () => {
     }
   });
 
+  test("no page repeats an id, and every fragment link has a target", async ({ page }) => {
+    // Pages are assembled from many Markdown fragments; each gets its own id
+    // prefix, and fragment links inside one follow its prefix.
+    for (const route of [...ROUTES, MISSING_ROUTE]) {
+      await page.goto(route);
+      const { duplicates, dangling } = await page.evaluate(() => {
+        const ids = [...document.querySelectorAll("[id]")].map((el) => el.id);
+        const repeated = ids.filter((id, index) => ids.indexOf(id) !== index);
+        const missing = [...document.querySelectorAll('a[href^="#"]')]
+          .map((a) => decodeURIComponent(a.getAttribute("href")?.slice(1) ?? ""))
+          .filter((id) => id !== "" && document.getElementById(id) === null);
+        return { duplicates: repeated, dangling: missing };
+      });
+      expect(duplicates, `${route}: repeated ids`).toEqual([]);
+      expect(dangling, `${route}: fragment links without a target`).toEqual([]);
+    }
+  });
+
+  test("every internal link on every page resolves", async ({ page, request }) => {
+    // Generated pages link to each other heavily (sequences to concepts, the
+    // docs index to the references); a link to a page that a missing channel
+    // left out, or to a misspelt slug, fails here.
+    const targets = new Set<string>();
+    for (const route of [...ROUTES, MISSING_ROUTE]) {
+      await page.goto(route);
+      const hrefs = await page
+        .locator('a[href^="/"]')
+        .evaluateAll((anchors) => anchors.map((a) => a.getAttribute("href") ?? ""));
+      for (const href of hrefs) {
+        targets.add(href.split("#")[0] ?? href);
+      }
+    }
+
+    for (const target of targets) {
+      expect((await request.get(target)).status(), target).toBe(200);
+    }
+  });
+
   test("external links open in a new tab with noopener", async ({ page }) => {
-    // The home page (nav and footer) and a placeholder page, whose body also
-    // links to GitHub.
-    for (const [route, minimum] of [
-      ["/", 3],
-      ["/download", 4],
-    ] as const) {
+    // Every page: the nav and footer links, and every link the generated
+    // pages add (sources, releases, pull requests, links in freminal's
+    // Markdown). Read in one pass per page, because the changelog alone has
+    // hundreds.
+    for (const route of [...ROUTES, MISSING_ROUTE]) {
       await page.goto(route);
 
-      const external = page.locator('a[href^="https://"]');
-      expect(await external.count(), route).toBeGreaterThanOrEqual(minimum);
+      const links = await page.locator('a[href^="http"]').evaluateAll((anchors) =>
+        anchors.map((a) => ({
+          href: a.getAttribute("href") ?? "",
+          target: a.getAttribute("target"),
+          rel: a.getAttribute("rel") ?? "",
+          hint: a.querySelector(".visually-hidden")?.textContent?.trim() ?? "",
+          last: a.lastElementChild?.classList.contains("visually-hidden") ?? false,
+        })),
+      );
 
-      for (const link of await external.all()) {
-        await expect(link, route).toHaveAttribute("target", "_blank");
-        await expect(link, route).toHaveAttribute("rel", /noopener/);
-        await expect(link, route).toHaveAttribute("rel", /noreferrer/);
-        await expect(link, route).toHaveAccessibleName(/\(opens in a new tab\)$/);
+      expect(links.length, route).toBeGreaterThanOrEqual(3);
+      for (const link of links) {
+        expect(link.target, `${route}: ${link.href}`).toBe("_blank");
+        expect(link.rel, `${route}: ${link.href}`).toMatch(/noopener/);
+        expect(link.rel, `${route}: ${link.href}`).toMatch(/noreferrer/);
+        expect(link.hint, `${route}: ${link.href}`).toBe("(opens in a new tab)");
+        expect(link.last, `${route}: ${link.href}`).toBe(true);
       }
     }
 
@@ -193,8 +249,25 @@ test.describe("navigation", () => {
     await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
   });
 
+  test("nightly copies of stable pages are noindex and out of the sitemap", async ({
+    page,
+    request,
+  }) => {
+    for (const route of ROUTES.filter((r) => r.startsWith("/nightly/"))) {
+      await page.goto(route);
+      await expect(page.locator('meta[name="robots"]'), route).toHaveAttribute(
+        "content",
+        "noindex",
+      );
+      await expect(page.locator('link[rel="canonical"]'), route).toHaveCount(0);
+    }
+    const sitemap = await (await request.get("/sitemap-0.xml")).text();
+    expect(sitemap).toContain("https://freminal.com/docs/");
+    expect(sitemap).not.toContain("/nightly/");
+  });
+
   test("real pages are indexable with a canonical URL", async ({ page }) => {
-    for (const route of ROUTES) {
+    for (const route of ROUTES.filter((r) => !r.startsWith("/nightly/"))) {
       await page.goto(route);
 
       await expect(page.locator('meta[name="robots"]'), route).toHaveCount(0);

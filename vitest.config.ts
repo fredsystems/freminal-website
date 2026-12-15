@@ -6,7 +6,15 @@ export default defineConfig({
     // collects `e2e/*.spec.ts`, which are Playwright tests and fail under
     // Vitest because `@playwright/test` has no Vitest-compatible runner.
     include: ["src/**/__tests__/**/*.test.ts"],
-    exclude: ["node_modules", "dist", ".astro", "e2e", "playwright-report", "test-results"],
+    exclude: [
+      "node_modules",
+      "dist",
+      "dist-*",
+      ".astro",
+      "e2e",
+      "playwright-report",
+      "test-results",
+    ],
 
     coverage: {
       provider: "v8",

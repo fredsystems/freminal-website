@@ -1,0 +1,138 @@
+---
+import type { ChannelData } from "../utils/site-data/load";
+import { formatSize, groupAssets, releasePageUrl, sha256SumsUrl } from "../utils/downloads";
+import ExternalLink from "./ExternalLink.astro";
+
+// One channel's downloads: every platform in a fixed order, each file with
+// its size and SHA-256, plus the release page and its SHA256SUMS.
+
+interface Props {
+  data: ChannelData;
+}
+
+const { data } = Astro.props;
+const { manifest } = data;
+const groups = data.assets === null ? null : groupAssets(data.assets);
+const heading = data.channel === "stable" ? "Stable release" : "Nightly build";
+const headingId = `${data.channel}-title`;
+---
+
+<section class="channel" id={data.channel} aria-labelledby={headingId}>
+  <h2 id={headingId}>{heading}</h2>
+  <p class="channel__meta">
+    Version <strong>{manifest.version}</strong>, built
+    <time datetime={manifest.commit_date}>{manifest.commit_date.slice(0, 10)}</time>
+    {
+      data.channel === "nightly" && (
+        <>
+          {" "}
+          from the main branch. Nightly builds get new features first and have had the least
+          testing.
+        </>
+      )
+    }
+  </p>
+
+  {
+    manifest.tag !== null && (
+      <p class="channel__links">
+        <ExternalLink href={releasePageUrl(manifest.tag)}>Release page</ExternalLink>
+        <ExternalLink href={sha256SumsUrl(manifest.tag)}>SHA256SUMS</ExternalLink>
+      </p>
+    )
+  }
+
+  {
+    groups === null || groups.length === 0 ? (
+      <p>This build's files are not listed here; they are on its release page.</p>
+    ) : (
+      groups.map((group) => (
+        <div class="platform">
+          <h3 id={`${data.channel}-${group.id}`}>{group.label}</h3>
+          <ul class="files" role="list">
+            {group.files.map((file) => (
+              <li class="file">
+                <span class="file__name">
+                  <ExternalLink href={file.url}>{file.name}</ExternalLink>
+                </span>
+                <span class="file__meta">
+                  {file.kind}, {formatSize(file.size)}
+                </span>
+                <span class="file__hash">
+                  SHA-256 <code>{file.sha256}</code>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    )
+  }
+</section>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .channel {
+    margin-block-start: $space-2xl;
+  }
+
+  .channel__meta {
+    margin-block-start: $space-xs;
+    color: var(--color-text-muted);
+  }
+
+  .channel__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs $space-md;
+
+    :global(a) {
+      display: inline-flex;
+      align-items: center;
+      min-height: $touch-target;
+    }
+  }
+
+  .platform {
+    margin-block-start: $space-lg;
+  }
+
+  .files {
+    display: grid;
+    gap: $space-sm;
+    margin-block-start: $space-sm;
+    padding: 0;
+  }
+
+  .file {
+    display: grid;
+    gap: $space-2xs;
+    padding: $space-sm $space-md;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-md;
+  }
+
+  .file__name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+
+    :global(a) {
+      display: inline-flex;
+      align-items: center;
+      min-height: $touch-target;
+    }
+  }
+
+  .file__meta,
+  .file__hash {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+
+  .file__hash code {
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+</style>

@@ -26,10 +26,12 @@ node_modules/
 
 # Build output, regenerated in the image
 dist/
+dist-*/
 .astro/
 
 # Tests never run in the image build
 e2e/
+test/
 playwright.config.ts
 vitest.config.ts
 coverage/

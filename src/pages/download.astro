@@ -1,8 +1,92 @@
 ---
-import ComingSoon from "../components/ComingSoon.astro";
+import ChannelDownloads from "../components/ChannelDownloads.astro";
+import CommandBlock from "../components/CommandBlock.astro";
+import NoData from "../components/NoData.astro";
+import { siteData } from "../data/site-data";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { installDocsHref } from "../utils/downloads";
+import { preferredChannel, presentChannels } from "../utils/site-data/channels";
+
+// Both channels from their `assets.json`, stable first. With no stable data
+// yet, only the nightly is listed; with no data at all, the page says so.
+
+const channels = presentChannels(siteData);
+// How to install each package (and Nix) is freminal's documentation, not
+// this page's: it links to the install guide of the channel shown first.
+const preferred = preferredChannel(siteData);
+const install = preferred === null ? null : installDocsHref(preferred);
+// Generic advice about the downloaded files, not a fact about freminal.
+const verifyCommand = "sha256sum --check --ignore-missing SHA256SUMS";
 ---
 
-<ComingSoon
+<BaseLayout
   title="Download"
-  description="Stable and nightly builds of freminal for Linux, macOS and Windows, and Nix."
-/>
+  description="Stable and nightly builds of freminal for Linux, macOS and Windows."
+>
+  <h1>Download</h1>
+
+  {
+    channels.length === 0 ? (
+      <NoData />
+    ) : (
+      <>
+        <p class="lede">
+          Every platform is listed below, with each file's size and SHA-256.
+          {channels.length > 1 &&
+            " The stable release is the one to use; nightly builds come from the main branch."}
+        </p>
+
+        {channels.map((data) => (
+          <ChannelDownloads data={data} />
+        ))}
+
+        {install !== null && (
+          <section class="section" aria-labelledby="install-title">
+            <h2 id="install-title">Installing</h2>
+            <p>
+              {install.guide ? (
+                <>
+                  How to install each package, and how to run freminal with Nix, is in the{" "}
+                  <a href={install.href}>installation guide</a>.
+                </>
+              ) : (
+                <>
+                  How to install each package, and how to run freminal with Nix, is in the{" "}
+                  <a href={install.href}>documentation</a>.
+                </>
+              )}
+            </p>
+          </section>
+        )}
+
+        <section class="section" aria-labelledby="verify-title">
+          <h2 id="verify-title">Verifying a download</h2>
+          <p>
+            Each release lists the SHA-256 of every file in its SHA256SUMS. With the file and
+            SHA256SUMS in the same directory:
+          </p>
+          <CommandBlock code={verifyCommand} />
+        </section>
+      </>
+    )
+  }
+</BaseLayout>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .lede {
+    margin-block-start: $space-sm;
+    font-size: 1.125rem;
+    color: var(--color-text-muted);
+  }
+
+  .section {
+    margin-block-start: $space-2xl;
+
+    p,
+    pre {
+      margin-block-start: $space-sm;
+    }
+  }
+</style>

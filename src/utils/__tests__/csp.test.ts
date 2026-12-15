@@ -71,10 +71,34 @@ describe("the deployed Content-Security-Policy", () => {
   const script = repoFile("src/theme/theme-script.js");
   const policy = parseCsp(cspFromNginxConf(repoFile("nginx.conf")));
 
-  it("allows the inline theme script by its current hash, and nothing else", () => {
+  it("allows the inline theme script by its current hash, and nothing else inline", () => {
     // If this fails after editing src/theme/theme-script.js, replace the
     // `script-src` hash in nginx.conf with the expected value below.
-    expect(policy.get("script-src")).toEqual([sha256Source(script)]);
+    //
+    // 'self' is for search (public/search.js and Pagefind's module, worker
+    // and index under /pagefind/) and 'wasm-unsafe-eval' for Pagefind's
+    // WebAssembly; see the comment in nginx.conf. The hash stays the only
+    // inline script allowed.
+    expect(policy.get("script-src")).toEqual([
+      "'self'",
+      "'wasm-unsafe-eval'",
+      sha256Source(script),
+    ]);
+  });
+
+  it("never allows inline or evaluated JavaScript by keyword", () => {
+    const scriptSrc = policy.get("script-src") ?? [];
+    for (const keyword of [
+      "'unsafe-inline'",
+      "'unsafe-eval'",
+      "'unsafe-hashes'",
+      "'strict-dynamic'",
+      "*",
+      "data:",
+      "blob:",
+    ]) {
+      expect(scriptSrc).not.toContain(keyword);
+    }
   });
 
   it("is exactly the expected policy, directive by directive", () => {
@@ -83,7 +107,7 @@ describe("the deployed Content-Security-Policy", () => {
     // and has to be a deliberate edit to this test.
     expect(Object.fromEntries(policy)).toEqual({
       "default-src": ["'self'"],
-      "script-src": [sha256Source(script)],
+      "script-src": ["'self'", "'wasm-unsafe-eval'", sha256Source(script)],
       "style-src": ["'self'"],
       "img-src": ["'self'", "data:"],
       "font-src": ["'self'"],

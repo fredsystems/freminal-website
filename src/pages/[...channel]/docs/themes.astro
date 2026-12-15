@@ -1,0 +1,102 @@
+---
+import ThemePreview from "../../../components/ThemePreview.astro";
+import { siteData } from "../../../data/site-data";
+import ReferenceLayout from "../../../layouts/ReferenceLayout.astro";
+import { channelPaths, docsBase } from "../../../utils/site-data/channels";
+import type { ChannelData } from "../../../utils/site-data/load";
+
+// Every built-in theme, from the bundle's themes.json, each drawn as a
+// terminal in its real palette.
+
+export function getStaticPaths() {
+  return channelPaths(siteData);
+}
+
+interface Props {
+  data: ChannelData;
+}
+
+const { data } = Astro.props;
+const base = docsBase(data.channel);
+// The link targets the configuration reference's section anchor, which
+// exists only while the configuration has a [theme] section.
+const hasThemeSection = data.config.sections.some((section) => section.key === "theme");
+---
+
+<ReferenceLayout
+  data={data}
+  title="Themes"
+  description="Every colour theme built into freminal, drawn in its real palette."
+  path="/themes"
+>
+  <Fragment slot="lede">
+    The {data.themes.length} colour themes built into freminal, each drawn in its real palette. Choose
+    one by its identifier in the {
+      hasThemeSection ? (
+        <a href={`${base}/config#theme`}>
+          <code>[theme]</code> section
+        </a>
+      ) : (
+        <>
+          <code>[theme]</code> section
+        </>
+      )
+    } of <code>config.toml</code>, or preview them live in freminal's settings.
+  </Fragment>
+
+  <ul class="themes" role="list">
+    {
+      data.themes.map((theme) => (
+        <li class="theme" id={theme.slug}>
+          <h2 class="theme__name">
+            {theme.name}
+            {theme.default && <span class="theme__default">Default</span>}
+          </h2>
+          <p class="theme__slug">
+            <code>{theme.slug}</code>
+          </p>
+          <ThemePreview theme={theme} />
+        </li>
+      ))
+    }
+  </ul>
+</ReferenceLayout>
+
+<style lang="scss">
+  @use "../../../styles/tokens" as *;
+
+  .themes {
+    display: grid;
+    gap: $space-lg;
+    padding: 0;
+
+    @media (min-width: $bp-tablet) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: $bp-wide) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .theme__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: $space-sm;
+    font-size: 1.125rem;
+  }
+
+  .theme__default {
+    padding: 0 $space-xs;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-sm;
+  }
+
+  .theme__slug {
+    margin-block: $space-2xs $space-xs;
+    font-size: 0.875rem;
+  }
+</style>

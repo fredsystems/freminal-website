@@ -1,0 +1,90 @@
+---
+// Site search, as progressive enhancement. Rendered `hidden`: public/search.js
+// (loaded by BaseLayout) un-hides it and runs queries against the Pagefind
+// index that `npm run build` writes to dist/pagefind/. Without JavaScript the
+// box would do nothing, so it never appears, and every page still works.
+//
+// A div with role="search" rather than a <form>: the CSP's
+// `form-action 'none'` would refuse a submission, and there is nothing to
+// submit to.
+---
+
+<div id="site-search" class="search" role="search" aria-label="Site" hidden>
+  <label class="visually-hidden" for="site-search-input">Search the documentation</label>
+  <input
+    id="site-search-input"
+    class="search__input"
+    type="search"
+    placeholder="Search the docs"
+    autocomplete="off"
+    spellcheck="false"
+  />
+  <p class="search__status visually-hidden" role="status"></p>
+  <ol class="search__results" role="list" hidden></ol>
+</div>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .search {
+    flex: 1 1 100%;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .search__input {
+    width: 100%;
+    min-height: $touch-target;
+    padding-inline: $space-sm;
+    font: inherit;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay1);
+    border-radius: $radius-md;
+
+    &::placeholder {
+      color: var(--color-text-muted);
+      opacity: 1;
+    }
+  }
+
+  // Global: the result items are created by public/search.js, outside this
+  // component's scope; `.search` keeps the rules local to the search box.
+  .search :global(.search__results) {
+    display: grid;
+    gap: $space-xs;
+    margin: $space-sm 0 0;
+    padding: $space-sm;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-md;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .search :global(.search__result a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: $touch-target;
+    font-weight: 600;
+  }
+
+  .search :global(.search__excerpt) {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+
+  .search :global(.search__excerpt mark) {
+    color: var(--color-text);
+    background-color: var(--color-surface-hover);
+    font-weight: 650;
+  }
+
+  .search :global(.search__message) {
+    color: var(--color-text-muted);
+  }
+</style>

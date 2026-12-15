@@ -1,0 +1,156 @@
+---
+import { siteData } from "../../../data/site-data";
+import ReferenceLayout from "../../../layouts/ReferenceLayout.astro";
+import { ctrlForm, macForm, macFormSpoken } from "../../../utils/keys";
+import { siteLinkResolver } from "../../../utils/links";
+import { renderInline } from "../../../utils/markdown";
+import { channelPaths, docsBase } from "../../../utils/site-data/channels";
+import type { ChannelData } from "../../../utils/site-data/load";
+import { pageSlugs } from "../../../utils/site-data/pages";
+
+// Every action and its default shortcuts, from the bundle's keybindings.json,
+// in both the Linux/Windows and the macOS form. Without JavaScript the page
+// cannot tell the reader's platform, so it shows both.
+
+export function getStaticPaths() {
+  return channelPaths(siteData);
+}
+
+interface Props {
+  data: ChannelData;
+}
+
+const { data } = Astro.props;
+const markdown = { resolveLink: siteLinkResolver(docsBase(data.channel), "docs", pageSlugs(data)) };
+const bindings = await Promise.all(
+  data.keybindings.map(async (binding) => ({
+    ...binding,
+    // Its own id prefix, so headings in two descriptions cannot repeat an id.
+    html: await renderInline(binding.description, { ...markdown, idPrefix: `${binding.action}--` }),
+  })),
+);
+---
+
+<ReferenceLayout
+  data={data}
+  title="Keybindings"
+  description="Every action freminal can bind to a key, with its default shortcuts on Linux, Windows and macOS."
+  path="/keybindings"
+>
+  <Fragment slot="lede">
+    Every action freminal can bind to a key, with its default shortcuts. On macOS, Ctrl in a binding
+    is the Command key (⌘). Change a shortcut under <code>[keybindings]</code> in
+    <code>config.toml</code>, using the action's name.
+  </Fragment>
+
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Keybindings">
+    <table class="bindings">
+      <thead>
+        <tr>
+          <th scope="col">Action</th>
+          <th scope="col">Linux and Windows</th>
+          <th scope="col">macOS</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          bindings.map((binding) => (
+            <tr id={binding.action}>
+              <th scope="row">
+                <span class="bindings__label">{binding.label}</span>
+                <code class="bindings__action">{binding.action}</code>
+                <span class="bindings__description" set:html={binding.html} />
+              </th>
+              {binding.defaults.length === 0 ? (
+                <>
+                  <td class="bindings__unbound">Unbound</td>
+                  <td class="bindings__unbound">Unbound</td>
+                </>
+              ) : (
+                <>
+                  <td>
+                    {binding.defaults.map((combo) => (
+                      <kbd>{ctrlForm(combo)}</kbd>
+                    ))}
+                  </td>
+                  <td>
+                    {binding.defaults.map((combo) => (
+                      <kbd>
+                        <span aria-hidden="true">{macForm(combo)}</span>
+                        <span class="visually-hidden">{macFormSpoken(combo)}</span>
+                      </kbd>
+                    ))}
+                  </td>
+                </>
+              )}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</ReferenceLayout>
+
+<style lang="scss">
+  @use "../../../styles/tokens" as *;
+
+  .table-scroll {
+    // Positioned, so the absolutely positioned visually-hidden text inside it
+    // is clipped by its scrolling too, rather than widening the page.
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .bindings {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.9375rem;
+
+    th,
+    td {
+      padding: $space-sm;
+      text-align: start;
+      vertical-align: top;
+      border-block-end: 1px solid var(--color-overlay0);
+    }
+
+    thead th {
+      white-space: nowrap;
+    }
+
+    tbody th {
+      font-weight: 400;
+      min-width: 14rem;
+    }
+  }
+
+  .bindings__label {
+    display: block;
+    font-weight: 650;
+  }
+
+  .bindings__action {
+    font-size: 0.8125rem;
+  }
+
+  .bindings__description {
+    display: block;
+    margin-block-start: $space-2xs;
+    color: var(--color-text-muted);
+  }
+
+  .bindings__unbound {
+    color: var(--color-text-muted);
+  }
+
+  kbd {
+    display: inline-block;
+    margin: 0 $space-xs $space-xs 0;
+    padding: 0.1em 0.4em;
+    white-space: nowrap;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-sm;
+  }
+</style>

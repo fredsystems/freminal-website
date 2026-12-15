@@ -33,19 +33,28 @@ Its contents are written only by the data sync workflow and must match the
 bundle hash recorded in its lock files. A wrong fact on the site is fixed in
 the freminal repository, in the same pull request as the code it describes.
 
-### One script, allowed by its hash
+The build reads `freminal-data/` unless `FREMINAL_DATA_DIR` points elsewhere;
+the tests point it at the fixture in `test/fixtures/site-data/`. The site must
+build with either channel, or both, missing; see "Missing data" in
+`agent-docs/ARCHITECTURE.md`.
 
-The site ships exactly one script: the inline theme script in
-`src/theme/theme-script.js`, inlined by `BaseLayout.astro` and allowed by
-`nginx.conf`'s Content-Security-Policy through its SHA-256 hash. Editing that
-file means updating the hash in `nginx.conf` in the same commit; the unit and
-end-to-end tests fail until you do. The procedure is in
-`agent-docs/THEMING.md`.
+### Two scripts, and no more
+
+The site ships exactly two scripts:
+
+1. The inline theme script in `src/theme/theme-script.js`, inlined by
+   `BaseLayout.astro` and allowed by `nginx.conf`'s Content-Security-Policy
+   through its SHA-256 hash. Editing that file means updating the hash in
+   `nginx.conf` in the same commit; the unit and end-to-end tests fail until
+   you do. The procedure is in `agent-docs/THEMING.md`.
+2. Search: `public/search.js` and the Pagefind files it loads from
+   `/pagefind/`, allowed by `script-src 'self' 'wasm-unsafe-eval'`. It is
+   progressive enhancement; the search box is hidden without JavaScript.
 
 No other JavaScript: no framework integration, no Astro `client:` directive,
-no analytics, no external script. Every page must work with scripts blocked.
-The one planned addition is Pagefind search, as progressive enhancement, which
-will extend the CSP and its test when it lands.
+no analytics, no third-party script. Every page must work with scripts
+blocked. `'self'` in `script-src` is there for search alone; it is not a
+licence to add scripts.
 
 ### Accessibility is a gate, not a goal
 
@@ -128,10 +137,12 @@ freminal-website/
 │   ├── layouts/         BaseLayout, the html shell and the inline script
 │   ├── pages/           Routes
 │   ├── styles/          Palette, theme tokens, reset, typography
-│   ├── theme/           theme-script.js, the site's only script
-│   └── utils/           Pure, unit-tested logic (CSP, navigation)
+│   ├── data/            site-data.ts: loads freminal-data/ once per build
+│   ├── theme/           theme-script.js, the inline theme script
+│   └── utils/           Pure, unit-tested logic (CSP, navigation, site data)
 ├── e2e/                 Playwright specs and the test server
-├── public/              Favicon (the freminal mark) and OpenGraph image
+├── test/fixtures/       A real site-data bundle the tests render
+├── public/              Favicon, OpenGraph image, search.js (site search)
 ├── scripts/             generate-og-image.sh (regenerates public/og-image.png)
 ├── agent-docs/          Reference documentation
 ├── Dockerfile           node:26-alpine build, nginx-unprivileged serve

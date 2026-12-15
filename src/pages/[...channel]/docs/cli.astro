@@ -1,0 +1,127 @@
+---
+import Prose from "../../../components/Prose.astro";
+import { siteData } from "../../../data/site-data";
+import ReferenceLayout from "../../../layouts/ReferenceLayout.astro";
+import { argAnchor, argSignature, isPositional, usageLine } from "../../../utils/cli";
+import { siteLinkResolver } from "../../../utils/links";
+import { renderMarkdown } from "../../../utils/markdown";
+import { channelPaths, docsBase } from "../../../utils/site-data/channels";
+import type { ChannelData } from "../../../utils/site-data/load";
+import { pageSlugs } from "../../../utils/site-data/pages";
+
+// The command line, from the bundle's cli.json, which freminal generates from
+// its argument parser: the usage line, then every option in --help order.
+
+export function getStaticPaths() {
+  return channelPaths(siteData);
+}
+
+interface Props {
+  data: ChannelData;
+}
+
+const { data } = Astro.props;
+const markdown = { resolveLink: siteLinkResolver(docsBase(data.channel), "docs", pageSlugs(data)) };
+const args = await Promise.all(
+  data.cli.args.map(async (arg) => ({
+    ...arg,
+    anchor: argAnchor(arg),
+    signature: argSignature(arg),
+    positional: isPositional(arg),
+    html: await renderMarkdown(arg.help, {
+      ...markdown,
+      topHeadingLevel: 3,
+      idPrefix: `${argAnchor(arg)}--`,
+    }),
+  })),
+);
+---
+
+<ReferenceLayout
+  data={data}
+  title="Command line"
+  description="Every command-line option of freminal, with its help text."
+  path="/cli"
+>
+  <Fragment slot="lede">{data.cli.about}.</Fragment>
+
+  <h2>Usage</h2>
+  <pre tabindex="0"><code>{usageLine(data.cli)}</code></pre>
+
+  <h2>Arguments and options</h2>
+  <dl class="args">
+    {
+      args.map((arg) => (
+        <div class="arg">
+          <dt id={arg.anchor}>
+            <code>{arg.signature}</code>
+            {arg.positional && <span class="arg__kind">positional</span>}
+          </dt>
+          <dd>
+            <Prose html={arg.html} />
+            {arg.default !== null && (
+              <p class="arg__meta">
+                Default: <code>{arg.default}</code>
+              </p>
+            )}
+            {arg.possible_values.length > 0 && (
+              <p class="arg__meta">
+                Accepts:{" "}
+                {arg.possible_values.map((value, index) => (
+                  <>
+                    {index > 0 && ", "}
+                    <code>{value}</code>
+                  </>
+                ))}
+              </p>
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</ReferenceLayout>
+
+<style lang="scss">
+  @use "../../../styles/tokens" as *;
+
+  h2 {
+    margin-block: $space-xl $space-sm;
+  }
+
+  .args {
+    display: grid;
+    gap: $space-md;
+  }
+
+  .arg {
+    padding: $space-md;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-md;
+
+    dt {
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    dd {
+      margin: $space-xs 0 0;
+    }
+  }
+
+  .arg__kind,
+  .arg__meta {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .arg__kind {
+    margin-inline-start: $space-sm;
+  }
+
+  .arg__meta {
+    margin-block-start: $space-xs;
+  }
+</style>

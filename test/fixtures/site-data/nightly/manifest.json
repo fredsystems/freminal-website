@@ -1,0 +1,8 @@
+{
+  "channel": "nightly",
+  "commit": "5942137a3b97ace25a7708174ef09d3af7c56fce",
+  "commit_date": "2026-12-14T17:12:36-07:00",
+  "schema_version": 1,
+  "tag": "nightly-20261214",
+  "version": "0.13.2-beta.2"
+}

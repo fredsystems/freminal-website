@@ -1,0 +1,55 @@
+---
+import ReleaseNotes from "../../components/ReleaseNotes.astro";
+import { changelog, type RenderedRelease } from "../../data/changelog";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+// One release's notes, at /changelog/<version>.
+
+export function getStaticPaths() {
+  return changelog.released.map((rendered) => ({
+    params: { version: rendered.release.version },
+    props: { rendered },
+  }));
+}
+
+interface Props {
+  rendered: RenderedRelease;
+}
+
+const { release, highlights, groups } = Astro.props.rendered;
+---
+
+<BaseLayout
+  title={`freminal ${release.version}`}
+  description={`What changed in freminal ${release.version}, released ${release.date}.`}
+>
+  <link
+    slot="head"
+    rel="alternate"
+    type="application/atom+xml"
+    title="freminal changelog"
+    href="/changelog.xml"
+  />
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/changelog">Changelog</a>
+  </nav>
+  <h1>freminal {release.version}</h1>
+  <p class="release__date">Released <time datetime={release.date}>{release.date}</time></p>
+  <ReleaseNotes highlights={highlights} groups={groups} level={2} />
+</BaseLayout>
+
+<style lang="scss">
+  @use "../../styles/tokens" as *;
+
+  .breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    min-height: $touch-target;
+    font-size: 0.9375rem;
+  }
+
+  .release__date {
+    margin-block: $space-xs $space-md;
+    color: var(--color-text-muted);
+  }
+</style>

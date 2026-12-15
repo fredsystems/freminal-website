@@ -1,0 +1,14 @@
+---
+// A block of shell commands to copy. Whitespace inside <pre> is shown and
+// copied, so the element is written on one line, at the top level of this
+// file where the formatter leaves it alone (inside a JSX expression it would
+// re-indent it). Focusable, because a long command scrolls sideways.
+
+interface Props {
+  code: string;
+}
+
+const { code } = Astro.props;
+---
+
+<pre tabindex="0"><code>{code}</code></pre>

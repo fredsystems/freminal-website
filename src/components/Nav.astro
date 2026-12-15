@@ -1,5 +1,6 @@
 ---
 import { currentNavHref, isExternal, NAV_ITEMS } from "../utils/nav";
+import Search from "./Search.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 
 const current = currentNavHref(Astro.url.pathname);
@@ -43,6 +44,7 @@ const current = currentNavHref(Astro.url.pathname);
     </nav>
 
     <ThemeToggle />
+    <Search />
   </div>
 </header>
 

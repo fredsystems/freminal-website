@@ -1,0 +1,58 @@
+@use "sass:color";
+@use "sass:math";
+
+// WCAG 2.1 contrast, computed at build time, so a colour that must stay
+// legible can be adjusted by exactly as much as it needs and no more.
+
+// One sRGB channel (0-255) to linear light.
+@function -linear($channel) {
+  $c: math.div($channel, 255);
+  @if $c <= 0.04045 {
+    @return math.div($c, 12.92);
+  }
+  @return math.pow(math.div($c + 0.055, 1.055), 2.4);
+}
+
+// WCAG relative luminance.
+@function luminance($colour) {
+  $r: -linear(color.channel($colour, "red", $space: rgb));
+  $g: -linear(color.channel($colour, "green", $space: rgb));
+  $b: -linear(color.channel($colour, "blue", $space: rgb));
+  @return 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
+}
+
+// WCAG contrast ratio between two colours, from 1 to 21.
+@function ratio($a, $b) {
+  $la: luminance($a);
+  $lb: luminance($b);
+  @return math.div(math.max($la, $lb) + 0.05, math.min($la, $lb) + 0.05);
+}
+
+// `$colour` as whole-number sRGB channels, which Sass writes as `#rrggbb`.
+@function -rounded($colour) {
+  $rgb: color.to-space($colour, rgb);
+  @return color.change(
+    $rgb,
+    $red: math.round(color.channel($rgb, "red")),
+    $green: math.round(color.channel($rgb, "green")),
+    $blue: math.round(color.channel($rgb, "blue"))
+  );
+}
+
+// `$fg`, unchanged if it already reaches `$minimum` against `$bg`, otherwise
+// moved away from `$bg` in lightness, in small steps, until it does. Keeps
+// the hue, so a darkened Latte green still reads as green.
+@function ensure($fg, $bg, $minimum: 4.5) {
+  $step: -4%;
+  @if luminance($bg) < 0.18 {
+    $step: 4%;
+  }
+
+  $result: $fg;
+  $tries: 0;
+  @while ratio($result, $bg) < $minimum and $tries < 50 {
+    $result: -rounded(color.scale($result, $lightness: $step));
+    $tries: $tries + 1;
+  }
+  @return $result;
+}

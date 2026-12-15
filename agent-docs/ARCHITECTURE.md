@@ -40,9 +40,125 @@ hand, and the pre-commit fixers exclude the synced files so their bytes match
 the recorded hash.
 
 There are two channels and no per-version archive: stable at `/docs/…`,
-nightly at `/nightly/docs/…`. Until the first stable bundle exists, the site
-builds from the nightly data alone, and stable pages and `/v1/latest.json` are
-omitted.
+nightly at `/nightly/docs/…`.
+
+## Reading the data
+
+`src/data/site-data.ts` loads both channels once per build and exports
+`siteData`; every data page imports it. The logic is in
+`src/utils/site-data/`, unit-tested:
+
+| File          | Does                                                              |
+| ------------- | ----------------------------------------------------------------- |
+| `schemas.ts`  | Zod schemas mirroring freminal's output types, `schema_version` 1 |
+| `load.ts`     | Reads and validates a channel; the `FREMINAL_DATA_DIR` override   |
+| `channels.ts` | Which channels get pages, and their URL prefixes                  |
+
+The schemas mirror `xtask/src/site_data/output.rs` in freminal field for
+field. Every object is strict, so a field the site does not know fails the
+build, and nullable fields are `null`, never absent. Beyond the schemas, the
+loader checks what freminal's own checks guarantee (unique ids, every VT
+reference names a known source, every linked concept has a page, the docs
+front matter), so a damaged bundle fails here rather than rendering badly.
+When freminal changes the bundle, the schemas change in step; see freminal's
+`freminal-site-data` skill.
+
+### Where the data is read from
+
+The loader reads `freminal-data/` unless the environment variable
+`FREMINAL_DATA_DIR` names another directory (relative to the project root, or
+absolute). The image build sets nothing, so production always renders what
+the sync committed. The unit tests and the end-to-end suite read the fixture
+bundle in `test/fixtures/site-data/` (Playwright sets the variable in
+`playwright.config.ts`). For local development against real data:
+
+```bash
+FREMINAL_DATA_DIR=test/fixtures/site-data npm run dev
+```
+
+### Missing data
+
+A channel whose directory is absent or empty is simply not there; a channel
+that is present must be a complete, valid bundle. What gets built:
+
+| Data present | Built                                                                   |
+| ------------ | ----------------------------------------------------------------------- |
+| Both         | Everything                                                              |
+| Nightly only | Nightly pages; stable pages and `/v1/latest.json` are omitted           |
+| Neither      | The section pages, saying the documentation arrives with the first sync |
+
+The section pages linked from the navigation (`/docs`, `/docs/vt`,
+`/download`, `/changelog`) always exist. Without stable data they point at the
+nightly pages; without any data they show the "arrives with the first data
+sync" state. Neither case fails the build, so CI and the image stay green
+before the first sync.
+
+While a stable channel exists, the nightly pages are `noindex`, have no
+canonical URL, are left out of the sitemap (`astro.config.mjs`) and out of
+the search index, so neither search engines nor the site's search show every
+page twice. Before the first stable bundle they are the only docs and are
+indexed like any other page.
+
+## Markdown
+
+The docs pages, the concept pages, the VT descriptions, the changelog and the
+configuration descriptions are Markdown written in freminal.
+`src/utils/markdown.ts` renders them at build time with unified, remark and
+rehype (remark-parse, remark-gfm, remark-rehype, rehype-sanitize,
+rehype-stringify), plus Shiki for code. Why this pipeline:
+
+- It is the ecosystem Astro's Markdown support was built on, and every piece
+  is a small, widely used library; Astro 7's own default processor
+  (Sätteri) is new, takes Markdown files rather than strings, and gives no
+  control over raw HTML.
+- It works on a syntax tree, so the site can refuse raw HTML structurally:
+  HTML in the source becomes text before it becomes HTML, then the result is
+  sanitised with GitHub's schema (which also drops `javascript:` URLs). A
+  string-based renderer such as `marked` would need its output scrubbed
+  afterwards instead. freminal's `site-data` already refuses HTML in published
+  text; the site does not rely on it.
+- Links, headings and code are rewritten on the tree: relative `.md` links
+  resolve to the page the site builds (`src/utils/links.ts`), and a link that
+  resolves to nothing fails the build; external links get the
+  `ExternalLink.astro` treatment; headings shift under the page's `h1` and get
+  ids; tables scroll in their own frame; images (the CSP allows none from
+  elsewhere) become links.
+
+Shiki tokenises code with its Catppuccin Mocha and Latte themes, and the two
+agree on the Catppuccin colour name of every token (a unit test checks this
+for the languages the docs use). Each token gets a class naming that colour
+(`hl-mauve`); `src/styles/_code.scss` colours it from the theme's `--code-*`
+tokens, so a theme switch recolours code with no script, and the CSP needs no
+inline styles. The `--code-*` tokens are the palette moved just far enough
+from the code surface to reach WCAG AA (`_contrast.scss`): Mocha's accents are
+unchanged, Latte's yellow, peach and the like are darkened.
+
+The theme previews (`ThemePreview.astro`) are the one place a colour that is
+not the site's reaches the page: each is an inline SVG whose `fill`
+attributes are the theme's palette from `themes.json`. Presentation
+attributes are not inline styles, so the CSP stays `style-src 'self'`, and the
+colours are freminal's data, never the site's tokens. They are pictures of a
+terminal (`role="img"` with a title), not text the site sets.
+
+`/v1/latest.json` is the update feed freminal's in-app update check reads, in
+the response format of freminal's `PLAN_18_UPDATE_MECHANISM.md`
+(`src/utils/update-feed.ts`, whose Zod schema the unit and end-to-end tests
+validate it against). It comes from the stable manifest and `assets.json`;
+`sha256sums_url` is built from the tag, `release_notes_url` is the site's
+changelog page for the version (or the GitHub release when the changelog has
+none, as for a pre-release), and `published_at` is the release commit's date
+in UTC, the only date the bundle carries. A stable bundle without a tag or
+`assets.json` fails the build rather than publishing a feed with nothing to
+download.
+
+The changelog is rendered once per build in `src/data/changelog.ts` and
+shared by the changelog pages and the Atom feed (`src/pages/[feed].xml.ts`, a
+dynamic route only so that it can be omitted when there is nothing to
+syndicate). Released versions come from the stable data (the nightly's
+before the first stable bundle); "Unreleased" comes from the nightly.
+
+Every rendered fragment goes inside `Prose.astro` (the `prose` class in
+`src/styles/_prose.scss`).
 
 ## Build pipeline
 
@@ -64,8 +180,38 @@ Each route is a file under `src/pages/`. Directory format means
 `try_files $uri $uri/index.html $uri/ =404`, so extensionless URLs work with no
 redirect. Unknown paths get `src/pages/404.astro` with a real 404 status.
 
-The routes in the navigation (Docs, VT reference, Download, Changelog) are
-"coming soon" placeholders until their generated pages replace them.
+Channel-aware pages live under `src/pages/[...channel]/`: the rest parameter
+is `undefined` for stable (so `/docs/…`) and `nightly` for `/nightly/docs/…`.
+Each route's `getStaticPaths` builds one page per present channel; the
+section index pages also build the stable path without stable data, to point
+at the nightly pages or show the no-data state.
+
+| Route                                   | Page                                                   |
+| --------------------------------------- | ------------------------------------------------------ |
+| `/`                                     | Landing page                                           |
+| `/download`                             | Both channels' files, install guide link, verification |
+| `/changelog`                            | Unreleased (nightly), then every release               |
+| `/changelog/<version>`                  | One release                                            |
+| `/changelog.xml`                        | Atom feed; built only when a release exists            |
+| `/v1/latest.json`                       | Update feed; built only with stable data               |
+| `/[...channel]/docs`                    | Guides and references for a channel                    |
+| `/[...channel]/docs/<slug>`             | One page of `docs/*.md`                                |
+| `/[...channel]/docs/config`             | Every configuration option                             |
+| `/[...channel]/docs/keybindings`        | Default shortcuts, `Ctrl+` and `⌘` forms               |
+| `/[...channel]/docs/themes`             | Every theme, drawn as a terminal                       |
+| `/[...channel]/docs/cli`                | The command line                                       |
+| `/[...channel]/docs/vt`                 | VT overview: totals, families, concepts                |
+| `/[...channel]/docs/vt/all`             | Every entry, by family, status and importance          |
+| `/[...channel]/docs/vt/<id>`            | One entry, with its sources resolved                   |
+| `/[...channel]/docs/vt/concepts/<slug>` | One concept page                                       |
+
+Generated references live directly under the docs root (`/docs/config`,
+`/docs/keybindings`, `/docs/themes`, `/docs/cli`, `/docs/vt`); freminal's own
+configuration reference links to `/docs/keybindings/`, which fixes that
+scheme. The loader refuses a docs page with one of those slugs, so a guide
+can never collide with a reference, and a sequence id of `all` or `concepts`. Site paths written in freminal's Markdown
+(`/docs/…`) stay in the channel being read: on a nightly page they point
+under `/nightly/docs/`.
 
 `e2e/static-server.ts` mirrors nginx's routing for the end-to-end suite and
 sends nginx.conf's Content-Security-Policy, so the browser enforces the real
@@ -79,12 +225,33 @@ server too.
 "Docs"; nightly pages mark their stable item). `Nav.astro` renders it. There
 is no hamburger menu, because it would need JavaScript; the links wrap.
 
-## The one script
+## The two scripts
 
 `src/theme/theme-script.js` is inlined into `<head>` by `BaseLayout.astro`
 with a `?raw` import, so the page carries the file's exact bytes. It applies a
 stored theme before first paint and wires the theme toggle. The CSP allows it
 by hash; see `THEMING.md`.
+
+Search is the other. `npm run build` runs Pagefind over `dist/` after Astro,
+writing the index, its module, its web worker and its WebAssembly engine to
+`dist/pagefind/`. Pagefind indexes only the `<main>` of pages marked
+`data-pagefind-body`: every real page except the 404 and, while a stable
+channel exists, the nightly copies (which would duplicate every result).
+`public/search.js`, loaded as a module on every page, un-hides the search box
+in the header (`Search.astro`), loads Pagefind on first use and lists the best
+matches under the box. It builds the results as DOM nodes (Pagefind's
+excerpts are parsed in an inert document and copied as text and `<mark>`
+only) and never sets an inline style. Without JavaScript the box stays
+hidden.
+
+Pagefind needs two additions to the CSP, and only these: `'self'` in
+`script-src`, because the search module, the dynamically imported Pagefind
+module and its worker are files on this origin (a hash cannot allow a
+dynamically imported module), and `'wasm-unsafe-eval'`, which lets
+WebAssembly compile and allows no JavaScript `eval`. The theme script stays
+the only inline script, by hash; `csp.test.ts` pins every directive and
+refuses `'unsafe-inline'`, `'unsafe-eval'`, wildcards and `data:` or `blob:`
+in `script-src`.
 
 ## Container
 
@@ -111,13 +278,13 @@ are immutable, root images get thirty days.
 
 `ci.yaml` runs on every pull request and merge-queue entry. Its jobs:
 
-| Job                            | Runs                                                           |
-| ------------------------------ | -------------------------------------------------------------- |
-| `Pre-commit hooks`             | `pre-commit run --all-files` in the `default` dev shell        |
-| `Types, lint and unit tests`   | `npm ci`, `check`, `lint`, `format:check`, `test:coverage`     |
-| `End-to-end and accessibility` | `npm ci`, `npm run test:e2e` in the `e2e` dev shell            |
-| `Container image`              | `docker/build-push-action` with `push: false`                  |
-| `CI Success`                   | Fails unless every job above succeeded                         |
+| Job                            | Runs                                                       |
+| ------------------------------ | ---------------------------------------------------------- |
+| `Pre-commit hooks`             | `pre-commit run --all-files` in the `default` dev shell    |
+| `Types, lint and unit tests`   | `npm ci`, `check`, `lint`, `format:check`, `test:coverage` |
+| `End-to-end and accessibility` | `npm ci`, `npm run test:e2e` in the `e2e` dev shell        |
+| `Container image`              | `docker/build-push-action` with `push: false`              |
+| `CI Success`                   | Fails unless every job above succeeded                     |
 
 **`CI Success` is the one required check.** A new CI step goes inside one of
 these jobs, or a new job goes into `CI Success`'s `needs`; a job outside both

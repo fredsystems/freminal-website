@@ -1,0 +1,183 @@
+---
+import NightlyBanner from "../../../../components/NightlyBanner.astro";
+import NoData from "../../../../components/NoData.astro";
+import { siteData } from "../../../../data/site-data";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { docsBase } from "../../../../utils/site-data/channels";
+import type { ChannelData } from "../../../../utils/site-data/load";
+import { VT_STATUSES } from "../../../../utils/site-data/schemas";
+import { groupByFamily, STATUS_LABELS, statusCounts } from "../../../../utils/vt";
+
+// The VT reference overview: how much freminal supports overall and per
+// family, the way into the full table, and the concept pages. Like /docs, the
+// stable page always exists because the navigation links to it.
+
+export function getStaticPaths() {
+  return [
+    { params: { channel: undefined }, props: { data: siteData.stable } },
+    ...(siteData.nightly === null
+      ? []
+      : [{ params: { channel: "nightly" }, props: { data: siteData.nightly } }]),
+  ];
+}
+
+interface Props {
+  data: ChannelData | null;
+}
+
+const { data } = Astro.props;
+const nightly = data?.channel === "nightly";
+const base = data === null ? "/docs" : docsBase(data.channel);
+const counts = data === null ? null : statusCounts(data.sequences);
+const families = data === null ? [] : groupByFamily(data.sequences);
+const title = nightly ? "VT reference (nightly)" : "VT reference";
+---
+
+<BaseLayout
+  title={title}
+  description="Every escape sequence, control code, mode and SGR code freminal knows, with how much of it freminal supports."
+>
+  {nightly && <NightlyBanner stableHref={siteData.stable === null ? null : "/docs/vt"} />}
+  <h1>{title}</h1>
+
+  {
+    data === null || counts === null ? (
+      siteData.nightly === null ? (
+        <NoData />
+      ) : (
+        <p class="lede">
+          No stable release has published its reference yet.{" "}
+          <a href="/nightly/docs/vt">Read the nightly VT reference</a>, built from the main branch.
+        </p>
+      )
+    ) : (
+      <>
+        <p class="lede">
+          Every escape sequence, control code, mode and SGR code freminal {data.manifest.version}{" "}
+          knows: {data.sequences.length} entries, each with how much of it freminal supports and
+          where it is defined.
+        </p>
+
+        <ul class="totals" role="list">
+          {VT_STATUSES.map((status) => (
+            <li>
+              <strong>{counts[status]}</strong> {STATUS_LABELS[status].toLowerCase()}
+            </li>
+          ))}
+        </ul>
+
+        <p>
+          <a class="button button--primary" href={`${base}/vt/all`}>
+            The full reference table
+          </a>
+        </p>
+
+        <h2>By family</h2>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Support by family">
+          <table class="families">
+            <thead>
+              <tr>
+                <th scope="col">Family</th>
+                <th scope="col">Entries</th>
+                {VT_STATUSES.map((status) => (
+                  <th scope="col">{STATUS_LABELS[status]}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {families.map((group) => {
+                const familyCounts = statusCounts(group.sequences);
+                return (
+                  <tr>
+                    <th scope="row">
+                      <a href={`${base}/vt/all#${group.family}`}>{group.label}</a>
+                    </th>
+                    <td>{group.sequences.length}</td>
+                    {VT_STATUSES.map((status) => (
+                      <td>{familyCounts[status]}</td>
+                    ))}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {data.concepts.length > 0 && (
+          <>
+            <h2>Concepts</h2>
+            <p>How freminal handles things that span many sequences.</p>
+            <ul class="concepts" role="list">
+              {data.concepts.map((concept) => (
+                <li>
+                  <a href={`${base}/vt/concepts/${concept.slug}`}>{concept.title}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </>
+    )
+  }
+</BaseLayout>
+
+<style lang="scss">
+  @use "../../../../styles/tokens" as *;
+
+  .lede {
+    margin-block: $space-sm $space-lg;
+    font-size: 1.125rem;
+    color: var(--color-text-muted);
+  }
+
+  h2 {
+    margin-block: $space-xl $space-sm;
+  }
+
+  .totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-xs $space-lg;
+    margin-block-end: $space-lg;
+    padding: 0;
+  }
+
+  .table-scroll {
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .families {
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+
+    th,
+    td {
+      padding: $space-xs $space-sm;
+      text-align: start;
+      border-block-end: 1px solid var(--color-overlay0);
+    }
+
+    td {
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: $touch-target;
+    }
+  }
+
+  .concepts {
+    padding: 0;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: $touch-target;
+    }
+  }
+</style>

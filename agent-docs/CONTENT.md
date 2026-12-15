@@ -6,6 +6,13 @@ Only the presentation: layout, navigation, styling, page templates, and the
 landing page's marketing copy. That copy is the one piece of prose written in
 this repository, adapted from freminal's README.
 
+Install commands (Nix, the packages, building from source) are freminal
+facts: they live in freminal's `docs/install.md`, and the download page links
+to it (`/docs/install/#nix`, or the docs index until the guide is published)
+rather than writing commands of its own. The one command the page writes is
+generic advice about the downloaded files: `sha256sum --check` against the
+release's `SHA256SUMS`.
+
 Everything that describes freminal itself is published by freminal and
 rendered here:
 
@@ -29,14 +36,11 @@ text, and never edit `freminal-data/`.
 - Describe what freminal is and why someone would use it. Claims about
   features must be true of the current stable release; link to the generated
   pages for detail rather than restating it.
+- A fact the data carries comes from the data, not the copy: the landing
+  page reads the current versions and the number of themes from
+  `siteData`, and still reads correctly when there is no data yet.
 - No task numbers, plan references or issue numbers.
 - Keep it short and scannable: the docs carry the detail.
-
-## Placeholder pages
-
-Until their generated pages exist, Docs, VT reference, Download and Changelog
-are "coming soon" pages built from `src/components/ComingSoon.astro`. Each is
-replaced by its real route; nothing links to anything deeper in the meantime.
 
 ## Links
 

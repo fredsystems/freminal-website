@@ -3,6 +3,7 @@ node_modules/
 
 # Astro build output and generated type cache
 dist/
+dist-*/
 .astro/
 
 # Environment files — never commit secrets

@@ -17,14 +17,37 @@ Vitest, in `src/**/__tests__/*.test.ts` (the `include` in `vitest.config.ts`
 keeps the Playwright specs out). Run `npm test`, or `npm run test:coverage`
 for the thresholds CI enforces on `src/utils/`.
 
-| Test                             | Guards                                                          |
-| -------------------------------- | --------------------------------------------------------------- |
-| `utils/__tests__/csp.test.ts`    | The CSP hash matches `theme-script.js`; the policy stays strict |
-| `utils/__tests__/nav.test.ts`    | Nav items, external links, the current-section rule             |
-| `styles/__tests__/theme.test.ts` | The compiled `[data-theme]` and `prefers-color-scheme` contract |
+| Test                                         | Guards                                                          |
+| -------------------------------------------- | --------------------------------------------------------------- |
+| `utils/__tests__/csp.test.ts`                | The CSP hash matches `theme-script.js`; the policy stays strict |
+| `utils/__tests__/nav.test.ts`                | Nav items, external links, the current-section rule             |
+| `styles/__tests__/theme.test.ts`             | The compiled `[data-theme]` and `prefers-color-scheme` contract |
+| `utils/site-data/__tests__/load.test.ts`     | The schemas accept the fixture and refuse every kind of damage  |
+| `utils/site-data/__tests__/channels.test.ts` | The missing-channel rule and the channel URL prefixes           |
 
 Pure logic belongs in `src/utils/` so it can be tested here; components stay
 thin and are covered end to end.
+
+## The fixture bundle
+
+`test/fixtures/site-data/` holds a `stable/` and a `nightly/` channel generated
+by `cargo xtask site-data` from freminal, so the tests render real data rather
+than hand-written samples. The stable channel's `assets.json` lists dummy
+files with their real hashes, under each channel's own tag. The unit tests read it directly, and the
+end-to-end suite builds the site from it (`FREMINAL_DATA_DIR` in
+`playwright.config.ts`).
+
+The one exception is `docs/` in each channel: freminal has not published its
+user documentation yet, so those pages are hand-written test pages that
+exercise the Markdown pipeline (highlighting, tables, links between pages, raw
+HTML that must be shown and never run), the nightly banner (a page only the
+nightly has) and the download page's link to `install.md`'s Nix section. Replace them with generated pages once freminal publishes
+`docs/`, keeping a page with raw HTML in some form for the escaping tests.
+
+Otherwise treat it like `freminal-data/`: regenerate it from freminal rather
+than editing it, so it stays a true sample of the bundle. The pre-commit fixers
+exclude it for the same reason. When the bundle's shape changes, regenerate
+it in the same pull request as the schema change.
 
 ## End-to-end and accessibility
 
@@ -39,18 +62,35 @@ nix develop .#e2e --command npm run test:e2e
 or Playwright reports "Executable doesn't exist". The `playwright-core`
 override in `package.json` moves with it. Renovate leaves both for review.
 
-The suite builds the site, then serves `dist/` with `e2e/static-server.ts`, a
+The suite builds the site three times (see `SITES` in `e2e/server.ts`): from
+the full fixture into `dist/`, and with channels missing into
+`dist-nightly-only/` (from `test/fixtures/site-data-nightly-only/`, symlinks to
+the fixture's nightly files except `assets.json`, so it also covers a bundle
+without a file list) and `dist-empty/` (from a path that does
+not exist). `e2e/build-variants.ts` makes the extra two. It serves each build
+on its own port with `e2e/static-server.ts`, a
 foreground server that mirrors nginx's routing and sends nginx.conf's real
 Content-Security-Policy. Playwright owns its lifecycle; `astro preview` is not
 used because it daemonises on some machines and not others.
 
-| Spec                    | Covers                                                                                                                                                               |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `site.spec.ts`          | Exactly one inline script, no external script, its hash matches the CSP; usable with JavaScript off; nav, external links, 404, skip link, 320px layout, 44px targets |
-| `theme.spec.ts`         | Toggle states, persistence, pre-paint application, junk values, no-JavaScript fallback                                                                               |
-| `accessibility.spec.ts` | axe (WCAG 2.1 A and AA) on every route in both themes                                                                                                                |
+| Spec                    | Covers                                                                                                                                                                                                                      |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site.spec.ts`          | One inline script (its hash matches the CSP) and `/search.js`, nothing else; usable with JavaScript off; nav, every internal link resolves, every external link opens a new tab, 404, skip link, 320px layout, 44px targets |
+| `landing.spec.ts`       | The landing page and the facts it takes from the data                                                                                                                                                                       |
+| `download.spec.ts`      | Both channels, platforms in order, files, hashes, SHA256SUMS, Nix                                                                                                                                                           |
+| `docs.spec.ts`          | Docs index and pages, raw HTML shown and never run, links, highlighting per theme, nightly banners                                                                                                                          |
+| `references.spec.ts`    | Configuration, keybindings (both forms), themes, command line                                                                                                                                                               |
+| `vt.spec.ts`            | VT overview, full table, sequence pages and their sources, concept pages                                                                                                                                                    |
+| `changelog.spec.ts`     | Unreleased then releases, version pages, the Atom feed parsed by the browser                                                                                                                                                |
+| `update-feed.spec.ts`   | `/v1/latest.json` validated against the update check's format                                                                                                                                                               |
+| `search.spec.ts`        | Pagefind search under the real CSP, nightly copies left out, no inline styles                                                                                                                                               |
+| `missing-data.spec.ts`  | The site built with nightly data only, and with none: section pages, omitted pages and feeds, links, axe in both themes                                                                                                     |
+| `theme.spec.ts`         | Toggle states, persistence, pre-paint application, junk values, no-JavaScript fallback                                                                                                                                      |
+| `accessibility.spec.ts` | axe (WCAG 2.1 A and AA) on every route in both themes                                                                                                                                                                       |
 
-Routes live in `e2e/routes.ts`; a new page is covered by adding it there.
+Routes live in `e2e/routes.ts`, one page of every kind; a new kind of page is
+covered by adding one of it there, which puts it under axe in both themes and
+under every site-wide check.
 
 CI runs the suite the same way, in the `e2e` dev shell
 (`nix develop .#e2e --command bash -c 'npm ci && npm run test:e2e'`), in the

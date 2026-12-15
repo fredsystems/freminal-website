@@ -1,4 +1,4 @@
-// The site's only script. BaseLayout.astro inlines this file's exact text into
+// The site's only inline script. BaseLayout.astro inlines this file's exact text into
 // <head>, and nginx.conf's Content-Security-Policy allows it by its SHA-256
 // hash. Any edit to this file, even whitespace, changes the hash: update the
 // `script-src` hash in nginx.conf in the same commit (see

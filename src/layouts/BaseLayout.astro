@@ -1,6 +1,7 @@
 ---
 import Footer from "../components/Footer.astro";
 import Nav from "../components/Nav.astro";
+import { siteData } from "../data/site-data";
 import "../styles/main.scss";
 // `?raw` imports the file's exact text. The same file is hashed by
 // src/utils/__tests__/csp.test.ts, so the page and the CSP in nginx.conf
@@ -17,13 +18,23 @@ interface Props {
   indexing?: "index" | "noindex";
 }
 
-const { title, description, indexing = "index" } = Astro.props;
+const { title, description, indexing: requested = "index" } = Astro.props;
 
 // Astro.site comes from `site` in astro.config.mjs, so canonical and
 // OpenGraph URLs are absolute without a hardcoded hostname.
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL("/og-image.png", Astro.site).href;
 const fullTitle = Astro.url.pathname === "/" ? title : `${title} — freminal`;
+
+// While a stable channel exists, the nightly pages are copies of stable ones
+// for readers who want what is coming. They are kept out of search engines
+// (noindex, no canonical, left out of the sitemap in astro.config.mjs) and out
+// of the site's own search index, so neither shows every page twice. Before
+// the first stable bundle they are the only docs, and are indexed.
+const nightlyCopy = Astro.url.pathname.startsWith("/nightly/") && siteData.stable !== null;
+const indexing = nightlyCopy ? "noindex" : requested;
+// Pagefind indexes only pages with `data-pagefind-body`, and only that element.
+const searchable = indexing === "index";
 ---
 
 <!doctype html>
@@ -39,6 +50,13 @@ const fullTitle = Astro.url.pathname === "/" ? title : `${title} — freminal`;
     }
     <script is:inline set:html={themeScript} />
 
+    {
+      /* Site search (public/search.js), the only other script. External and
+         a module, so it is deferred and allowed by the CSP's 'self'. It only
+         ever enhances: the page is complete without it. */
+    }
+    <script is:inline type="module" src="/search.js"></script>
+
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {indexing === "index" && <link rel="canonical" href={canonical} />}
@@ -46,6 +64,7 @@ const fullTitle = Astro.url.pathname === "/" ? title : `${title} — freminal`;
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <slot name="head" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="freminal" />
@@ -76,7 +95,7 @@ const fullTitle = Astro.url.pathname === "/" ? title : `${title} — freminal`;
 
     <Nav />
 
-    <main id="main" class="layout__main">
+    <main id="main" class="layout__main" data-pagefind-body={searchable ? "" : undefined}>
       <slot />
     </main>
 

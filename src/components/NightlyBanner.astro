@@ -1,0 +1,46 @@
+---
+// The banner on every nightly page: what the reader is looking at, and the
+// way back to the stable documentation. `stableHref` is the stable version of
+// the same page, or of the nearest page that has one; `null` when no stable
+// release has published its documentation yet.
+
+interface Props {
+  stableHref: string | null;
+}
+
+const { stableHref } = Astro.props;
+---
+
+<aside class="nightly-banner" aria-label="Nightly documentation">
+  <p>
+    This is the <strong>nightly</strong> documentation, built from freminal's main branch. It can describe
+    features that are not in a release yet.
+    {
+      stableHref === null ? (
+        " No stable release has published its documentation yet."
+      ) : (
+        <>
+          {" "}
+          <a href={stableHref}>Read the stable version of this page</a>.
+        </>
+      )
+    }
+  </p>
+</aside>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .nightly-banner {
+    margin-block-end: $space-lg;
+    padding: $space-sm $space-md;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-inline-start: 4px solid var(--color-accent-warm);
+    border-radius: $radius-md;
+
+    p {
+      max-width: none;
+    }
+  }
+</style>

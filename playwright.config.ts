@@ -43,8 +43,15 @@ export default defineConfig({
     //
     // Because it stays in the foreground, Playwright owns its lifecycle and
     // tears it down when the run ends — nothing is left listening.
-    command: "npm run build && node e2e/static-server.ts",
+    command: "npm run build && node e2e/build-variants.ts && node e2e/static-server.ts",
     url: BASE_URL,
+
+    // The suite renders the fixture bundle, not `freminal-data/`, which is
+    // empty until the first data sync and later changes with every release.
+    // The fixture is real `cargo xtask site-data` output; see
+    // agent-docs/TESTING.md. Playwright adds this to the inherited
+    // environment rather than replacing it.
+    env: { FREMINAL_DATA_DIR: "test/fixtures/site-data" },
 
     // Never reuse. A server already on the port would mean the build above is
     // skipped and the suite silently runs against stale output.
