@@ -10,7 +10,10 @@
  * (`SYNC_STABLE_PIN`, `SYNC_NIGHTLY_PIN`), never on the command line, and
  * are validated before use. Each channel that changed is appended to the
  * `--changes` file as `<channel> <tag>`, and `changed=true|false` is written
- * to `$GITHUB_OUTPUT`. Any refusal exits non-zero with an error annotation.
+ * to `$GITHUB_OUTPUT`. Channels run independently: a channel that fails gets
+ * an error annotation naming it and makes the run exit non-zero, after the
+ * channels that succeeded have been reported. A bad event, channel, tag or
+ * hash refuses the whole run.
  *
  * Only I/O lives here: reading the environment, talking to the GitHub API
  * and writing the outputs. The logic is in the modules it calls, which the
@@ -22,7 +25,7 @@ import { parseArgs } from "node:util";
 import { SyncError } from "./errors.ts";
 import { githubSource } from "./github.ts";
 import { planRuns } from "./inputs.ts";
-import { syncChannel } from "./sync.ts";
+import { runChannels, summarise } from "./sync.ts";
 
 /** Escapes a message for a workflow command (`::notice::`, `::error::`). */
 function annotation(message: string): string {
@@ -80,18 +83,19 @@ async function main(): Promise<void> {
     console.log(`::warning::${annotation(message)}`);
   }
 
-  let changed = false;
-  for (const request of plan.requests) {
-    const outcome = await syncChannel(request, { source, dataDir, workDir, log });
-    if (outcome.kind === "applied") {
-      appendFileSync(changesFile, `${outcome.channel} ${outcome.tag}\n`);
-      changed = true;
-    }
+  // Changes and outputs are written before any failure is reported, so the
+  // workflow still commits and pushes the channels that succeeded.
+  const summary = summarise(await runChannels(plan, { source, dataDir, workDir, log }));
+  for (const line of summary.changes) {
+    appendFileSync(changesFile, `${line}\n`);
   }
-
   if (GITHUB_OUTPUT !== undefined && GITHUB_OUTPUT !== "") {
-    appendFileSync(GITHUB_OUTPUT, `changed=${changed}\n`);
+    appendFileSync(GITHUB_OUTPUT, `changed=${summary.changed}\n`);
   }
+  for (const error of summary.errors) {
+    console.log(`::error::${annotation(`data sync refused ${error}`)}`);
+  }
+  process.exitCode = summary.exitCode;
 }
 
 main().catch((error: unknown) => {

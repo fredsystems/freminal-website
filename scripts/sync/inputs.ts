@@ -51,6 +51,14 @@ export interface RunPlan {
   notices: string[];
   /** A manual sync that the next scheduled run will undo. */
   warnings: string[];
+  /** Channels that cannot run, such as one with an invalid pin. */
+  failures: ChannelFailure[];
+}
+
+/** A channel that failed, and why; the other channels still run. */
+export interface ChannelFailure {
+  channel: Channel;
+  message: string;
 }
 
 /** The repository variable that pins each channel. */
@@ -107,21 +115,40 @@ function parsePin(channel: Channel, value: string | undefined): string | null {
  *   against a pin (that is how a channel is rolled back), with a warning that
  *   the pin decides the next scheduled run.
  *
- * Both pins are validated on every run, so a bad pin fails loudly before
- * anything changes.
+ * A pin that is not a valid tag of its channel fails that channel (in
+ * `failures`) before anything changes; the other channel still runs. A bad
+ * event, channel, tag or hash fails the whole run.
  */
 export function planRuns(env: SyncEnv): RunPlan {
-  const pins: Record<Channel, string | null> = {
-    stable: parsePin("stable", env.stablePin),
-    nightly: parsePin("nightly", env.nightlyPin),
+  const plan: RunPlan = { requests: [], notices: [], warnings: [], failures: [] };
+  const pinVariables: Record<Channel, string | undefined> = {
+    stable: env.stablePin,
+    nightly: env.nightlyPin,
   };
-  const plan: RunPlan = { requests: [], notices: [], warnings: [] };
-  const atPinOrNewest = (channel: Channel): SyncRequest => {
-    const pin = pins[channel];
+
+  // A channel's pin, or `undefined` (recorded as that channel's failure)
+  // when the variable is invalid. Each channel's pin is read only when that
+  // channel runs, so a bad pin never stops the other channel.
+  const pinFor = (channel: Channel): string | null | undefined => {
+    try {
+      return parsePin(channel, pinVariables[channel]);
+    } catch (error) {
+      plan.failures.push({
+        channel,
+        message: error instanceof Error ? error.message : String(error),
+      });
+      return undefined;
+    }
+  };
+  const atPinOrNewest = (channel: Channel): void => {
+    const pin = pinFor(channel);
+    if (pin === undefined) {
+      return;
+    }
     if (pin !== null) {
       plan.notices.push(`${channel} is pinned to ${pin}`);
     }
-    return { channel, tag: pin, expectedSha256: null };
+    plan.requests.push({ channel, tag: pin, expectedSha256: null });
   };
 
   switch (env.event) {
@@ -129,7 +156,10 @@ export function planRuns(env: SyncEnv): RunPlan {
       const channel = parseChannel(env.payloadChannel);
       const tag = parseTag(channel, env.payloadTag);
       const expectedSha256 = parseSha256(env.payloadSha256);
-      const pin = pins[channel];
+      const pin = pinFor(channel);
+      if (pin === undefined) {
+        return plan;
+      }
       if (pin !== null && pin !== tag) {
         plan.notices.push(`${channel} is pinned to ${pin}; ignoring the dispatch for ${tag}`);
       } else {
@@ -138,16 +168,21 @@ export function planRuns(env: SyncEnv): RunPlan {
       return plan;
     }
     case "schedule":
-      plan.requests.push(...CHANNELS.map(atPinOrNewest));
+      for (const channel of CHANNELS) {
+        atPinOrNewest(channel);
+      }
       return plan;
     case "workflow_dispatch": {
       const channel = parseChannel(env.inputChannel);
       if (env.inputTag === undefined || env.inputTag === "") {
-        plan.requests.push(atPinOrNewest(channel));
+        atPinOrNewest(channel);
         return plan;
       }
       const tag = parseTag(channel, env.inputTag);
-      const pin = pins[channel];
+      const pin = pinFor(channel);
+      if (pin === undefined) {
+        return plan;
+      }
       if (pin !== null && pin !== tag) {
         plan.warnings.push(
           `${channel} is pinned to ${pin}; the next scheduled run syncs ${pin}, not ${tag}`,

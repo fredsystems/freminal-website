@@ -13,7 +13,7 @@
 
 import { cpSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import type { Channel, SyncRequest } from "./inputs.ts";
+import type { Channel, ChannelFailure, RunPlan, SyncRequest } from "./inputs.ts";
 import { BUNDLE_ASSET, type Release, selectRelease } from "./releases.ts";
 import { checkManifest, lockMatches, readLock, writeLock } from "./state.ts";
 import { extractEntries, readTarGz } from "./tar.ts";
@@ -86,4 +86,52 @@ export async function syncChannel(request: SyncRequest, deps: SyncDeps): Promise
 
   log(`${channel} synced to ${release.tag} (${published})`);
   return { kind: "applied", channel, tag: release.tag };
+}
+
+/** What a run did, channel by channel. */
+export interface RunResult {
+  applied: { channel: Channel; tag: string }[];
+  failures: ChannelFailure[];
+}
+
+/**
+ * Syncs each of `plan`'s channels independently: a channel that fails is
+ * recorded and the next still runs, so a broken nightly never holds back a
+ * good stable (or the reverse). The plan's own failures are carried over.
+ */
+export async function runChannels(plan: RunPlan, deps: SyncDeps): Promise<RunResult> {
+  const result: RunResult = { applied: [], failures: [...plan.failures] };
+  for (const request of plan.requests) {
+    try {
+      const outcome = await syncChannel(request, deps);
+      if (outcome.kind === "applied") {
+        result.applied.push({ channel: outcome.channel, tag: outcome.tag });
+      }
+    } catch (error) {
+      result.failures.push({
+        channel: request.channel,
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+  return result;
+}
+
+/** What the workflow is told: the changes to commit, and whether the run failed. */
+export interface RunSummary {
+  /** One `<channel> <tag>` line per applied channel. */
+  changes: string[];
+  changed: boolean;
+  /** One `<channel>: <reason>` per failed channel. */
+  errors: string[];
+  exitCode: number;
+}
+
+export function summarise(result: RunResult): RunSummary {
+  return {
+    changes: result.applied.map(({ channel, tag }) => `${channel} ${tag}`),
+    changed: result.applied.length > 0,
+    errors: result.failures.map(({ channel, message }) => `${channel}: ${message}`),
+    exitCode: result.failures.length > 0 ? 1 : 0,
+  };
 }

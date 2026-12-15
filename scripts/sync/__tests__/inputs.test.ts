@@ -72,6 +72,7 @@ describe("planRuns", () => {
       requests: [{ channel: "nightly", tag: "nightly-20261215", expectedSha256: SHA }],
       notices: [],
       warnings: [],
+      failures: [],
     });
   });
 
@@ -130,6 +131,7 @@ describe("planRuns with a pinned channel", () => {
       ],
       notices: ["stable is pinned to v0.13.1"],
       warnings: [],
+      failures: [],
     });
     expect(requests({ event: "schedule", nightlyPin: "nightly-20261214.2" })).toEqual([
       { channel: "stable", tag: null, expectedSha256: null },
@@ -152,6 +154,7 @@ describe("planRuns with a pinned channel", () => {
         "nightly is pinned to nightly-20261214; ignoring the dispatch for nightly-20261216",
       ],
       warnings: [],
+      failures: [],
     });
   });
 
@@ -188,6 +191,7 @@ describe("planRuns with a pinned channel", () => {
       requests: [{ channel: "stable", tag: "v0.13.2", expectedSha256: null }],
       notices: [],
       warnings: ["stable is pinned to v0.13.1; the next scheduled run syncs v0.13.1, not v0.13.2"],
+      failures: [],
     });
   });
 
@@ -198,30 +202,60 @@ describe("planRuns with a pinned channel", () => {
       requests: [{ channel: "stable", tag: "v0.13.1", expectedSha256: null }],
       notices: ["stable is pinned to v0.13.1"],
       warnings: [],
+      failures: [],
     });
   });
 
   it.each([
-    ["stablePin", "nightly-20261214"],
-    ["stablePin", "0.13.1"],
-    ["nightlyPin", "v0.13.1"],
-    ["nightlyPin", "nightly-latest"],
-  ])("refuses an invalid %s %j on every event", (pin, value) => {
-    const message = new RegExp(
-      `${pin === "stablePin" ? "FREMINAL_STABLE_PIN" : "FREMINAL_NIGHTLY_PIN"}.*not a`,
-    );
-    expect(() => planRuns({ event: "schedule", [pin]: value })).toThrow(message);
-    expect(() =>
-      planRuns({
-        event: "repository_dispatch",
-        payloadChannel: "stable",
-        payloadTag: "v0.13.2",
-        payloadSha256: SHA,
-        [pin]: value,
-      }),
-    ).toThrow(message);
-    expect(() =>
-      planRuns({ event: "workflow_dispatch", inputChannel: "nightly", [pin]: value }),
-    ).toThrow(message);
+    ["stable", "stablePin", "nightly-20261214"],
+    ["stable", "stablePin", "0.13.1"],
+    ["nightly", "nightlyPin", "v0.13.1"],
+    ["nightly", "nightlyPin", "nightly-latest"],
+  ] as const)("fails only the %s channel when %s is %j", (channel, pin, value) => {
+    const other = channel === "stable" ? "nightly" : "stable";
+    const variable = channel === "stable" ? "FREMINAL_STABLE_PIN" : "FREMINAL_NIGHTLY_PIN";
+
+    const scheduled = planRuns({ event: "schedule", [pin]: value });
+    expect(scheduled.requests).toEqual([{ channel: other, tag: null, expectedSha256: null }]);
+    expect(scheduled.failures).toEqual([
+      {
+        channel,
+        message: expect.stringMatching(new RegExp(`${variable} is invalid: .*not a ${channel}`)),
+      },
+    ]);
+
+    const manual = planRuns({ event: "workflow_dispatch", inputChannel: channel, [pin]: value });
+    expect(manual.requests).toEqual([]);
+    expect(manual.failures).toHaveLength(1);
+
+    const ownTag = channel === "stable" ? "v0.13.2" : "nightly-20261215";
+    const ownManual = planRuns({
+      event: "workflow_dispatch",
+      inputChannel: channel,
+      inputTag: ownTag,
+      [pin]: value,
+    });
+    expect(ownManual.requests).toEqual([]);
+    expect(ownManual.failures).toHaveLength(1);
+    const ownDispatch = planRuns({
+      event: "repository_dispatch",
+      payloadChannel: channel,
+      payloadTag: ownTag,
+      payloadSha256: SHA,
+      [pin]: value,
+    });
+    expect(ownDispatch.requests).toEqual([]);
+    expect(ownDispatch.failures).toHaveLength(1);
+
+    const otherTag = other === "stable" ? "v0.13.2" : "nightly-20261215";
+    const dispatch = planRuns({
+      event: "repository_dispatch",
+      payloadChannel: other,
+      payloadTag: otherTag,
+      payloadSha256: SHA,
+      [pin]: value,
+    });
+    expect(dispatch.requests).toEqual([{ channel: other, tag: otherTag, expectedSha256: SHA }]);
+    expect(dispatch.failures).toEqual([]);
   });
 });

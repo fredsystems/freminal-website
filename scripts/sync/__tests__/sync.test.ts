@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { planRuns } from "../inputs.ts";
 import type { Release } from "../releases.ts";
-import { type ReleaseSource, type SyncLog, syncChannel } from "../sync.ts";
+import { type ReleaseSource, runChannels, type SyncLog, summarise, syncChannel } from "../sync.ts";
 import { sha256Hex } from "../verify.ts";
 import { bundleEntries, manifestJson, type TestEntry, tarGz } from "./tar-builder.ts";
 
@@ -312,3 +312,66 @@ function readLockTag(channel: string): unknown {
   const lock: unknown = JSON.parse(readFileSync(join(dataDir, `${channel}.lock.json`), "utf8"));
   return typeof lock === "object" && lock !== null && "tag" in lock ? lock.tag : undefined;
 }
+
+describe("runChannels", () => {
+  it("applies a good channel and reports a failing one, exiting non-zero", async () => {
+    const source = fakeSource([
+      { tag: "v0.13.2", prerelease: false, entries: bundleEntries("stable", "v0.13.2") },
+      {
+        tag: "nightly-20261215",
+        prerelease: true,
+        entries: [
+          ...bundleEntries("nightly", "nightly-20261215"),
+          { name: "site-data/.gitattributes", data: "x" },
+        ],
+      },
+    ]);
+    const plan = planRuns({ event: "schedule" });
+
+    const result = await runChannels(plan, { source, dataDir, workDir, log });
+
+    expect(result.applied).toEqual([{ channel: "stable", tag: "v0.13.2" }]);
+    expect(result.failures).toEqual([
+      { channel: "nightly", message: expect.stringMatching(/not a plain name/) },
+    ]);
+    expect(readLockTag("stable")).toBe("v0.13.2");
+    expect(existsSync(join(dataDir, "nightly"))).toBe(false);
+    expect(summarise(result)).toEqual({
+      changes: ["stable v0.13.2"],
+      changed: true,
+      errors: [expect.stringMatching(/^nightly: .*not a plain name/)],
+      exitCode: 1,
+    });
+  });
+
+  it("keeps the plan's failures (an invalid pin) beside the channels it ran", async () => {
+    const source = fakeSource([
+      {
+        tag: "nightly-20261215",
+        prerelease: true,
+        entries: bundleEntries("nightly", "nightly-20261215"),
+      },
+    ]);
+    const plan = planRuns({ event: "schedule", stablePin: "nightly-20261215" });
+
+    const result = await runChannels(plan, { source, dataDir, workDir, log });
+
+    expect(result.applied).toEqual([{ channel: "nightly", tag: "nightly-20261215" }]);
+    expect(summarise(result)).toMatchObject({
+      changes: ["nightly nightly-20261215"],
+      changed: true,
+      errors: [expect.stringMatching(/^stable: .*FREMINAL_STABLE_PIN/)],
+      exitCode: 1,
+    });
+  });
+
+  it("exits zero with nothing changed when every channel is a no-op", async () => {
+    const result = await runChannels(planRuns({ event: "schedule" }), {
+      source: fakeSource([]),
+      dataDir,
+      workDir,
+      log,
+    });
+    expect(summarise(result)).toEqual({ changes: [], changed: false, errors: [], exitCode: 0 });
+  });
+});
