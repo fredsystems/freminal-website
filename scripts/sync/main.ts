@@ -6,7 +6,8 @@
  *
  * The trigger and its raw values arrive in the environment (`SYNC_EVENT`,
  * `SYNC_PAYLOAD_CHANNEL`, `SYNC_PAYLOAD_TAG`, `SYNC_PAYLOAD_SHA256`,
- * `SYNC_INPUT_CHANNEL`, `SYNC_INPUT_TAG`), never on the command line, and
+ * `SYNC_INPUT_CHANNEL`, `SYNC_INPUT_TAG`) and the channel pins
+ * (`SYNC_STABLE_PIN`, `SYNC_NIGHTLY_PIN`), never on the command line, and
  * are validated before use. Each channel that changed is appended to the
  * `--changes` file as `<channel> <tag>`, and `changed=true|false` is written
  * to `$GITHUB_OUTPUT`. Any refusal exits non-zero with an error annotation.
@@ -101,16 +102,20 @@ async function main(): Promise<void> {
     SYNC_PAYLOAD_SHA256,
     SYNC_INPUT_CHANNEL,
     SYNC_INPUT_TAG,
+    SYNC_STABLE_PIN,
+    SYNC_NIGHTLY_PIN,
     GITHUB_TOKEN,
     GITHUB_OUTPUT,
   } = process.env;
-  const requests = planRuns({
+  const plan = planRuns({
     event: SYNC_EVENT ?? "",
     payloadChannel: SYNC_PAYLOAD_CHANNEL,
     payloadTag: SYNC_PAYLOAD_TAG,
     payloadSha256: SYNC_PAYLOAD_SHA256,
     inputChannel: SYNC_INPUT_CHANNEL,
     inputTag: SYNC_INPUT_TAG,
+    stablePin: SYNC_STABLE_PIN,
+    nightlyPin: SYNC_NIGHTLY_PIN,
   });
 
   const source = githubSource(GITHUB_TOKEN);
@@ -118,8 +123,15 @@ async function main(): Promise<void> {
     console.log(`::notice::${annotation(message)}`);
   };
 
+  for (const message of plan.notices) {
+    log(message);
+  }
+  for (const message of plan.warnings) {
+    console.log(`::warning::${annotation(message)}`);
+  }
+
   let changed = false;
-  for (const request of requests) {
+  for (const request of plan.requests) {
     const outcome = await syncChannel(request, { source, dataDir, workDir, log });
     if (outcome.kind === "applied") {
       appendFileSync(changesFile, `${outcome.channel} ${outcome.tag}\n`);

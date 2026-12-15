@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { planRuns } from "../inputs.ts";
 import type { Release } from "../releases.ts";
 import { type ReleaseSource, type SyncLog, syncChannel } from "../sync.ts";
 import { sha256Hex } from "../verify.ts";
@@ -155,6 +156,31 @@ describe("syncChannel", () => {
 
     expect(outcome).toEqual({ kind: "applied", channel: "stable", tag: "v0.13.1" });
     expect(readLockTag("stable")).toBe("v0.13.1");
+  });
+
+  it("syncs a pinned channel's pin on the schedule even when a newer bundle exists", async () => {
+    const source = fakeSource([
+      {
+        tag: "nightly-20261216",
+        prerelease: true,
+        entries: bundleEntries("nightly", "nightly-20261216"),
+      },
+      {
+        tag: "nightly-20261215",
+        prerelease: true,
+        entries: bundleEntries("nightly", "nightly-20261215"),
+      },
+    ]);
+    const plan = planRuns({ event: "schedule", nightlyPin: "nightly-20261215" });
+    const nightly = plan.requests.find((r) => r.channel === "nightly");
+    if (nightly === undefined) {
+      throw new Error("the schedule planned no nightly sync");
+    }
+
+    const outcome = await syncChannel(nightly, { source, dataDir, workDir, log });
+
+    expect(outcome).toEqual({ kind: "applied", channel: "nightly", tag: "nightly-20261215" });
+    expect(readLockTag("nightly")).toBe("nightly-20261215");
   });
 
   it("refuses a bundle whose hash does not match SHA256SUMS, leaving the data alone", async () => {

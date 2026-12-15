@@ -78,6 +78,10 @@ jobs:
           SYNC_PAYLOAD_SHA256: ${{ github.event.client_payload.sha256 }}
           SYNC_INPUT_CHANNEL: ${{ inputs.channel }}
           SYNC_INPUT_TAG: ${{ inputs.tag }}
+          # Optional repository variables pinning a channel to one tag; unset
+          # or empty means the channel follows its newest release.
+          SYNC_STABLE_PIN: ${{ vars.FREMINAL_STABLE_PIN }}
+          SYNC_NIGHTLY_PIN: ${{ vars.FREMINAL_NIGHTLY_PIN }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           nix develop --command node scripts/sync/main.ts \

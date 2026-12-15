@@ -45,8 +45,9 @@ bundle holds, how it is built) is its `freminal-site-data` skill.
    App is the `main` ruleset's bypass actor, and its push triggers
    `deploy.yaml`.
 
-Triggers: the dispatch, a daily `schedule` (newest release of both channels),
-and `workflow_dispatch` (one channel, optionally a tag). Runs share one
+Triggers: the dispatch, a daily `schedule` (newest release of both channels,
+or a channel's pin), and `workflow_dispatch` (one channel, optionally a tag).
+Runs share one
 concurrency group and queue, so two pushes never race. A channel with no
 bundle yet logs a notice and succeeds.
 
@@ -85,18 +86,40 @@ branch but `main`.
 
 ## Pinning or rolling back a channel
 
-Run it with an older tag:
+A channel is pinned by a repository variable holding a release tag:
+`FREMINAL_STABLE_PIN` (a `v…` tag) or `FREMINAL_NIGHTLY_PIN` (a `nightly-…`
+tag). Unset or empty means the channel follows its newest release.
 
-```bash
-gh workflow run sync-data.yaml -f channel=stable -f tag=v0.13.2
-```
+1. Set the variable (Settings, "Secrets and variables", "Actions",
+   "Variables"), or:
 
-That release must belong to the channel and carry a bundle. The rollback
-lasts until the next sync of that channel picks a newer release: the next
-dispatch, or the next daily run, which always takes the newest. To hold a
-channel back longer, disable the workflow (`gh workflow disable
-sync-data.yaml`) and re-enable it once a fixed release is out; prefer fixing
-forward in freminal.
+   ```bash
+   gh variable set FREMINAL_STABLE_PIN --body v0.13.1
+   ```
+
+2. Run the workflow for the channel, which syncs the pinned release:
+
+   ```bash
+   gh workflow run sync-data.yaml -f channel=stable
+   ```
+
+3. To resume following the newest release, clear the variable
+   (`gh variable delete FREMINAL_STABLE_PIN`) and run the workflow again, or
+   let the next daily run catch up.
+
+While a channel is pinned:
+
+- the daily run syncs the pinned tag, not the newest;
+- a dispatch for that channel with another tag is ignored, with a notice
+  (`<channel> is pinned to <tag>; ignoring the dispatch for …`);
+- a manual run with an explicit tag still applies that tag, with a warning
+  that the pin decides the next scheduled run, which puts the pin back;
+- a manual run without a tag syncs the pin.
+
+The pinned release must belong to the channel and carry a bundle. A pin that
+is not a valid tag of its channel fails every run before anything changes.
+Prefer fixing forward in freminal; a pin is for holding a channel on a known
+good release meanwhile.
 
 ## What a failure means
 
@@ -106,6 +129,7 @@ was committed.
 | Message contains                                           | Meaning and fix                                                                                                               |
 | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `is neither "stable" nor "nightly"`, `is not a … tag`      | A dispatch payload or manual input is malformed. Check freminal's dispatch step or the inputs.                                |
+| `repository variable FREMINAL_…_PIN is invalid`            | A pin is not a tag of its channel; correct or clear the variable.                                                             |
 | `is not a SHA-256`                                         | The dispatch carried no or a malformed hash; check freminal's dispatch step.                                                  |
 | `has no release tagged`                                    | The tag does not exist (or is not yet published). Check the spelling.                                                         |
 | `is not a stable release` / `is not a nightly release`     | The tag is a draft, or in the other channel (a stable tag marked prerelease, or the reverse).                                 |

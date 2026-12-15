@@ -38,7 +38,26 @@ export interface SyncEnv {
   payloadSha256?: string | undefined;
   inputChannel?: string | undefined;
   inputTag?: string | undefined;
+  /** The `FREMINAL_STABLE_PIN` repository variable; unset or empty means unpinned. */
+  stablePin?: string | undefined;
+  /** The `FREMINAL_NIGHTLY_PIN` repository variable; unset or empty means unpinned. */
+  nightlyPin?: string | undefined;
 }
+
+/** What a run syncs, and what to tell the maintainer about it. */
+export interface RunPlan {
+  requests: SyncRequest[];
+  /** Informational: a pin in effect, a dispatch ignored because of one. */
+  notices: string[];
+  /** A manual sync that the next scheduled run will undo. */
+  warnings: string[];
+}
+
+/** The repository variable that pins each channel. */
+const PIN_VARIABLES: Record<Channel, string> = {
+  stable: "FREMINAL_STABLE_PIN",
+  nightly: "FREMINAL_NIGHTLY_PIN",
+};
 
 export function parseChannel(value: string | undefined): Channel {
   if (value === "stable" || value === "nightly") {
@@ -63,34 +82,79 @@ export function parseSha256(value: string | undefined): string {
   throw new SyncError(`${JSON.stringify(value ?? "")} is not a SHA-256 (64 lowercase hex digits)`);
 }
 
+/** The channel's pin, validated, or `null` when the variable is unset or empty. */
+function parsePin(channel: Channel, value: string | undefined): string | null {
+  if (value === undefined || value === "") {
+    return null;
+  }
+  try {
+    return parseTag(channel, value);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new SyncError(`repository variable ${PIN_VARIABLES[channel]} is invalid: ${reason}`);
+  }
+}
+
 /**
  * What a run syncs:
  *
  * - `repository_dispatch` (freminal published a bundle): that channel, tag
- *   and hash;
- * - `schedule` (the daily catch-up): the newest release of both channels;
- * - `workflow_dispatch` (a maintainer): the chosen channel, at the given tag
- *   or the newest.
+ *   and hash, unless the channel is pinned to another tag;
+ * - `schedule` (the daily catch-up): both channels, each at its pin or, when
+ *   unpinned, its newest release;
+ * - `workflow_dispatch` (a maintainer): the chosen channel, at the given tag,
+ *   or else at its pin or newest release. An explicit tag is applied even
+ *   against a pin (that is how a channel is rolled back), with a warning that
+ *   the pin decides the next scheduled run.
+ *
+ * Both pins are validated on every run, so a bad pin fails loudly before
+ * anything changes.
  */
-export function planRuns(env: SyncEnv): SyncRequest[] {
+export function planRuns(env: SyncEnv): RunPlan {
+  const pins: Record<Channel, string | null> = {
+    stable: parsePin("stable", env.stablePin),
+    nightly: parsePin("nightly", env.nightlyPin),
+  };
+  const plan: RunPlan = { requests: [], notices: [], warnings: [] };
+  const atPinOrNewest = (channel: Channel): SyncRequest => {
+    const pin = pins[channel];
+    if (pin !== null) {
+      plan.notices.push(`${channel} is pinned to ${pin}`);
+    }
+    return { channel, tag: pin, expectedSha256: null };
+  };
+
   switch (env.event) {
     case "repository_dispatch": {
       const channel = parseChannel(env.payloadChannel);
-      return [
-        {
-          channel,
-          tag: parseTag(channel, env.payloadTag),
-          expectedSha256: parseSha256(env.payloadSha256),
-        },
-      ];
+      const tag = parseTag(channel, env.payloadTag);
+      const expectedSha256 = parseSha256(env.payloadSha256);
+      const pin = pins[channel];
+      if (pin !== null && pin !== tag) {
+        plan.notices.push(`${channel} is pinned to ${pin}; ignoring the dispatch for ${tag}`);
+      } else {
+        plan.requests.push({ channel, tag, expectedSha256 });
+      }
+      return plan;
     }
     case "schedule":
-      return CHANNELS.map((channel) => ({ channel, tag: null, expectedSha256: null }));
+      plan.requests.push(...CHANNELS.map(atPinOrNewest));
+      return plan;
     case "workflow_dispatch": {
       const channel = parseChannel(env.inputChannel);
-      const tag =
-        env.inputTag === undefined || env.inputTag === "" ? null : parseTag(channel, env.inputTag);
-      return [{ channel, tag, expectedSha256: null }];
+      if (env.inputTag === undefined || env.inputTag === "") {
+        plan.requests.push(atPinOrNewest(channel));
+        return plan;
+      }
+      const tag = parseTag(channel, env.inputTag);
+      const pin = pins[channel];
+      if (pin !== null && pin !== tag) {
+        plan.warnings.push(
+          `${channel} is pinned to ${pin}; the next scheduled run syncs ${pin}, not ${tag}`,
+        );
+      }
+      plan.requests.push({ channel, tag, expectedSha256: null });
+      return plan;
     }
     default:
       throw new SyncError(`the sync does not run on the ${JSON.stringify(env.event)} event`);

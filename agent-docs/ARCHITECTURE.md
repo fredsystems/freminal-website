@@ -39,7 +39,9 @@ is wrong about freminal, the fix is in freminal; the next sync brings it here.
    nothing), commits each channel as the sync GitHub App
    (`data: sync <channel> <tag>`), rebases onto `main` and pushes with the
    App's token. A daily run of the same workflow catches a missed dispatch,
-   and a manual run re-syncs a channel or rolls it back to an older tag.
+   and a manual run re-syncs a channel or rolls it back to an older tag. A
+   repository variable (`FREMINAL_STABLE_PIN`, `FREMINAL_NIGHTLY_PIN`) pins a
+   channel to one release until it is cleared.
 5. That push triggers `deploy.yaml`, which builds and publishes a new image.
 
 The sync's logic is in `scripts/sync/` with unit tests; the procedures
