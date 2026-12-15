@@ -32,6 +32,28 @@ describe("checkEntryPath", () => {
     expect(() => checkEntryPath(path, "file")).toThrow(message);
   });
 
+  it.each([
+    ["site-data/.gitattributes", /not a plain name/],
+    ["site-data/docs/.hidden.md", /not a plain name/],
+    ["site-data/.git/config", /not a plain name/],
+    ["site-data/docs/caf\u00e9.md", /not a plain name/],
+    ["site-data/docs/a b.md", /not a plain name/],
+    ["site-data/docs/a:b.md", /not a plain name/],
+  ])("refuses the name %j", (path, message) => {
+    expect(() => checkEntryPath(path, "file")).toThrow(message);
+  });
+
+  it("accepts the names freminal's bundle uses", () => {
+    for (const path of [
+      "site-data/vt/concepts/osc-133-freminal.md",
+      "site-data/vt/concepts/c0-in-sequences.md",
+      "site-data/keybindings.json",
+      "site-data/docs/shell_integration.md",
+    ]) {
+      expect(checkEntryPath(path, "file")).toBe(path);
+    }
+  });
+
   it("refuses a file named site-data itself", () => {
     expect(() => checkEntryPath("site-data", "file")).toThrow(/outside site-data/);
   });
@@ -160,6 +182,25 @@ describe("readTarGz", () => {
         ]),
       ),
     ).toThrow(/more than once/);
+  });
+
+  it("refuses two paths that differ only in case", () => {
+    expect(() =>
+      readTarGz(
+        tarGz([
+          { name: "site-data/A.json", data: "1" },
+          { name: "site-data/a.json", data: "2" },
+        ]),
+      ),
+    ).toThrow(/differ only in case/);
+    expect(() =>
+      readTarGz(
+        tarGz([
+          { name: "site-data/Docs/", type: "5" },
+          { name: "site-data/docs/x.md", data: "2" },
+        ]),
+      ),
+    ).toThrow(/differ only in case/);
   });
 
   it("refuses a header with a bad checksum", () => {

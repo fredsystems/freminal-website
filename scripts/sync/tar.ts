@@ -4,9 +4,12 @@
  * The bundle is a gzipped tar of a `site-data/` directory holding regular
  * files and directories only. This reader parses the archive itself and
  * refuses anything else (links, devices, FIFOs, absolute paths, `..`, entries
- * outside `site-data/`), then `extractEntries` writes exactly the entries it
- * checked. The archive never reaches a general-purpose `tar`, so there is no
+ * outside `site-data/`, hidden or non-ASCII names), then `extractEntries`
+ * writes exactly the entries it checked. The archive never reaches a general-purpose `tar`, so there is no
  * gap between what was checked and what lands on disk.
+ *
+ * Every path segment must be a plain ASCII name (`PLAIN_NAME`), and no two
+ * paths may differ only in case.
  *
  * Formats: POSIX ustar (with its name prefix), pax extended headers (only
  * `path` is honoured; a link path or size override is refused), and the GNU
@@ -24,6 +27,14 @@ export const ROOT_DIR = "site-data";
 const DEFAULT_MAX_BYTES = 256 * 1024 * 1024;
 
 const BLOCK = 512;
+
+/**
+ * Every path segment: ASCII letters, digits, `.`, `_` and `-`, not starting
+ * with a dot. freminal's bundle needs nothing else, and this keeps out
+ * hidden and `.git*` files (which git would treat as configuration) and
+ * names that look alike or collide on other file systems.
+ */
+const PLAIN_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/;
 
 export type EntryKind = "file" | "directory";
 
@@ -68,6 +79,11 @@ export function checkEntryPath(raw: string, kind: EntryKind): string {
     }
     if (segment === "") {
       throw new SyncError(`archive entry ${shown} has an empty path segment`);
+    }
+    if (!PLAIN_NAME.test(segment)) {
+      throw new SyncError(
+        `archive entry ${shown} has a segment that is not a plain name: ${JSON.stringify(segment)}`,
+      );
     }
   }
   if (segments[0] !== ROOT_DIR || (kind === "file" && segments.length < 2)) {
@@ -143,6 +159,9 @@ export function readTarGz(bytes: Uint8Array, options: ReadOptions = {}): TarEntr
 
   const entries: TarEntry[] = [];
   const seen = new Set<string>();
+  // Every path and ancestor seen, by its lowercase form, so two names that
+  // differ only in case (one file on a case-insensitive checkout) are refused.
+  const folded = new Map<string, string>();
   let longName: string | null = null;
   let paxPath: string | null = null;
   let offset = 0;
@@ -213,6 +232,17 @@ export function readTarGz(bytes: Uint8Array, options: ReadOptions = {}): TarEntr
       throw new SyncError(`archive names ${JSON.stringify(path)} more than once`);
     }
     seen.add(path);
+    const segments = path.split("/");
+    for (let i = 1; i <= segments.length; i++) {
+      const prefix = segments.slice(0, i).join("/");
+      const other = folded.get(prefix.toLowerCase());
+      if (other !== undefined && other !== prefix) {
+        throw new SyncError(
+          `archive names ${JSON.stringify(prefix)} and ${JSON.stringify(other)}, which differ only in case`,
+        );
+      }
+      folded.set(prefix.toLowerCase(), prefix);
+    }
     entries.push({ path, kind, data: kind === "file" ? data.slice() : new Uint8Array() });
   }
 
