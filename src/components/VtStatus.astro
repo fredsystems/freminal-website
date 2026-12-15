@@ -1,0 +1,65 @@
+---
+import type { VtGap, VtStatus } from "../utils/site-data/schemas";
+import { IMPORTANCE_LABELS, STATUS_LABELS } from "../utils/vt";
+
+// How much of a sequence freminal supports, and how much the gap matters.
+// The status is spelt out; the coloured edge only repeats it, so nothing
+// depends on telling colours apart.
+
+interface Props {
+  status: VtStatus;
+  gap: VtGap | null;
+  /** Show the importance and the planned release too (sequence pages). */
+  detail?: boolean | undefined;
+}
+
+const { status, gap, detail = false } = Astro.props;
+---
+
+<span class:list={["status", `status--${status}`]}>{STATUS_LABELS[status]}</span>
+{
+  detail && gap !== null && (
+    <span class="gap">
+      Importance: {IMPORTANCE_LABELS[gap.importance]}
+      {gap.planned !== null && <>, planned for {gap.planned}</>}
+    </span>
+  )
+}
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .status {
+    display: inline-block;
+    padding: 0 $space-xs;
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-text);
+    border: 1px solid var(--color-overlay0);
+    border-inline-start-width: 4px;
+    border-radius: $radius-sm;
+  }
+
+  .status--done {
+    border-inline-start-color: var(--color-success);
+  }
+
+  .status--partial {
+    border-inline-start-color: var(--color-warning);
+  }
+
+  .status--stub {
+    border-inline-start-color: var(--color-info);
+  }
+
+  .status--missing {
+    border-inline-start-color: var(--color-danger);
+  }
+
+  .gap {
+    margin-inline-start: $space-sm;
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+  }
+</style>

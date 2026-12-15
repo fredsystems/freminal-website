@@ -19,7 +19,7 @@
 import type { LinkResolver } from "./markdown";
 
 /** Where a Markdown file sits in the bundle. */
-export type MarkdownHome = "docs" | "concepts";
+export type MarkdownHome = "docs" | "concepts" | "sequences";
 
 /** The pages the site builds for one channel, by slug. */
 export interface SitePages {
@@ -34,6 +34,8 @@ const ORIGIN = "https://bundle.invalid";
 const HOMES: Record<MarkdownHome, string> = {
   docs: "/docs/",
   concepts: "/docs/vt/concepts/",
+  // The VT descriptions come from docs/vt/sequences/*.toml in freminal.
+  sequences: "/docs/vt/sequences/",
 };
 
 /**

@@ -1,0 +1,82 @@
+---
+import Prose from "../../../../../components/Prose.astro";
+import { siteData } from "../../../../../data/site-data";
+import ReferenceLayout from "../../../../../layouts/ReferenceLayout.astro";
+import { siteLinkResolver } from "../../../../../utils/links";
+import { renderMarkdown } from "../../../../../utils/markdown";
+import { channelParam, docsBase, presentChannels } from "../../../../../utils/site-data/channels";
+import type { ChannelData, Concept } from "../../../../../utils/site-data/load";
+import { pageSlugs } from "../../../../../utils/site-data/pages";
+
+// The concept pages from vt/concepts/*.md: how freminal handles things that
+// span many sequences.
+
+export function getStaticPaths() {
+  return presentChannels(siteData).flatMap((data) =>
+    data.concepts.map((concept) => ({
+      params: { channel: channelParam(data.channel), slug: concept.slug },
+      props: { data, concept },
+    })),
+  );
+}
+
+interface Props {
+  data: ChannelData;
+  concept: Concept;
+}
+
+const { data, concept } = Astro.props;
+const base = docsBase(data.channel);
+const html = await renderMarkdown(concept.body, {
+  resolveLink: siteLinkResolver(base, "concepts", pageSlugs(data)),
+});
+const inStable = siteData.stable?.concepts.some((entry) => entry.slug === concept.slug) ?? false;
+const related = data.sequences.filter((sequence) => sequence.concepts.includes(concept.slug));
+---
+
+<ReferenceLayout
+  data={data}
+  title={concept.title}
+  description={`${concept.title}: how freminal handles it.`}
+  path={`/vt/concepts/${concept.slug}`}
+  inStable={inStable}
+  parent={{ href: `${base}/vt`, label: "VT reference" }}
+>
+  <Prose html={html} />
+
+  {
+    related.length > 0 && (
+      <section aria-labelledby="related">
+        <h2 id="related">Entries that link here</h2>
+        <ul class="related" role="list">
+          {related.map((sequence) => (
+            <li>
+              <a href={`${base}/vt/${sequence.id}`}>{sequence.mnemonic ?? sequence.name}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</ReferenceLayout>
+
+<style lang="scss">
+  @use "../../../../../styles/tokens" as *;
+
+  section {
+    margin-block-start: $space-xl;
+  }
+
+  .related {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 $space-md;
+    padding: 0;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: $touch-target;
+    }
+  }
+</style>

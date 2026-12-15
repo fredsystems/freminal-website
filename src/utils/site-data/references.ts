@@ -12,6 +12,11 @@ export interface ReferencePage {
 
 export const REFERENCE_PAGES: readonly ReferencePage[] = [
   {
+    path: "/vt",
+    title: "VT reference",
+    description: "Every escape sequence, control code and mode, with how much freminal supports.",
+  },
+  {
     path: "/config",
     title: "Configuration reference",
     description: "Every option of config.toml, with its type, default and description.",

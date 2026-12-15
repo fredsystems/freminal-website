@@ -172,6 +172,16 @@ describe("invalid data fails loudly", () => {
     expect(() => loadChannel(root, "stable")).toThrow(/lists the id .* more than once/);
   });
 
+  it("refuses a sequence id the site uses for its own pages", () => {
+    const root = copyOfFixture();
+    editJson(root, "stable/vt/sequences.json", (s) =>
+      (s as Array<{ id: string }>).map((sequence, i) =>
+        i === 0 ? { ...sequence, id: "all" } : sequence,
+      ),
+    );
+    expect(() => loadChannel(root, "stable")).toThrow(/uses the id "all"/);
+  });
+
   it("refuses a reference to an unknown source", () => {
     const root = copyOfFixture();
     editJson(root, "stable/vt/sources.json", (s) =>

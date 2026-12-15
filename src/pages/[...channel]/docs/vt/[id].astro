@@ -1,0 +1,193 @@
+---
+import ExternalLink from "../../../../components/ExternalLink.astro";
+import Prose from "../../../../components/Prose.astro";
+import VtStatus from "../../../../components/VtStatus.astro";
+import { siteData } from "../../../../data/site-data";
+import ReferenceLayout from "../../../../layouts/ReferenceLayout.astro";
+import { siteLinkResolver } from "../../../../utils/links";
+import { renderInline, renderMarkdown } from "../../../../utils/markdown";
+import { channelParam, docsBase, presentChannels } from "../../../../utils/site-data/channels";
+import type { ChannelData } from "../../../../utils/site-data/load";
+import { pageSlugs } from "../../../../utils/site-data/pages";
+import type { VtSequence } from "../../../../utils/site-data/schemas";
+import { familyLabel, resolveReference, sequenceTitle } from "../../../../utils/vt";
+
+// One page per entry of vt/sequences.json.
+
+export function getStaticPaths() {
+  return presentChannels(siteData).flatMap((data) =>
+    data.sequences.map((sequence) => ({
+      params: { channel: channelParam(data.channel), id: sequence.id },
+      props: { data, sequence },
+    })),
+  );
+}
+
+interface Props {
+  data: ChannelData;
+  sequence: VtSequence;
+}
+
+const { data, sequence } = Astro.props;
+const base = docsBase(data.channel);
+const markdown = { resolveLink: siteLinkResolver(base, "sequences", pageSlugs(data)) };
+const summary = await renderInline(sequence.summary, markdown);
+const description =
+  sequence.description === null
+    ? null
+    : await renderMarkdown(sequence.description, { ...markdown, topHeadingLevel: 3 });
+// A fence longer than any run of backticks in the example, so it cannot end
+// the block early.
+const fence = "`".repeat(
+  Math.max(3, ...[...(sequence.example ?? "").matchAll(/`+/g)].map((m) => m[0].length + 1)),
+);
+const example =
+  sequence.example === null
+    ? null
+    : await renderMarkdown(`${fence}sh\n${sequence.example}\n${fence}`);
+const concepts = sequence.concepts.map((slug) => ({
+  slug,
+  title: data.concepts.find((concept) => concept.slug === slug)?.title ?? slug,
+}));
+const references = sequence.references.flatMap((reference) => {
+  const resolved = resolveReference(reference, data.sources);
+  return resolved === null ? [] : [resolved];
+});
+const inStable = siteData.stable?.sequences.some((entry) => entry.id === sequence.id) ?? false;
+---
+
+<ReferenceLayout
+  data={data}
+  title={sequenceTitle(sequence)}
+  description={sequence.summary}
+  path={`/vt/${sequence.id}`}
+  inStable={inStable}
+  parent={{ href: `${base}/vt/all#${sequence.family}`, label: familyLabel(sequence.family) }}
+>
+  <Fragment slot="lede"><span set:html={summary} /></Fragment>
+
+  <dl class="facts">
+    <div>
+      <dt>Syntax</dt>
+      <dd><code>{sequence.syntax}</code></dd>
+    </div>
+    <div>
+      <dt>Support</dt>
+      <dd><VtStatus status={sequence.status} gap={sequence.gap} detail /></dd>
+    </div>
+    {
+      sequence.number !== null && (
+        <div>
+          <dt>Mode</dt>
+          <dd>{sequence.number}</dd>
+        </div>
+      )
+    }
+    {
+      sequence.codes !== null && (
+        <div>
+          <dt>Codes</dt>
+          <dd>{sequence.codes}</dd>
+        </div>
+      )
+    }
+  </dl>
+
+  {
+    description !== null && (
+      <section aria-labelledby="description">
+        <h2 id="description">Description</h2>
+        <Prose html={description} />
+      </section>
+    )
+  }
+
+  {
+    example !== null && (
+      <section aria-labelledby="example">
+        <h2 id="example">Try it</h2>
+        <Prose html={example} />
+      </section>
+    )
+  }
+
+  {
+    concepts.length > 0 && (
+      <section aria-labelledby="concepts">
+        <h2 id="concepts">See also</h2>
+        <ul class="links" role="list">
+          {concepts.map((concept) => (
+            <li>
+              <a href={`${base}/vt/concepts/${concept.slug}`}>{concept.title}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    references.length > 0 && (
+      <section aria-labelledby="references">
+        <h2 id="references">Defined in</h2>
+        <ul class="links" role="list">
+          {references.map((reference) => (
+            <li>
+              <ExternalLink href={reference.href}>{reference.title}</ExternalLink>
+              {reference.detail !== null && <span class="links__detail">{reference.detail}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</ReferenceLayout>
+
+<style lang="scss">
+  @use "../../../../styles/tokens" as *;
+
+  .facts {
+    display: grid;
+    gap: $space-sm;
+
+    div {
+      display: grid;
+      gap: $space-2xs;
+
+      @media (min-width: $bp-tablet) {
+        grid-template-columns: 8rem 1fr;
+      }
+    }
+
+    dt {
+      font-weight: 650;
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  section h2 {
+    margin-block: $space-xl $space-sm;
+  }
+
+  .links {
+    padding: 0;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 $space-sm;
+      min-height: $touch-target;
+    }
+  }
+
+  .links__detail {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+  }
+</style>

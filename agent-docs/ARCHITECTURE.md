@@ -163,22 +163,26 @@ Each route's `getStaticPaths` builds one page per present channel; the
 section index pages also build the stable path without stable data, to point
 at the nightly pages or show the no-data state.
 
-| Route                            | Page                                     |
-| -------------------------------- | ---------------------------------------- |
-| `/`                              | Landing page                             |
-| `/download`                      | Both channels' files, Nix, verification  |
-| `/[...channel]/docs`             | Guides and references for a channel      |
-| `/[...channel]/docs/<slug>`      | One page of `docs/*.md`                  |
-| `/[...channel]/docs/config`      | Every configuration option               |
-| `/[...channel]/docs/keybindings` | Default shortcuts, `Ctrl+` and `⌘` forms |
-| `/[...channel]/docs/themes`      | Every theme, drawn as a terminal         |
-| `/[...channel]/docs/cli`         | The command line                         |
+| Route                                   | Page                                          |
+| --------------------------------------- | --------------------------------------------- |
+| `/`                                     | Landing page                                  |
+| `/download`                             | Both channels' files, Nix, verification       |
+| `/[...channel]/docs`                    | Guides and references for a channel           |
+| `/[...channel]/docs/<slug>`             | One page of `docs/*.md`                       |
+| `/[...channel]/docs/config`             | Every configuration option                    |
+| `/[...channel]/docs/keybindings`        | Default shortcuts, `Ctrl+` and `⌘` forms      |
+| `/[...channel]/docs/themes`             | Every theme, drawn as a terminal              |
+| `/[...channel]/docs/cli`                | The command line                              |
+| `/[...channel]/docs/vt`                 | VT overview: totals, families, concepts       |
+| `/[...channel]/docs/vt/all`             | Every entry, by family, status and importance |
+| `/[...channel]/docs/vt/<id>`            | One entry, with its sources resolved          |
+| `/[...channel]/docs/vt/concepts/<slug>` | One concept page                              |
 
 Generated references live directly under the docs root (`/docs/config`,
 `/docs/keybindings`, `/docs/themes`, `/docs/cli`, `/docs/vt`); freminal's own
 configuration reference links to `/docs/keybindings/`, which fixes that
 scheme. The loader refuses a docs page with one of those slugs, so a guide
-can never collide with a reference. Site paths written in freminal's Markdown
+can never collide with a reference, and a sequence id of `all` or `concepts`. Site paths written in freminal's Markdown
 (`/docs/…`) stay in the channel being read: on a nightly page they point
 under `/nightly/docs/`.
 

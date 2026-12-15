@@ -1,0 +1,147 @@
+---
+import VtStatus from "../../../../components/VtStatus.astro";
+import { siteData } from "../../../../data/site-data";
+import ReferenceLayout from "../../../../layouts/ReferenceLayout.astro";
+import { channelPaths, docsBase } from "../../../../utils/site-data/channels";
+import type { ChannelData } from "../../../../utils/site-data/load";
+import { IMPORTANCE_LABELS, groupByFamily } from "../../../../utils/vt";
+
+// The full reference table: every entry, by family, with its syntax, its
+// status and, for anything not fully supported, how much the gap matters.
+
+export function getStaticPaths() {
+  return channelPaths(siteData);
+}
+
+interface Props {
+  data: ChannelData;
+}
+
+const { data } = Astro.props;
+const base = docsBase(data.channel);
+const families = groupByFamily(data.sequences);
+---
+
+<ReferenceLayout
+  data={data}
+  title="VT reference table"
+  description="Every escape sequence freminal knows, with its syntax, support status and importance."
+  path="/vt/all"
+  parent={{ href: `${base}/vt`, label: "VT reference" }}
+>
+  <nav class="toc" aria-label="Families">
+    <ul role="list">
+      {
+        families.map((group) => (
+          <li>
+            <a href={`#${group.family}`}>{group.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  {
+    families.map((group) => (
+      <section aria-labelledby={group.family}>
+        <h2 id={group.family}>{group.label}</h2>
+        <div class="table-scroll" tabindex="0" role="region" aria-label={group.label}>
+          <table class="sequences">
+            <thead>
+              <tr>
+                <th scope="col">Entry</th>
+                <th scope="col">Syntax</th>
+                <th scope="col">Status</th>
+                <th scope="col">Importance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {group.sequences.map((sequence) => (
+                <tr>
+                  <th scope="row">
+                    <a href={`${base}/vt/${sequence.id}`}>
+                      {sequence.mnemonic !== null && (
+                        <>
+                          <span class="sequences__mnemonic">{sequence.mnemonic}</span>{" "}
+                        </>
+                      )}
+                      {sequence.name}
+                    </a>
+                  </th>
+                  <td>
+                    <code>{sequence.syntax}</code>
+                  </td>
+                  <td>
+                    <VtStatus status={sequence.status} gap={sequence.gap} />
+                  </td>
+                  <td>{sequence.gap === null ? "" : IMPORTANCE_LABELS[sequence.gap.importance]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  }
+</ReferenceLayout>
+
+<style lang="scss">
+  @use "../../../../styles/tokens" as *;
+
+  .toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 $space-md;
+    padding: 0;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: $touch-target;
+    }
+  }
+
+  section h2 {
+    margin-block: $space-xl $space-sm;
+    scroll-margin-block-start: $space-md;
+  }
+
+  .table-scroll {
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .sequences {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+
+    th,
+    td {
+      padding: $space-xs $space-sm;
+      text-align: start;
+      vertical-align: top;
+      border-block-end: 1px solid var(--color-overlay0);
+    }
+
+    tbody th {
+      font-weight: 400;
+      min-width: 12rem;
+    }
+
+    tbody th a {
+      display: inline-block;
+      min-height: $touch-target;
+      padding-block: $space-xs;
+    }
+
+    code {
+      white-space: nowrap;
+    }
+  }
+
+  .sequences__mnemonic {
+    font-weight: 650;
+  }
+</style>

@@ -60,6 +60,9 @@ export const RESERVED_DOC_SLUGS: readonly string[] = [
   "vt",
 ];
 
+/** Paths under `/docs/vt/` the site uses itself, which no sequence id may take. */
+export const RESERVED_VT_IDS: readonly string[] = ["all", "concepts"];
+
 /** A page, file or URL slug: lower-case letters, digits and hyphens. */
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -298,6 +301,15 @@ export function loadChannel(root: string, channel: Channel): ChannelData | null 
     "id",
     sequences.map((sequence) => sequence.id),
   );
+
+  for (const sequence of sequences) {
+    if (RESERVED_VT_IDS.includes(sequence.id)) {
+      throw new SiteDataError(
+        at("vt/sequences.json"),
+        `uses the id "${sequence.id}", which the site reserves`,
+      );
+    }
+  }
 
   const sources = readJson(at("vt/sources.json"), vtSourcesSchema);
   throwOnDuplicates(

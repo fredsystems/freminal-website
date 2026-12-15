@@ -24,6 +24,11 @@ describe("siteLinkResolver", () => {
     expect(resolve("../../install.md")).toBe("/docs/install");
   });
 
+  it("maps a VT description's links to the concept pages", () => {
+    const resolve = siteLinkResolver("/docs", "sequences", pages);
+    expect(resolve("../concepts/osc-99.md#limits")).toBe("/docs/vt/concepts/osc-99#limits");
+  });
+
   it("refuses a link to a page the channel does not have", () => {
     const resolve = siteLinkResolver("/docs", "docs", pages);
     expect(resolve("layouts.md")).toBeNull();
