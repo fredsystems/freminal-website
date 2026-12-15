@@ -20,63 +20,13 @@
 import { appendFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { SyncError } from "./errors.ts";
+import { githubSource } from "./github.ts";
 import { planRuns } from "./inputs.ts";
-import { parseReleaseList, type Release } from "./releases.ts";
-import { type ReleaseSource, syncChannel } from "./sync.ts";
-
-const SOURCE_REPO = "fredsystems/freminal";
-const PER_PAGE = 100;
-const MAX_PAGES = 50;
+import { syncChannel } from "./sync.ts";
 
 /** Escapes a message for a workflow command (`::notice::`, `::error::`). */
 function annotation(message: string): string {
   return message.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
-}
-
-function githubSource(token: string | undefined): ReleaseSource {
-  const apiHeaders = new Headers({
-    Accept: "application/vnd.github+json",
-    "User-Agent": "freminal-website-sync",
-    "X-GitHub-Api-Version": "2022-11-28",
-  });
-  if (token !== undefined && token !== "") {
-    apiHeaders.set("Authorization", `Bearer ${token}`);
-  }
-  const downloadPrefix = `https://github.com/${SOURCE_REPO}/releases/download/`;
-
-  return {
-    async listReleases(): Promise<Release[]> {
-      const releases: Release[] = [];
-      for (let page = 1; page <= MAX_PAGES; page++) {
-        const url = `https://api.github.com/repos/${SOURCE_REPO}/releases?per_page=${PER_PAGE}&page=${page}`;
-        const response = await fetch(url, { headers: apiHeaders });
-        if (!response.ok) {
-          throw new SyncError(`listing ${SOURCE_REPO}'s releases failed: HTTP ${response.status}`);
-        }
-        const batch = parseReleaseList(await response.json());
-        releases.push(...batch);
-        if (batch.length < PER_PAGE) {
-          return releases;
-        }
-      }
-      throw new SyncError(
-        `${SOURCE_REPO} has more than ${MAX_PAGES * PER_PAGE} releases; raise MAX_PAGES`,
-      );
-    },
-
-    async download(url: string): Promise<Uint8Array> {
-      // Assets come only from freminal's own releases. No token is sent: the
-      // repository is public and the download redirects to another host.
-      if (!url.startsWith(downloadPrefix)) {
-        throw new SyncError(`refusing to download ${url}: not a ${SOURCE_REPO} release asset`);
-      }
-      const response = await fetch(url, { headers: { "User-Agent": "freminal-website-sync" } });
-      if (!response.ok) {
-        throw new SyncError(`downloading ${url} failed: HTTP ${response.status}`);
-      }
-      return new Uint8Array(await response.arrayBuffer());
-    },
-  };
 }
 
 async function main(): Promise<void> {
@@ -118,7 +68,7 @@ async function main(): Promise<void> {
     nightlyPin: SYNC_NIGHTLY_PIN,
   });
 
-  const source = githubSource(GITHUB_TOKEN);
+  const source = githubSource(GITHUB_TOKEN, fetch);
   const log = (message: string): void => {
     console.log(`::notice::${annotation(message)}`);
   };
