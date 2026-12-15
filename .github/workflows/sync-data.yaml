@@ -26,10 +26,17 @@ on:
         type: string
         default: ""
 
-# One sync at a time, queued rather than cancelled, so two pushes to main
-# never race.
+# One run per channel at a time (the schedule, which syncs both, has its own
+# group). A run waits for the one in progress rather than cancelling it, but
+# GitHub keeps only one pending run per group: an older pending run is
+# dropped when a newer one queues. Nothing is lost for long, because the
+# daily schedule syncs both channels within 24 hours. Runs in different
+# groups may push at the same time; the rebase-and-push retries below handle
+# that.
 concurrency:
-  group: sync-data
+  group: >-
+    sync-data-${{ github.event_name == 'schedule' && 'schedule'
+    || github.event.client_payload.channel || inputs.channel }}
   cancel-in-progress: false
 
 permissions:
@@ -39,10 +46,16 @@ jobs:
   sync:
     name: Sync and push
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    # The sync App's private key lives in this environment, which only main
+    # may use. That, not the guard step below, is what keeps the key away
+    # from any other branch.
+    environment: site-sync
     steps:
       # The push goes to main, so the sync must start from main. A
       # workflow_dispatch run on another branch is refused, not redirected.
+      # Defence in depth only: the site-sync environment is what withholds
+      # the App key from other branches.
       - name: Refuse to run off main
         if: github.ref != 'refs/heads/main'
         env:
@@ -91,8 +104,11 @@ jobs:
 
       # The real build: the Zod schemas and astro check reject data the site
       # cannot render. A failure stops the job before anything is committed.
+      # `!cancelled()`: channels that synced are still built, committed and
+      # pushed when another channel failed (the sync step then fails the job).
       - name: Build the site with the new data
-        if: steps.sync.outputs.changed == 'true'
+        id: build
+        if: ${{ !cancelled() && steps.sync.outputs.changed == 'true' }}
         run: |
           nix develop --command bash -c '
             set -euo pipefail
@@ -103,7 +119,8 @@ jobs:
       # One commit per synced channel. Each line of the changes file is
       # "<channel> <tag>", written by the script after validating both.
       - name: Commit the synced data
-        if: steps.sync.outputs.changed == 'true'
+        id: commit
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         env:
           CHANGES: ${{ runner.temp }}/sync-changes
         run: |
@@ -115,6 +132,17 @@ jobs:
             git commit -m "data: sync $channel $tag"
           done < "$CHANGES"
 
+      # Pushing: up to three attempts of "rebase onto main (building again if
+      # it moved), then push". The App token never shares a step with
+      # `npm ci` or the build, which run third-party code: rebasing and
+      # building happen in steps without it, the token is minted after the
+      # first of them, and only the push steps receive it, as a one-shot
+      # http.extraheader. It is never in a remote URL or the git config.
+      - name: Rebase onto main (attempt 1)
+        id: rebase-1
+        if: ${{ !cancelled() && steps.commit.outcome == 'success' }}
+        run: scripts/sync/rebase-and-build.sh
+
       # The sync App is the main ruleset's bypass actor, and a push it makes
       # triggers deploy.yaml (a GITHUB_TOKEN push would not). Minted only when
       # there is something to push, so runs with nothing to sync need no App.
@@ -122,29 +150,46 @@ jobs:
       # repository alone.
       - name: Mint the sync App token
         id: app-token
-        if: steps.sync.outputs.changed == 'true'
+        if: ${{ !cancelled() && steps.rebase-1.outcome == 'success' }}
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.SITE_SYNC_CLIENT_ID }}
           private-key: ${{ secrets.SITE_SYNC_APP_PRIVATE_KEY }}
           permission-contents: write
 
-      # A pull request may have merged while this ran. Rebase onto it, and
-      # build again if it did, so what is pushed is what was built.
-      - name: Rebase onto main and push
-        if: steps.sync.outputs.changed == 'true'
+      - name: Push to main (attempt 1)
+        id: push-1
+        if: ${{ !cancelled() && steps.app-token.outcome == 'success' }}
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          REPO: ${{ github.repository }}
-        run: |
+        run: &push |
           set -euo pipefail
-          git fetch origin main
-          if ! git merge-base --is-ancestor origin/main HEAD; then
-            git rebase origin/main
-            nix develop --command bash -c '
-              set -euo pipefail
-              npm ci
-              npm run build
-            '
-          fi
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" HEAD:refs/heads/main
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+            push origin HEAD:refs/heads/main
+
+      - name: Rebase onto main (attempt 2)
+        id: rebase-2
+        if: ${{ !cancelled() && steps.push-1.outcome == 'failure' }}
+        run: scripts/sync/rebase-and-build.sh
+
+      - name: Push to main (attempt 2)
+        id: push-2
+        if: ${{ !cancelled() && steps.rebase-2.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: *push
+
+      - name: Rebase onto main (attempt 3)
+        id: rebase-3
+        if: ${{ !cancelled() && steps.push-2.outcome == 'failure' }}
+        run: scripts/sync/rebase-and-build.sh
+
+      - name: Push to main (attempt 3)
+        id: push-3
+        if: ${{ !cancelled() && steps.rebase-3.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: *push

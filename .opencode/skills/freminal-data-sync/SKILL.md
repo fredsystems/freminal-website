@@ -24,32 +24,57 @@ bundle holds, how it is built) is its `freminal-site-data` skill.
      tag of that channel's form, a 64-hex SHA-256);
    - selects the release: the one named, or the newest of the channel that
      has a bundle (stable: non-prerelease `v…` tags; nightly: prerelease
-     `nightly-…` tags);
+     `nightly-…` tags). The stable tag pattern also matches a pre-release
+     tag such as `v0.13.2-beta.2`, on purpose: freminal's betas ship only as
+     nightlies, so a `v*-beta` tag never reaches a stable release, and the
+     non-prerelease rule keeps one out regardless;
    - reads the release's `SHA256SUMS`, and on a dispatch refuses a hash that
      differs from the payload's;
    - stops if `freminal-data/<channel>.lock.json` already records that tag
      and hash;
-   - downloads the bundle and checks its hash against `SHA256SUMS` (and the
-     payload);
+   - downloads the bundle (only from freminal's release download URLs, at
+     most 64 MiB) and checks its hash against `SHA256SUMS` (and the payload);
    - parses the archive itself and refuses any entry that is not a regular
      file or directory under `site-data/` (absolute paths, `..`, links,
-     devices); only checked entries are written;
+     devices), any path segment that is not a plain ASCII name
+     (`[A-Za-z0-9_-][A-Za-z0-9._-]*`, so no hidden or `.git*` files), and two
+     paths that differ only in case; only checked entries are written;
    - checks `manifest.json`: `schema_version` 1, the expected channel and tag;
    - replaces `freminal-data/<channel>/` and writes the lock.
+     Channels are independent: one that fails is reported, by name, and the
+     other is still applied, committed and pushed; the run then fails.
 3. The workflow runs `npm ci && npm run build` against the new data. If the
    build fails, nothing is committed.
 4. It commits each changed channel as `freminal-site-sync[bot]`
-   (`data: sync <channel> <tag>`), rebases onto `main` (rebuilding if `main`
-   moved), and pushes with a token minted from the sync GitHub App
-   (`SITE_SYNC_CLIENT_ID` variable, `SITE_SYNC_APP_PRIVATE_KEY` secret). The
-   App is the `main` ruleset's bypass actor, and its push triggers
-   `deploy.yaml`.
+   (`data: sync <channel> <tag>`), then makes up to three attempts of
+   "rebase onto `main` (building again if it moved), push". The push uses a
+   token minted from the sync GitHub App (`SITE_SYNC_CLIENT_ID` variable,
+   `SITE_SYNC_APP_PRIVATE_KEY` secret). The App is the `main` ruleset's
+   bypass actor, and its push triggers `deploy.yaml`.
 
 Triggers: the dispatch, a daily `schedule` (newest release of both channels,
 or a channel's pin), and `workflow_dispatch` (one channel, optionally a tag).
-Runs share one
-concurrency group and queue, so two pushes never race. A channel with no
-bundle yet logs a notice and succeeds.
+A channel with no bundle yet logs a notice and succeeds.
+
+Concurrency: one group per channel (`sync-data-stable`, `sync-data-nightly`)
+and one for the schedule (`sync-data-schedule`). A run waits for the one in
+progress, but GitHub keeps only one pending run per group, so an older
+pending run is dropped when a newer one queues. That loses nothing for long:
+the daily schedule syncs both channels within 24 hours. Runs in different
+groups can push at once; the rebase-and-push retries absorb that.
+
+## Where the App key is protected
+
+The sync job runs in the `site-sync` GitHub environment, which only `main`
+may deploy to, and `SITE_SYNC_APP_PRIVATE_KEY` is an environment secret.
+That is the protection: a run on any other branch never receives the key.
+The workflow's "Refuse to run off main" step is defence in depth on top.
+
+The App token never shares a step with `npm ci` or the build, which run
+third-party code: rebasing and building run in steps without it
+(`scripts/sync/rebase-and-build.sh`), the token is minted afterwards, and
+only the push steps receive it, as a one-shot `http.extraheader`. It is never
+put in a remote URL or the git config.
 
 The lock file is `{"commit", "sha256", "tag"}`: the release tag, the freminal
 commit the bundle was built at (from its manifest) and the bundle's SHA-256.
@@ -80,9 +105,9 @@ gh workflow run sync-data.yaml -f channel=nightly
 gh workflow run sync-data.yaml -f channel=stable
 ```
 
-With no tag it takes the channel's newest release that has a bundle; if the
-lock already matches, it does nothing. The workflow refuses to run on any
-branch but `main`.
+With no tag it takes the channel's pin, or else its newest release that has a
+bundle; if the lock already matches, it does nothing. Run it on `main`: the
+`site-sync` environment withholds the App key from any other branch.
 
 ## Pinning or rolling back a channel
 
@@ -123,28 +148,32 @@ good release meanwhile.
 
 ## What a failure means
 
-Every refusal is an `::error::data sync refused: …` annotation, and nothing
-was committed.
+A refusal of the whole run (a bad event, channel, tag or hash) is an
+`::error::data sync refused: …` annotation, and nothing was committed. A
+channel's refusal is `::error::data sync refused <channel>: …`; the other
+channel was still committed and pushed if it succeeded.
 
-| Message contains                                           | Meaning and fix                                                                                                               |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `is neither "stable" nor "nightly"`, `is not a … tag`      | A dispatch payload or manual input is malformed. Check freminal's dispatch step or the inputs.                                |
-| `repository variable FREMINAL_…_PIN is invalid`            | A pin is not a tag of its channel; correct or clear the variable.                                                             |
-| `is not a SHA-256`                                         | The dispatch carried no or a malformed hash; check freminal's dispatch step.                                                  |
-| `has no release tagged`                                    | The tag does not exist (or is not yet published). Check the spelling.                                                         |
-| `is not a stable release` / `is not a nightly release`     | The tag is a draft, or in the other channel (a stable tag marked prerelease, or the reverse).                                 |
-| `has no site-data.tar.gz`                                  | The requested release predates the bundle; pick a newer tag.                                                                  |
-| `but no SHA256SUMS`, `SHA256SUMS has no line`, `malformed` | The release's checksum file is missing or broken; fix the release in freminal.                                                |
-| `does not match the dispatch payload`                      | The release's files changed after the dispatch, or the payload is wrong. Investigate before re-running; do not override.      |
-| `does not match SHA256SUMS`                                | A corrupt download or a replaced asset. Re-run once; if it repeats, treat the release as suspect.                             |
-| `archive entry …` (link, device, `..`, outside)            | The bundle holds something it must not. Fix `cargo xtask site-data` in freminal; never loosen the check.                      |
-| `schema_version`                                           | freminal changed the bundle format; update the site's schemas and `SCHEMA_VERSION` in step.                                   |
-| `manifest is for channel` / `for tag`                      | The bundle was built with the wrong `--channel` or `--tag`; fix freminal's release job.                                       |
-| `the lock file … is not`                                   | Someone edited a lock by hand; restore it from git history.                                                                   |
-| The build step fails                                       | The site cannot render the new data. Fix the site's schemas or pages in a pull request, or the data in freminal, then re-run. |
-| "Mint the sync App token" fails                            | The App's variable or secret is missing, or the App is not installed on this repository.                                      |
-| The push is rejected                                       | The App is not the ruleset's bypass actor, or `main` moved between rebase and push; re-run.                                   |
-| "Refuse to run off main"                                   | A manual run was started on another branch; start it on `main`.                                                               |
+| Message contains                                                                         | Meaning and fix                                                                                                                          |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `is neither "stable" nor "nightly"`, `is not a … tag`                                    | A dispatch payload or manual input is malformed. Check freminal's dispatch step or the inputs.                                           |
+| `repository variable FREMINAL_…_PIN is invalid`                                          | A pin is not a tag of its channel; correct or clear the variable.                                                                        |
+| `is not a SHA-256`                                                                       | The dispatch carried no or a malformed hash; check freminal's dispatch step.                                                             |
+| `has no release tagged`                                                                  | The tag does not exist (or is not yet published). Check the spelling.                                                                    |
+| `is not a stable release` / `is not a nightly release`                                   | The tag is a draft, or in the other channel (a stable tag marked prerelease, or the reverse).                                            |
+| `has no site-data.tar.gz`                                                                | The requested release predates the bundle; pick a newer tag.                                                                             |
+| `but no SHA256SUMS`, `SHA256SUMS has no line`, `malformed`                               | The release's checksum file is missing or broken; fix the release in freminal.                                                           |
+| `does not match the dispatch payload`                                                    | The release's files changed after the dispatch, or the payload is wrong. Investigate before re-running; do not override.                 |
+| `does not match SHA256SUMS`                                                              | A corrupt download or a replaced asset. Re-run once; if it repeats, treat the release as suspect.                                        |
+| `archive entry …` (link, device, `..`, outside, not a plain name)                        | The bundle holds something it must not. Fix `cargo xtask site-data` in freminal; never loosen the check.                                 |
+| `differ only in case`                                                                    | The bundle has two paths that would collide on a case-insensitive file system; fix freminal's bundle.                                    |
+| `refusing to download`, `larger than`                                                    | An asset URL is not one of freminal's release downloads, or an asset exceeds 64 MiB; investigate the release.                            |
+| `schema_version`                                                                         | freminal changed the bundle format; update the site's schemas and `SCHEMA_VERSION` in step.                                              |
+| `manifest is for channel` / `for tag`                                                    | The bundle was built with the wrong `--channel` or `--tag`; fix freminal's release job.                                                  |
+| `the lock file … is not`                                                                 | Someone edited a lock by hand; restore it from git history.                                                                              |
+| The build step fails                                                                     | The site cannot render the new data. Fix the site's schemas or pages in a pull request, or the data in freminal, then re-run.            |
+| "Mint the sync App token" fails                                                          | The App's variable or the `site-sync` environment's secret is missing, or the App is not installed on this repository.                   |
+| A push attempt is rejected                                                               | `main` moved between rebase and push (the next attempt rebases again), or, if all three fail, the App is not the ruleset's bypass actor. |
+| "Refuse to run off main", or the job waits for or is refused the `site-sync` environment | A manual run was started on another branch; start it on `main`.                                                                          |
 
 `no <channel> release has a site-data bundle yet` is a notice, not a failure:
 that channel has nothing to sync yet.

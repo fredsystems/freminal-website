@@ -30,15 +30,16 @@ is wrong about freminal, the fix is in freminal; the next sync brings it here.
    which picks the release (the dispatched one, or the channel's newest with
    a bundle), checks the bundle's SHA-256 against the release's `SHA256SUMS`
    and the dispatch payload, refuses any archive entry that is not a file or
-   directory under `site-data/`, checks the manifest's schema version,
+   directory under `site-data/` with plain ASCII names, checks the manifest's schema version,
    channel and tag, and replaces `freminal-data/stable/` or
    `freminal-data/nightly/`. It writes `freminal-data/<channel>.lock.json`
    (`{commit, sha256, tag}`); a run whose release and hash match the lock
-   does nothing.
+   does nothing. Each channel is synced independently: one that fails is
+   reported and fails the run, but does not stop the other.
 4. The workflow builds the site with the new data (a failure commits
    nothing), commits each channel as the sync GitHub App
-   (`data: sync <channel> <tag>`), rebases onto `main` and pushes with the
-   App's token. A daily run of the same workflow catches a missed dispatch,
+   (`data: sync <channel> <tag>`), and makes up to three attempts to rebase
+   onto `main` (building again if it moved) and push with the App's token. A daily run of the same workflow catches a missed dispatch,
    and a manual run re-syncs a channel or rolls it back to an older tag. A
    repository variable (`FREMINAL_STABLE_PIN`, `FREMINAL_NIGHTLY_PIN`) pins a
    channel to one release until it is cleared.
@@ -312,7 +313,22 @@ provenance and a signed attestation.
 `sync-data.yaml` is the data sync described in "How the data arrives". Its
 `GITHUB_TOKEN` is read-only; it pushes with a token minted from the sync App
 (`SITE_SYNC_CLIENT_ID`, `SITE_SYNC_APP_PRIVATE_KEY`), only when a channel
-changed, so runs with nothing to sync need no App.
+changed, so runs with nothing to sync need no App. Its secrets and its trust
+rest on three things:
+
+- The job runs in the `site-sync` environment, which only `main` may use, and
+  the App's private key is a secret of that environment, so a run on any
+  other branch never receives it. The workflow's off-`main` guard step is
+  defence in depth, not the protection.
+- The App token never shares a step with `npm ci` or the build (third-party
+  code): rebasing and rebuilding run in steps without it
+  (`scripts/sync/rebase-and-build.sh`), and only the push steps receive it,
+  as a one-shot `http.extraheader`, never in a remote URL or the git config.
+- Concurrency is one group per channel plus one for the schedule. GitHub
+  keeps only one pending run per group, so a pending run can be dropped when
+  a newer one queues; the daily schedule recovers it within 24 hours. Runs in
+  different groups may push at once, and the rebase-and-push retries absorb
+  that.
 
 `update-flakes.yaml` updates the flake inputs, one pull request per root input
 with automerge, through `fredsystems/flake-update-action`. It has only
