@@ -1,6 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { siteData } from "../data/site-data";
+import { docsBase, preferredChannel } from "../utils/site-data/channels";
+import { REFERENCE_PAGES } from "../utils/site-data/references";
 
 // The landing page. Its prose is the one piece of hand-written copy on the
 // site, adapted from freminal's README (see agent-docs/CONTENT.md). Every
@@ -8,6 +10,9 @@ import { siteData } from "../data/site-data";
 // the number of themes. Feature claims link to the generated pages for detail.
 
 const { stable, nightly } = siteData;
+// The generated references, in whichever channel has data.
+const preferred = preferredChannel(siteData);
+const referenceBase = preferred === null ? null : docsBase(preferred.channel);
 const themeCount = (stable ?? nightly)?.themes.length;
 
 interface Reason {
@@ -105,6 +110,14 @@ const reasons: readonly Reason[] = [
       <li>
         <a href="/changelog">The changelog</a>: what changed in every release.
       </li>
+      {
+        referenceBase !== null &&
+          REFERENCE_PAGES.map((page) => (
+            <li>
+              <a href={`${referenceBase}${page.path}`}>{page.title}</a>: {page.description}
+            </li>
+          ))
+      }
     </ul>
   </section>
 </BaseLayout>

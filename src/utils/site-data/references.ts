@@ -21,4 +21,14 @@ export const REFERENCE_PAGES: readonly ReferencePage[] = [
     title: "Keybindings",
     description: "Every action with its default shortcuts, for Linux, Windows and macOS.",
   },
+  {
+    path: "/themes",
+    title: "Themes",
+    description: "Every built-in colour theme, drawn in its real palette.",
+  },
+  {
+    path: "/cli",
+    title: "Command line",
+    description: "Every command-line option, with its help text.",
+  },
 ];

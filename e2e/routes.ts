@@ -12,6 +12,8 @@ export const ROUTES = [
   "/docs/config",
   "/nightly/docs/config",
   "/docs/keybindings",
+  "/docs/themes",
+  "/docs/cli",
   "/docs/vt",
   "/download",
   "/changelog",

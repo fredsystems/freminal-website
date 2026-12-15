@@ -127,6 +127,13 @@ inline styles. The `--code-*` tokens are the palette moved just far enough
 from the code surface to reach WCAG AA (`_contrast.scss`): Mocha's accents are
 unchanged, Latte's yellow, peach and the like are darkened.
 
+The theme previews (`ThemePreview.astro`) are the one place a colour that is
+not the site's reaches the page: each is an inline SVG whose `fill`
+attributes are the theme's palette from `themes.json`. Presentation
+attributes are not inline styles, so the CSP stays `style-src 'self'`, and the
+colours are freminal's data, never the site's tokens. They are pictures of a
+terminal (`role="img"` with a title), not text the site sets.
+
 Every rendered fragment goes inside `Prose.astro` (the `prose` class in
 `src/styles/_prose.scss`).
 
@@ -164,6 +171,8 @@ at the nightly pages or show the no-data state.
 | `/[...channel]/docs/<slug>`      | One page of `docs/*.md`                  |
 | `/[...channel]/docs/config`      | Every configuration option               |
 | `/[...channel]/docs/keybindings` | Default shortcuts, `Ctrl+` and `⌘` forms |
+| `/[...channel]/docs/themes`      | Every theme, drawn as a terminal         |
+| `/[...channel]/docs/cli`         | The command line                         |
 
 Generated references live directly under the docs root (`/docs/config`,
 `/docs/keybindings`, `/docs/themes`, `/docs/cli`, `/docs/vt`); freminal's own

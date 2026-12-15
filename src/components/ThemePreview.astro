@@ -1,0 +1,119 @@
+---
+import type { Theme } from "../utils/site-data/schemas";
+
+// A terminal drawn in one of freminal's themes, from the theme's real palette:
+// a prompt, a directory listing in the ANSI colours, a selected line, the
+// cursor, and the sixteen ANSI colours as swatches. No screenshot, so it
+// cannot go stale.
+//
+// It is an inline SVG with `fill` presentation attributes rather than HTML
+// with styles: the colours are freminal's data, not the site's, the CSP
+// allows no inline styles, and a theme preview is a picture of a terminal
+// (some themes' dim colours are, by design, low contrast; WCAG exempts text
+// in a picture). The `<title>` names it for screen readers.
+
+interface Props {
+  theme: Theme;
+}
+
+const { theme } = Astro.props;
+const ansi = (index: number): string => theme.ansi[index] ?? theme.foreground;
+
+// Layout in viewBox units: a monospace font at 14 units, 20 per line.
+const width = 480;
+const pad = 14;
+const line = 22;
+const charWidth = 8.4;
+const top = pad + 14;
+const titleId = `theme-${theme.slug}-title`;
+
+type Segment = [text: string, colour: string];
+const lines: Segment[][] = [
+  [
+    ["fred@freminal", ansi(2)],
+    [":", theme.foreground],
+    ["~/src", ansi(4)],
+    ["$ ls", theme.foreground],
+  ],
+  [
+    ["docs", ansi(4)],
+    ["  ", theme.foreground],
+    ["build.sh", ansi(2)],
+    ["  ", theme.foreground],
+    ["notes.md", theme.foreground],
+    ["  ", theme.foreground],
+    ["core", ansi(1)],
+  ],
+  [
+    ["$ ", theme.foreground],
+    ["git", ansi(5)],
+    [" status ", theme.foreground],
+    ["--short", ansi(6)],
+  ],
+  [
+    [" M ", ansi(3)],
+    ["src/main.rs", theme.foreground],
+  ],
+];
+const selectedY = top + line * lines.length;
+const cursorY = selectedY + line;
+const swatchY = cursorY + line - 6;
+const swatch = (width - 2 * pad) / 16;
+const height = swatchY + 2 * swatch + pad;
+---
+
+<svg
+  class="theme-preview"
+  viewBox={`0 0 ${width} ${height}`}
+  role="img"
+  aria-labelledby={titleId}
+  font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+  font-size="14"
+>
+  <title id={titleId}>A terminal in the {theme.name} theme</title>
+  <rect width={width} height={height} rx="8" fill={theme.background}></rect>
+  {
+    lines.map((segments, index) => (
+      <text x={pad} y={top + index * line} xml:space="preserve">
+        {segments.map(([text, colour]) => (
+          <tspan fill={colour}>{text}</tspan>
+        ))}
+      </text>
+    ))
+  }
+  <rect
+    x={pad - 2}
+    y={selectedY - 15}
+    width={charWidth * 21 + 4}
+    height={line - 2}
+    fill={theme.selection_bg}></rect>
+  <text x={pad} y={selectedY} fill={theme.selection_fg} xml:space="preserve">$ echo "selected"</text
+  >
+  <text x={pad} y={cursorY} fill={theme.foreground}>$</text>
+  <rect
+    x={pad + charWidth * 2}
+    y={cursorY - 15}
+    width={charWidth}
+    height={line - 2}
+    fill={theme.cursor}></rect>
+  <text x={pad + charWidth * 2} y={cursorY} fill={theme.cursor_text}>_</text>
+  {
+    theme.ansi.map((colour, index) => (
+      <rect
+        x={pad + (index % 8) * swatch * 2}
+        y={swatchY + Math.floor(index / 8) * swatch}
+        width={swatch * 2}
+        height={swatch}
+        fill={colour}
+      />
+    ))
+  }
+</svg>
+
+<style lang="scss">
+  .theme-preview {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

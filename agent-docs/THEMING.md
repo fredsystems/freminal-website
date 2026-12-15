@@ -83,7 +83,9 @@ Never edit a value in `_flavors.scss`; change the mapping in `_theme.scss`.
 ## Semantic tokens
 
 Components use only the semantic custom properties, never a palette colour or
-a hex value, so both themes stay correct by construction.
+a hex value, so both themes stay correct by construction. The single
+exception is freminal's own theme palettes on the themes reference, which are
+data drawn as pictures; see "Markdown" in `ARCHITECTURE.md`.
 
 ### Surfaces
 

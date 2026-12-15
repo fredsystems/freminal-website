@@ -85,3 +85,51 @@ test.describe("configuration reference", () => {
     ).toHaveAttribute("href", "/nightly/docs/keybindings/");
   });
 });
+
+test.describe("themes", () => {
+  const themes = fixture("stable/themes.json") as Array<{
+    slug: string;
+    name: string;
+    default: boolean;
+    background: string;
+    ansi: string[];
+  }>;
+
+  test("draws every theme from its palette, with no inline styles", async ({ page }) => {
+    await page.goto("/docs/themes");
+
+    await expect(page.locator("main h2")).toHaveCount(themes.length);
+    for (const theme of themes) {
+      const preview = page.locator(`#${theme.slug} svg`);
+      await expect(preview).toHaveAccessibleName(`A terminal in the ${theme.name} theme`);
+      await expect(preview.locator("rect").first()).toHaveAttribute("fill", theme.background);
+      for (const colour of theme.ansi) {
+        await expect(preview.locator(`rect[fill="${colour}"]`).first()).toBeAttached();
+      }
+    }
+    await expect(page.locator("main [style]")).toHaveCount(0);
+  });
+
+  test("marks the default theme", async ({ page }) => {
+    const theme = themes.find((t) => t.default);
+    await page.goto("/docs/themes");
+
+    await expect(page.locator(`#${theme?.slug} h2`)).toContainText("Default");
+  });
+});
+
+test.describe("command line", () => {
+  const cli = fixture("stable/cli.json") as { args: unknown[] };
+
+  test("lists every argument with its signature", async ({ page }) => {
+    await page.goto("/docs/cli");
+
+    await expect(page.locator("main pre")).toHaveText("freminal [OPTIONS] [COMMAND]...");
+    await expect(page.locator(".arg")).toHaveCount(cli.args.length);
+    await expect(page.locator("#arg-shell")).toHaveText("--shell <SHELL>");
+    await expect(page.locator("#arg-e")).toHaveText("-e <COMMAND>");
+    await expect(page.locator("#arg-write-logs-to-file").locator("xpath=..")).toContainText(
+      "Accepts: true, false",
+    );
+  });
+});
