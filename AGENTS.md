@@ -24,13 +24,15 @@ content. See `agent-docs/ARCHITECTURE.md`.
 | `agent-docs/THEMING.md`      | Catppuccin themes, tokens, the toggle, the CSP hash       |
 | `agent-docs/TESTING.md`      | Test strategy and what must be tested                     |
 | `freminal-data/README.md`    | The synced data directory (never edited by hand)          |
+| `freminal-data-sync` skill   | Re-running, rolling back and debugging the data sync      |
 
 ## Non-negotiable constraints
 
 ### Never edit `freminal-data/` by hand
 
 Its contents are written only by the data sync workflow and must match the
-bundle hash recorded in its lock files. A wrong fact on the site is fixed in
+bundle hash recorded in its lock files. To re-sync or roll back a channel, run
+the workflow; the `freminal-data-sync` skill has the procedure. A wrong fact on the site is fixed in
 the freminal repository, in the same pull request as the code it describes.
 
 The build reads `freminal-data/` unless `FREMINAL_DATA_DIR` points elsewhere;
@@ -143,7 +145,9 @@ freminal-website/
 ├── e2e/                 Playwright specs and the test server
 ├── test/fixtures/       A real site-data bundle the tests render
 ├── public/              Favicon, OpenGraph image, search.js (site search)
-├── scripts/             generate-og-image.sh (regenerates public/og-image.png)
+├── scripts/             generate-og-image.sh (regenerates public/og-image.png);
+│                        sync/, the data sync's tested logic
+├── .opencode/skills/    freminal-data-sync (the sync's procedures)
 ├── agent-docs/          Reference documentation
 ├── Dockerfile           node:26-alpine build, nginx-unprivileged serve
 ├── nginx.conf           Routing, caching, security headers, the CSP
@@ -155,8 +159,10 @@ freminal-website/
 `ci.yaml` runs pre-commit, the type, lint and unit checks, the end-to-end
 suite (in the `e2e` dev shell) and an image build on every pull request. Its
 `CI Success` job is the single required check; a new job must be added to its
-`needs`. `deploy.yaml` publishes the image from `main`; `update-flakes.yaml`
-is dispatched by the fleet scheduler. See `agent-docs/ARCHITECTURE.md`.
+`needs`. `deploy.yaml` publishes the image from `main`; `sync-data.yaml`
+syncs `freminal-data/` from freminal's releases and pushes it to `main` (see
+the `freminal-data-sync` skill); `update-flakes.yaml` is dispatched by the
+fleet scheduler. See `agent-docs/ARCHITECTURE.md`.
 
 ## Git
 

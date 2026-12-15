@@ -26,15 +26,25 @@ is wrong about freminal, the fix is in freminal; the next sync brings it here.
    `site-data` bundle (JSON and markdown). Release and nightly builds attach
    it to the GitHub release as `site-data.tar.gz`, alongside `SHA256SUMS`.
 2. freminal then sends a `repository_dispatch` to this repository.
-3. The data sync workflow (`sync-data.yaml`) downloads the bundle, verifies its
-   SHA-256 against the dispatch payload and the release's `SHA256SUMS`, and
-   replaces `freminal-data/stable/` or `freminal-data/nightly/`. It writes
-   `freminal-data/<channel>.lock.json` with the tag, commit and hash, and
-   commits to `main` as the sync GitHub App. A daily run of the same workflow
-   catches a missed dispatch.
-4. That push triggers `deploy.yaml`, which builds and publishes a new image.
+3. The data sync workflow (`sync-data.yaml`) runs `scripts/sync/main.ts`,
+   which picks the release (the dispatched one, or the channel's newest with
+   a bundle), checks the bundle's SHA-256 against the release's `SHA256SUMS`
+   and the dispatch payload, refuses any archive entry that is not a file or
+   directory under `site-data/`, checks the manifest's schema version,
+   channel and tag, and replaces `freminal-data/stable/` or
+   `freminal-data/nightly/`. It writes `freminal-data/<channel>.lock.json`
+   (`{commit, sha256, tag}`); a run whose release and hash match the lock
+   does nothing.
+4. The workflow builds the site with the new data (a failure commits
+   nothing), commits each channel as the sync GitHub App
+   (`data: sync <channel> <tag>`), rebases onto `main` and pushes with the
+   App's token. A daily run of the same workflow catches a missed dispatch,
+   and a manual run re-syncs a channel or rolls it back to an older tag.
+5. That push triggers `deploy.yaml`, which builds and publishes a new image.
 
-The sync workflow is not in the repository yet; until it lands,
+The sync's logic is in `scripts/sync/` with unit tests; the procedures
+(re-running, rolling back, reading a failure) are in the `freminal-data-sync`
+skill (`.opencode/skills/`). Before the first release with a bundle,
 `freminal-data/` holds only its README. Nothing under it is ever edited by
 hand, and the pre-commit fixers exclude the synced files so their bytes match
 the recorded hash.
@@ -296,6 +306,11 @@ request rather than the deploy.
 `deploy.yaml` runs on every push to `main` (and by `workflow_dispatch`): it
 pushes the image to GHCR as `latest` and the full commit SHA, with an SBOM,
 provenance and a signed attestation.
+
+`sync-data.yaml` is the data sync described in "How the data arrives". Its
+`GITHUB_TOKEN` is read-only; it pushes with a token minted from the sync App
+(`SITE_SYNC_CLIENT_ID`, `SITE_SYNC_APP_PRIVATE_KEY`), only when a channel
+changed, so runs with nothing to sync need no App.
 
 `update-flakes.yaml` updates the flake inputs, one pull request per root input
 with automerge, through `fredsystems/flake-update-action`. It has only
