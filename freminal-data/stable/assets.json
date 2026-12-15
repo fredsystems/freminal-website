@@ -1,0 +1,74 @@
+[
+  {
+    "name": "freminal-0.13.2-linux-amd64",
+    "sha256": "c4b2ae612ef18a6a678bb4c944e958d6687bb834ec6308bc99a508680c2f37bf",
+    "size": 55302872,
+    "url": "https://github.com/fredsystems/freminal/releases/download/v0.13.2/freminal-0.13.2-linux-amd64"
+  },
+  {
+    "name": "freminal-0.13.2-linux-amd64.AppImage",
+    "sha256": "8d41806201dc45b08daf7bde3ef3a6c4954d8a0213e2dde7c8cb5305501d37f9",
+    "size": 28285432,
+    "url": "https://github.com/fredsystems/freminal/releases/download/v0.13.2/freminal-0.13.2-linux-amd64.AppImage"
+  },
+  {
+    "name": "freminal-0.13.2-linux-amd64.deb",
+    "sha256": "cf26b4dc12d74d6b78582cf89f102480be88b03b1aa76a9ecb5dc862b6ad04c1",
+    "size": 21010234,
+    "url": "https://github.com/fredsystems/freminal/releases/download/v0.13.2/freminal-0.13.2-linux-amd64.deb"
+  },
+  {
+    "name": "freminal-0.13.2-linux-amd64.rpm",
+    "sha256": "a1d5784e9ebcd4c111d858328a29bfb83d891c8a1a6c329aa0a5bbb5f021bf60",
+    "size": 21020521,
+    "url": "https://github.com/fredsystems/freminal/releases/download/v0.13.2/freminal-0.13.2-linux-amd64.rpm"
+  },
+  {
+    "name": "freminal-0.13.2-linux-arm64",
+    "sha256": "a1181c7679f6296c30374369a61347e8d22523aabefb15379b4fecd68c5b6df6",
+    "size": 53265440,
+    "url": "https://github.com/fredsystems/freminal/releases/download/v0.13.2/freminal-0.13.2-linux-arm64"
+  },
+  {
+    "name": "freminal-0.13.2-linux-arm64.AppImage",
+    "sha256": "894b470bc7bf8c03816008b7cf36222aa77e745cf3ac635126178828553385be",
+    "size": 28359176,
+    "url": "https://github.com/fredsystems/freminal/releases/download/v0.13.2/freminal-0.13.2-linux-arm64.AppImage"
+  },
+  {
+    "name": "freminal-0.13.2-linux-arm64.deb",
+    "sha256": "7406e9448cc64ec1d222c2fc25ca96f8f187a8743c446e986bd4ff8dbc0f5c51",
+    "size": 20759568,
+    "url": "https://github.com/fredsystems/freminal/releases/download/v0.13.2/freminal-0.13.2-linux-arm64.deb"
+  },
+  {
+    "name": "freminal-0.13.2-linux-arm64.rpm",
+    "sha256": "f6fa5dd093181c12448db6d2feb058c3235c635a7962044c2cb4e30aaae6fda2",
+    "size": 20777162,
+    "url": "https://github.com/fredsystems/freminal/releases/download/v0.13.2/freminal-0.13.2-linux-arm64.rpm"
+  },
+  {
+    "name": "freminal-0.13.2-macos-arm64",
+    "sha256": "9069b7a2b2bf112b90f213bd5a89d4375c10f46f815d8e4618822aecec3ee83c",
+    "size": 44342896,
+    "url": "https://github.com/fredsystems/freminal/releases/download/v0.13.2/freminal-0.13.2-macos-arm64"
+  },
+  {
+    "name": "freminal-0.13.2-macos-arm64.app.zip",
+    "sha256": "bad2da61dfd1d2286734022840b7839f632d51229064c690eaa0d03fcac734a9",
+    "size": 24279604,
+    "url": "https://github.com/fredsystems/freminal/releases/download/v0.13.2/freminal-0.13.2-macos-arm64.app.zip"
+  },
+  {
+    "name": "freminal-0.13.2-windows-amd64.exe",
+    "sha256": "83396aaf8a3e0544fd4a28ccf7965f2ab2982a8b0248bd67bfe4e737cde54f47",
+    "size": 41549312,
+    "url": "https://github.com/fredsystems/freminal/releases/download/v0.13.2/freminal-0.13.2-windows-amd64.exe"
+  },
+  {
+    "name": "freminal.ti",
+    "sha256": "fbc30f4e3095e9da3420c380e08708b18968c36669080e821bdcc6baf7781d45",
+    "size": 7423,
+    "url": "https://github.com/fredsystems/freminal/releases/download/v0.13.2/freminal.ti"
+  }
+]

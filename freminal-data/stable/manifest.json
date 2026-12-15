@@ -1,0 +1,8 @@
+{
+  "channel": "stable",
+  "commit": "81860350d91454a4a73407691cb33d219e290a96",
+  "commit_date": "2026-12-15T12:42:16Z",
+  "schema_version": 1,
+  "tag": "v0.13.2",
+  "version": "0.13.2"
+}

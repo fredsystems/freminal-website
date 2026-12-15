@@ -1,0 +1,3630 @@
+{
+  "released": [
+    {
+      "date": "2026-12-15",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "selection",
+          "details": "Hold Shift while selecting or middle-clicking to use PRIMARY even when a running program has\nturned on mouse reporting. New `[selection]` config options `primary_on_select` and\n`middle_click_paste` (both on by default) control this; the feature is inert on macOS and\nWindows, where PRIMARY does not exist.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [
+            "linux"
+          ],
+          "prs": [
+            622
+          ],
+          "summary": "Finishing a text selection now publishes it as the PRIMARY selection, and a middle click pastes it, as other Linux terminals do."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": "`SHA256SUMS` lists the SHA-256 of every other file attached to the release; check a download\nwith `sha256sum --check --ignore-missing SHA256SUMS`. `site-data.tar.gz` holds the\nconfiguration, command-line, keybinding, theme, changelog and escape-sequence reference as JSON,\nthe data the project website is built from.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Releases and nightly builds include a `SHA256SUMS` file for verifying downloads and a `site-data.tar.gz` bundle of the reference data."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            625
+          ],
+          "summary": "A new Reset Terminal action (Ctrl+Shift+Delete, or the Edit menu) resets the focused pane to power-on defaults."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": "Dragging a tab now works like a browser: the tab floats with the pointer and its neighbors\nslide aside to make room.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            625
+          ],
+          "summary": "Tabs now size dynamically within a bounded width, long titles ellipsize with the full name on hover, and tabs that don't fit go into an overflow dropdown."
+        },
+        {
+          "advisories": [],
+          "area": "clipboard",
+          "details": "On Wayland this uses a single connection shared across windows instead of one worker per window,\nand serves another application's paste request even while freminal is otherwise idle. An OSC 52\nread reply is sent when the asynchronous read completes, so it can arrive after a later query's\nreply. On Linux, clipboard and PRIMARY copies are now kept separately per keyboard seat, and\npasting into a Settings text field always lands in the field that was clicked, not whichever\nfield last had focus.\n",
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            622
+          ],
+          "summary": "Copy, paste and OSC 52 clipboard access are now handled directly by freminal on every platform instead of relying on the GUI toolkit's clipboard."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": "The menu bar and tab bar fonts are now reused across a size change instead of rescanning every\ninstalled font file.\n",
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            622
+          ],
+          "summary": "Changing the font size no longer pauses for about 230 ms while the menu and tab bar fonts reload."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": "On the measured laptop, a full-screen reshape dropped from 2.28 ms to 0.97 ms.\n",
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            622
+          ],
+          "summary": "A frame that reshapes most of the screen is now about 2.4x faster on slow CPUs."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "Measured on the desktop at matched output rates, freminal used 70-94 ms less CPU per million\nlines than both peers.\n",
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            622,
+            625
+          ],
+          "summary": "At matched output rates, freminal now uses less CPU per line than 0.13.1, and less than WezTerm and Ghostty."
+        },
+        {
+          "advisories": [],
+          "area": "scrollback",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            622
+          ],
+          "summary": "Resizing the terminal narrower no longer leaves the cursor in scrollback, where later output could land in history instead of on screen."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "DECID (`ESC Z`, or `0x9A` with 8-bit controls on) is answered like Primary Device Attributes in ANSI mode, as in xterm."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            622
+          ],
+          "summary": "Applying a font change from the Settings window no longer leaves the terminal grid blank until the mouse enters the window."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": "Quit, which closes only its own window, is still guarded like any other window close.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Setting `[close_guard] guard_app_quit = false` now lets Quit All close every window without asking about running commands."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "The Home Manager module accepts every bell mode, including `audio` and `both`, and the `on_command_finished` bell option."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": "`programs.freminal.settings.scrollback.limit` now defaults to `null`, which leaves the key out of\nthe generated `config.toml`. Set it to keep a specific limit.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "The Home Manager module no longer pins the scrollback limit to 4000 lines; an unset limit now uses freminal's default of 10000."
+        },
+        {
+          "advisories": [],
+          "area": "themes",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Panes opened from a saved layout use the dark theme when the theme mode is `auto` and the system is in dark mode, instead of always starting light."
+        },
+        {
+          "advisories": [],
+          "area": "layouts",
+          "details": "With `monitor` set, `position` is relative to that monitor's top-left corner, and a window with\nno `position` is centred on it. Without `monitor`, `position` is absolute as before. An unknown\nmonitor index is logged and ignored. Wayland compositors place windows themselves, so the key\nhas no effect there.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "A layout window's `monitor` key now places the window on that monitor instead of being ignored."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            625
+          ],
+          "summary": "The Settings font picker now lists Nerd Fonts whose icon glyphs are wider than their letters, such as the bundled CaskaydiaCove Nerd Font variants."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "`CSI 20 t` now reports the icon name rather than the window title, and `CSI 22 ; Ps t` /\n`CSI 23 ; Ps t` save and restore the icon name and the title separately according to `Ps`\n(0 both, 1 icon name, 2 title).\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "OSC 1 now sets only the icon name and no longer replaces the window and tab title; OSC 0 sets both, as in xterm."
+        },
+        {
+          "advisories": [],
+          "area": "scrollback",
+          "details": "A resize that drops old blank rows no longer drops a row still needed by an image placement\nanchored to it.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            625,
+            627
+          ],
+          "summary": "A view scrolled back into history now keeps its place when the window is resized, instead of jumping to a different point in the scrollback."
+        },
+        {
+          "advisories": [],
+          "area": "config",
+          "details": "A reload reads the same files, in the same order, as startup: the `--config` file when one was\ngiven, otherwise the system config, the user config and the file named by `FREMINAL_CONFIG`.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Reload Config works whenever a config file was loaded, not only when freminal was started with `--config`."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            625
+          ],
+          "summary": "Backspace, cursor-back and reverse wraparound (DEC modes 45 and 1045) now match xterm's behavior, including VT52 mode and left/right margins."
+        },
+        {
+          "advisories": [],
+          "area": "shell-integration",
+          "details": "When shell integration marks a command as finished, freminal now turns off the input-reporting\nmodes a dead program may have left on. Controlled by the new `reset_input_modes_on_command_end`\nsetting under `[shell_integration]`, on by default.\n",
+          "issues": [
+            617
+          ],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            625
+          ],
+          "summary": "A program that dies, crashes or disconnects while mouse, focus or kitty-keyboard reporting is on no longer leaves the shell printing garbage at the prompt."
+        },
+        {
+          "advisories": [],
+          "area": "layouts",
+          "details": "The Settings picker now saves the layout's file name. A `[startup] layout` value that matches a\nlayout's display name, as the picker used to save, still loads.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "A default layout chosen in Settings now loads at startup."
+        },
+        {
+          "advisories": [],
+          "area": "themes",
+          "details": "The scheme is the `[theme] mode` setting, or the operating system's preference when the mode\nis `auto`. `CSI ? 996 n` previously always answered light (`CSI ? 997 ; 2 n`), whatever the\ntheme. `CSI ? 2031 h` now enables a `CSI ? 997 ; Ps n` report (1 for dark, 2 for light) each\ntime the scheme changes, and `CSI ? 2031 l` disables it, as in contour, kitty and Ghostty.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Applications that ask for dark/light notifications (`?2031`) are now told when the color scheme changes, and `CSI ? 996 n` reports the real scheme."
+        },
+        {
+          "advisories": [],
+          "area": "mouse",
+          "details": "Reports use the default `CSI M` format with each coordinate written as a UTF-8 character, which\nreaches column and row 2015. Positions below 95 are byte-for-byte the same as the default\nencoding.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Programs that turn on UTF-8 mouse mode (`?1005`) now receive xterm's UTF-8 mouse reports instead of SGR-format ones."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "The resize is a window operation, so it is refused unless `allow_window_ops` is on under\n`[security]`, like the other resize requests. An omitted window-operation parameter now reads as\n0, as in xterm, so `CSI 22 ; t` saves both the icon name and the title. Restoring from an empty\ntitle stack (`CSI 23 t`) now leaves the title unchanged instead of clearing it. In `CSI 4 t` and\n`CSI 8 t` an omitted height or width keeps the current size and 0 uses the display's, and\n`CSI 4 ; height ; width t` no longer swaps the two. `CSI 4 t` sizes are physical pixels, matching\nthe `CSI 14 ; 2 t` report, so the window is no longer off by the scale factor on scaled displays.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "`CSI 24 t` and above resize the window to that many lines, as in xterm, instead of clearing the window title."
+        },
+        {
+          "advisories": [],
+          "area": "mouse",
+          "details": "Positions the default format cannot represent are reported with xterm's out-of-range marker,\na zero byte, rather than being wrapped to columns near the left edge or clamped to the last\ncolumn. Dragging across those positions sends one report, not one per cell.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Mouse clicks past column or row 223 in the default mouse reporting format now match xterm instead of being reported at a wrong position."
+        },
+        {
+          "advisories": [],
+          "area": "clipboard",
+          "details": null,
+          "issues": [],
+          "kind": "security",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            630
+          ],
+          "summary": "An OSC 52 clipboard write that expands past the 1 MiB cap when converted to text is now dropped, like any other oversized write."
+        }
+      ],
+      "highlights": "freminal now handles the clipboard itself on every platform, and on Linux finishing a selection\npublishes it as the PRIMARY selection, pasted with a middle click. Tabs size dynamically with an\noverflow menu, a new Reset Terminal action recovers a pane a program left in a bad state, and\nfull redraws, font changes and heavy output are all faster: at matched output rates freminal now\nuses less CPU per line than WezTerm and Ghostty. This release also fixes a long list of xterm\ncompatibility, layout and Home Manager issues, and is the first to publish `SHA256SUMS` and the\nreference data behind the freminal.com website.\n",
+      "version": "0.13.2"
+    },
+    {
+      "date": "2026-12-10",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "Text width and grapheme clustering now follow kitty's text-sizing specification for emoji, ZWJ sequences and combining marks."
+        },
+        {
+          "advisories": [],
+          "area": "graphics",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "Graphics commands now return the typed success and error responses the kitty protocol specifies instead of being silently accepted or ignored."
+        },
+        {
+          "advisories": [],
+          "area": "graphics",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "Graphics image ids, data transmission and animation frames are now tracked and limited as the kitty protocol specifies, including the full delete (`d=`) family."
+        },
+        {
+          "advisories": [],
+          "area": "graphics",
+          "details": "Relative placements follow their parent and are deleted along with it. Placements survive text\nedits, scrolling and most erase sequences; only a full erase, a terminal reset or leaving the\nalternate screen removes them.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "Image placements now follow kitty's placement model: anchored to a row, layered below or above text, with Unicode placeholder support."
+        },
+        {
+          "advisories": [],
+          "area": "keyboard",
+          "details": "With NumLock on, the keypad types digits even while an application has enabled the application\nkeypad, matching xterm. Alt combined with a non-ASCII key on a non-US layout now matches kitty\n(for example Alt+c on a Russian layout sends ESC c).\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "Key encoding was rewritten to match the kitty keyboard specification, covering every progressive-enhancement flag, legacy mode, modifyOtherKeys and VT52."
+        },
+        {
+          "advisories": [],
+          "area": "keyboard",
+          "details": "This matches applications such as vim's visual-block mode and readline's quoted-insert, which\nuse Ctrl+V themselves. It applies on Linux and Windows; the keyboard's dedicated Paste key and,\non macOS, Cmd+V still paste directly.\n",
+          "issues": [],
+          "kind": "changed",
+          "migration": "If you relied on Ctrl+V to paste, use Ctrl+Shift+V (configurable as `paste` under\n`[keybindings]`), or rebind `paste` back to Ctrl+V in `config.toml`.\n",
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "A lone Ctrl+V is no longer a paste shortcut and now reaches the running program; paste with Ctrl+Shift+V instead."
+        },
+        {
+          "advisories": [],
+          "area": "keyboard",
+          "details": "Set `macos_option_as_alt` under `[keyboard]` to `\"none\"` (default), `\"left\"`, `\"right\"` or\n`\"both\"`. Shift still applies, and Ctrl+Option and Cmd+Option are unaffected. An Option key\nacting as Alt can no longer compose characters or dead keys.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [
+            "macos"
+          ],
+          "prs": [
+            604
+          ],
+          "summary": "macOS gains a configurable Option-as-Alt setting that lets either or both Option keys send Alt-prefixed sequences instead of composing characters."
+        },
+        {
+          "advisories": [],
+          "area": "cli",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            594
+          ],
+          "summary": "A new `-e COMMAND...` form, the one application launchers and desktop entries use, is now accepted as an alternative to passing the command directly."
+        },
+        {
+          "advisories": [],
+          "area": "cli",
+          "details": "Without the flag, a command still starts in the directory freminal was launched from, and a\nplain shell starts in your home directory as before.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            595
+          ],
+          "summary": "A new `--working-directory <DIR>` flag sets the directory the first tab starts in, and the desktop entry advertises it to launchers that pass a start directory."
+        },
+        {
+          "advisories": [],
+          "area": "cli",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "A new `--app-id <ID>` flag sets the Wayland app id and X11 WM_CLASS of every window, for compositor rules and taskbar grouping."
+        },
+        {
+          "advisories": [],
+          "area": "cli",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "A new `--hold` flag keeps the first pane open after its program exits, showing a dim exit-status line until any key or paste closes it."
+        },
+        {
+          "advisories": [],
+          "area": "cli",
+          "details": null,
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "A command given on the command line now runs only in the first pane, and also skips a configured startup layout."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "Steady-load CPU use drops 4-20% with 31-68% fewer wakeups across common workloads: idle, system monitors, paging and sustained output."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "On a 144 Hz monitor, an output flood now presents about 144 frames per second instead of about 60, at the same CPU."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": "The idle scrollback-compaction tick now also only runs when scrollback actually changed.\n",
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "A hidden pane producing plain output no longer triggers a repaint, cutting background-tab cost."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "Text shaping now reuses unchanged lines instead of re-shaping every frame, and the glyph cache has a size cap."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [
+            592
+          ],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "With the smooth cursor trail on, a fast cursor glide no longer leaves stale cursor blocks behind."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [
+            570
+          ],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "A number of display changes that previously required an extra interaction to repaint now redraw promptly, including the zoom menu and Ctrl+scroll wheel zoom."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "Terminal replies and other output are no longer delayed while a window is minimized, unmapped or otherwise hidden."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "Switching to a tab for the first time no longer shows a brief flash at the wrong size; hidden tabs are now kept at their real size continuously."
+        },
+        {
+          "advisories": [],
+          "area": "selection",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "A text selection, the last click target and a pending context menu now stay on the correct text after a width-changing reflow, including in hidden tabs."
+        },
+        {
+          "advisories": [],
+          "area": "selection",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            604
+          ],
+          "summary": "Copying a selection that spans a soft-wrapped line now produces one line instead of an extra line break; only hard line ends become newlines."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": "Discovered fallback fonts and their glyph cache are now kept across a size or DPI change instead\nof being rediscovered from disk on the next uncovered character.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            608
+          ],
+          "summary": "Zooming the font size or changing the display's DPI no longer causes a multi-hundred-millisecond stall on the next frame."
+        }
+      ],
+      "highlights": "This release brings kitty protocol conformance across the board: Unicode width and grapheme\nsegmentation, the graphics protocol's responses and limits, a full placement model with\nz-layers and relative placements, and a native keyboard encoder. macOS gains a configurable\nOption-as-Alt setting, command-line launcher support grows `-e`, `--working-directory`,\n`--app-id` and `--hold`, and a steady-load CPU and repaint pass cuts idle and background cost\nacross every platform.\n",
+      "version": "0.13.1"
+    },
+    {
+      "date": "2026-11-21",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": "`[cursor] unfocused_style` can make it the old solid style or hidden instead (`hollow`,\n`unchanged` or `hidden`), with a live preview in Settings. An unfocused cursor no longer blinks.\n",
+          "issues": [
+            531
+          ],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            535
+          ],
+          "summary": "A pane without keyboard focus (an inactive split, or any pane of an unfocused window) now draws a steady hollow cursor instead of hiding it."
+        },
+        {
+          "advisories": [],
+          "area": "mouse",
+          "details": "Covers the spec's 30 CSS pointer-shape names plus kitty's legacy aliases. `none`,\n`context-menu` and `all-scroll` are not accepted, since they are outside the spec's name table.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            586
+          ],
+          "summary": "Full kitty pointer-shape protocol support (OSC 22): set, push, pop and query the mouse cursor shape, per screen."
+        },
+        {
+          "advisories": [],
+          "area": "notifications",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            555
+          ],
+          "summary": "A new osc99_filters setting drops kitty desktop notifications (OSC 99) matching a title, body, application name or type pattern."
+        },
+        {
+          "advisories": [],
+          "area": "shell-integration",
+          "details": "Disable with `sudo_preserve_terminfo = false` if your sudoers policy forbids preserving the\nenvironment.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            588
+          ],
+          "summary": "The bash, zsh and fish integrations now make sudo keep TERMINFO by default, so programs run under sudo still find freminal's terminfo entry."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [
+            "linux"
+          ],
+          "prs": [
+            588
+          ],
+          "summary": "A terminfo entry for freminal can now be installed system-wide via the .deb and .rpm packages, a new flake terminfo package, and a NixOS module option."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            539
+          ],
+          "summary": "Color escape sequences (OSC 4/10/11/12/17/19, SGR 38/48/58) now accept named CSS/X11 colors, 12-bit color specs, and the CSS oklch() and lab() functions."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "The matching terminfo entry is bundled and installed automatically, so this works locally with\nnothing extra to install. On Windows the default is unchanged (xterm-256color).\n",
+          "issues": [],
+          "kind": "changed",
+          "migration": "On a host without the xterm-freminal entry, such as a server reached over ssh, programs may\nreport an unknown terminal type. Either install the entry there (every release attaches\n`freminal.ti`; from inside a pane, `infocmp -x xterm-freminal | ssh HOST -- tic -x -`), or set\n`[shell] term = \"xterm-256color\"` in config.toml.\n",
+          "platforms": [],
+          "prs": [
+            588
+          ],
+          "summary": "Programs run in a pane now see TERM=xterm-freminal by default instead of xterm-256color, so they can use freminal's real terminal capabilities."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "For example, kitty's unscroll and DECSTBM written with a `$` intermediate used to run as other\ncommands; they are now recognized and ignored. Bare `CSI Ps q` (DECLL) no longer changes the\ncursor style; DECSCUSR requires its space intermediate, matching xterm.\n",
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            535
+          ],
+          "summary": "CSI escape sequences are now dispatched by their exact prefix and intermediate bytes, so unimplemented ones are ignored instead of running the wrong command."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            539
+          ],
+          "summary": "Colors set by escape sequences now apply live: a palette or theme change recolors text already on screen instead of only new output."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            537
+          ],
+          "summary": "Switching to and from the alternate screen (used by full-screen programs such as vim and less) now preserves per-screen cursor and keyboard state correctly."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            587
+          ],
+          "summary": "SGR 21 is now double underline instead of turning off bold, matching xterm and kitty; SGR 221 and 222 reset bold or faint independently."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            587
+          ],
+          "summary": "Clearing or erasing cells no longer carries over the foreground color, bold, underline or a hyperlink onto the blanked cells, matching xterm."
+        },
+        {
+          "advisories": [],
+          "area": "notifications",
+          "details": "On Linux/BSD they share the same D-Bus connection as kitty notifications, now capped at 16\nin flight; the icon is sent through a smaller image path and text is escaped only when the\ndesktop supports it. On Windows an error notification is now an ordinary toast instead of a\npersistent one.\n",
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            575,
+            576
+          ],
+          "summary": "System notifications (OSC 9/777, command-finished alerts, the Settings test button) now go through one native backend per platform."
+        },
+        {
+          "advisories": [],
+          "area": "windows",
+          "details": "Buttons and the drag area are unaffected; KDE and X11 are unaffected.",
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [
+            "linux"
+          ],
+          "prs": [
+            574
+          ],
+          "summary": "On Wayland compositors that require client-side window decorations, such as GNOME, the window titlebar no longer shows the title text."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "Roughly 25% faster SGR-heavy parsing and roughly 15% faster plain-text parsing in isolated measurements.",
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            535
+          ],
+          "summary": "Parsing escape sequences uses much less memory per sequence and is noticeably faster, especially for color-heavy output."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            539
+          ],
+          "summary": "Parsing and building a frame are 10-18% faster after the color-handling rework."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": null,
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            574
+          ],
+          "summary": "Text shaping is faster, by as much as 40% on cached, previously-shaped text."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            574
+          ],
+          "summary": "Toast notification text no longer sometimes inherits the terminal's ligature setting; it always renders without ligatures."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            589
+          ],
+          "summary": "Character-set switching (G0-G3, locking and single shifts) is now modeled correctly end to end, including save/restore and reset."
+        },
+        {
+          "advisories": [],
+          "area": "keyboard",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            589
+          ],
+          "summary": "Alt-modified keys now send a consistent escape sequence, and mouse reports are no longer occasionally mistaken for key presses."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            589
+          ],
+          "summary": "The cursor's pending line-wrap state and position now survive save/restore, resize, and switching to and from the alternate screen correctly."
+        },
+        {
+          "advisories": [],
+          "area": "graphics",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            589
+          ],
+          "summary": "Sixel images drawn with origin mode set now draw at the correct position instead of scrolling the screen unexpectedly."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            537
+          ],
+          "summary": "Terminal replies to cursor, mode and capability queries are now always sent in the correct order and framing, including when forwarded through tmux."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            537
+          ],
+          "summary": "Querying certain terminal modes (line feed/new line, insert mode, and others) no longer silently changes the mode it asked about."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            539
+          ],
+          "summary": "An incomplete SGR color sequence (a bare 38, 48 or 58) is now ignored instead of resetting the color, matching other terminals."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            539
+          ],
+          "summary": "The default 256-color palette's extended index 16 is now pure black, matching xterm, instead of a different shade."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            539
+          ],
+          "summary": "Toggling reverse-video mode now redraws the pane immediately instead of waiting for further output."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            587
+          ],
+          "summary": "Dotted, dashed and curly underlines now keep a consistent pattern across a run of characters and scale correctly with double-width or double-height text."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            587
+          ],
+          "summary": "Inserting or deleting an extremely large number of characters in one sequence no longer corrupts the display."
+        },
+        {
+          "advisories": [],
+          "area": "notifications",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            555
+          ],
+          "summary": "Desktop notifications (OSC 99) now follow the kitty spec for focusing, closing, expiry and chunked updates, and report only what freminal actually supports."
+        },
+        {
+          "advisories": [
+            "GHSA-2746-x3cj-58c7",
+            "GHSA-8f32-mj37-fw6v",
+            "GHSA-w475-m9wf-775r",
+            "GHSA-jh4m-7w5g-j4qg",
+            "GHSA-6cxq-f7hx-92v2"
+          ],
+          "area": "terminal",
+          "details": "Covers the repeat-character sequence, sixel images, the window-title stack, a cursor placed\npast the right margin before a following tab-clear, and the terminal's own reply queue when\nthe foreground program stops reading.\n",
+          "issues": [],
+          "kind": "security",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            572
+          ],
+          "summary": "Several escape sequences that allocated memory or indexed a buffer from attacker-controlled numbers could crash or exhaust memory; all are now bounded."
+        },
+        {
+          "advisories": [
+            "GHSA-4whv-2cx6-772h",
+            "GHSA-8prj-mhmf-xpjg",
+            "GHSA-j533-jhh2-ff2x",
+            "GHSA-3g79-vfp3-q57g"
+          ],
+          "area": "terminal",
+          "details": "The files were chosen by terminal output, not by the person at the keyboard. On Windows, file\ntransmission also accepted network (UNC) paths, which could leak credentials.\n",
+          "issues": [],
+          "kind": "security",
+          "migration": "Direct file and shared-memory transmission in the kitty graphics protocol (t=f, t=t, t=s) is now\nrefused by default. To re-enable it, set `[security] allow_kitty_file_transfer = true` in\nconfig.toml.\n",
+          "platforms": [],
+          "prs": [
+            572
+          ],
+          "summary": "Graphics file and shared-memory transmission (kitty protocol), and the shell-history feature, could read or delete files without consent."
+        },
+        {
+          "advisories": [
+            "GHSA-8836-pm5j-jcp4",
+            "GHSA-jhw2-xjg6-mwhq",
+            "GHSA-v2hw-gcg8-2rfr",
+            "GHSA-67hw-cw29-r66f"
+          ],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "security",
+          "migration": "OSC 52 clipboard writes are now limited to the active pane of the focused window and capped at\n1 MiB, and window operations are refused by default. To restore the old behavior, set\n`[security] allow_clipboard_write = \"all\"` and/or `allow_window_ops = true` in config.toml.\n",
+          "platforms": [],
+          "prs": [
+            572
+          ],
+          "summary": "Background panes or terminal output could silently replace your clipboard, open arbitrary links, resize your window, or set a new tab's starting directory."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "A crafted sequence could also force an unsolicited terminal-version reply into the running\nprogram's input.\n",
+          "issues": [],
+          "kind": "security",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            534
+          ],
+          "summary": "Malformed color escape sequences could crash the terminal, and kitty graphics file transmission could open device files and /proc paths."
+        }
+      ],
+      "highlights": "v0.13.0 opens full kitty protocol compliance with a safety and correctness pass first: a\nconfigurable cursor for unfocused panes, stricter escape-sequence dispatch, consistent\nterminal replies, correct state when switching screens and on reset, a complete color system,\nand conformance fixes to kitty desktop notifications and pointer shapes. It also remediates\nthirteen published security advisories covering memory-exhaustion crashes, unauthorized file\nand shared-memory access, and unauthenticated clipboard, link and window manipulation, with\nnew settings to control each of them. Programs run in a pane now see TERM=xterm-freminal by\ndefault, which is a breaking change for ssh sessions to hosts that don't have that terminfo\nentry. System notifications also move to a native backend per platform.\n",
+      "version": "0.13.0"
+    },
+    {
+      "date": "2026-10-08",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "A soft terminal reset (`CSI ! p`) is also implemented, which clears an in-progress bar. Display\ncan be turned off in config while the reports are still recognized.\n",
+          "issues": [
+            502,
+            507
+          ],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            508,
+            527
+          ],
+          "summary": "A per-pane progress bar shows OSC 9;4 progress reports, as used by package managers and build tools."
+        },
+        {
+          "advisories": [],
+          "area": "windows",
+          "details": null,
+          "issues": [
+            509,
+            512
+          ],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            511,
+            527
+          ],
+          "summary": "A Quit All command (default Ctrl+Shift+Q) closes every open window and quits, saving the full session first."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": "It does not appear for pane-divider drags, only whole-window resizes, and can be turned off in config.",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            450
+          ],
+          "summary": "A transient overlay shows the new column x row size while you drag-resize a window."
+        },
+        {
+          "advisories": [],
+          "area": "notifications",
+          "details": "Each of these is routed independently and can be silenced on its own without affecting error or command-finished notifications.",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            449,
+            450,
+            451,
+            454
+          ],
+          "summary": "In-app toasts now cover freminal's own actions: clipboard copy, layout save/load, recording start/stop, a blocked paste, and a reloaded config."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": null,
+          "issues": [
+            402,
+            431
+          ],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            412,
+            456
+          ],
+          "summary": "Color emoji always render using a bundled font, so emoji look the same regardless of what fonts are installed."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            414
+          ],
+          "summary": "A new `[font] line_height` setting controls row spacing; the default, 1.05, adds a little space between rows (set 1.0 for tighter rows)."
+        },
+        {
+          "advisories": [],
+          "area": "scrollback",
+          "details": "Scrollback rows are now stored compactly and compressed in the background, so the larger default costs roughly the same memory.",
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            389,
+            419
+          ],
+          "summary": "The default scrollback limit rises from 4,000 to 10,000 lines."
+        },
+        {
+          "advisories": [],
+          "area": "config",
+          "details": "The old key still works but logs a startup warning; rename routing_info to routing_osc_text in config.toml when convenient.",
+          "issues": [],
+          "kind": "deprecated",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            449
+          ],
+          "summary": "The routing_info config key is renamed to routing_osc_text."
+        },
+        {
+          "advisories": [],
+          "area": "notifications",
+          "details": null,
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            448,
+            454
+          ],
+          "summary": "Toast notifications are redesigned: an opaque, window-matching fill and accent bar replace the previous glowing, saturated bubbles."
+        },
+        {
+          "advisories": [],
+          "area": "scrollback",
+          "details": "Rows scrolled out of view are stored compactly and compressed in the background. Measured at\nroughly 8-12x smaller than before compaction, and up to about 30-40x smaller once compression\nsettles on typical shell and source output.\n",
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            389,
+            419
+          ],
+          "summary": "Scrollback uses far less memory, especially with the larger default history."
+        },
+        {
+          "advisories": [],
+          "area": "scrollback",
+          "details": "A sustained-output workload dropped from about 429 ms of CPU time per second to about 9 ms per\nsecond, putting freminal at or below WezTerm and Ghostty on the same workload.\n",
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            526
+          ],
+          "summary": "Dropping old scrollback lines under heavy, sustained output no longer slows down as history fills up."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": "Reflowing the full default-sized scrollback on a resize now takes about 26-67 ms, down from roughly 100-190 ms.",
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            532
+          ],
+          "summary": "Resizing a window by dragging no longer backs up behind a queue of intermediate sizes."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": "A workload that previously forced 40-60 full redraws per second now settles to about 2 redraws per second and near-zero CPU, matching the program's own pace.",
+          "issues": [
+            439
+          ],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            442
+          ],
+          "summary": "CPU use drops sharply while a full-screen program (btop, htop, vim, less) is redrawing its own screen."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            503
+          ],
+          "summary": "Rendering repaints only the rows that changed instead of the whole pane."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [
+            435
+          ],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [
+            "linux"
+          ],
+          "prs": [
+            438
+          ],
+          "summary": "A blinking cursor alone no longer triggers a full-screen redraw; only the changed region is repainted."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": "Measured at about 54% faster per shaping call.",
+          "issues": [
+            430
+          ],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            434
+          ],
+          "summary": "Text shaping is faster by caching font and shaping data instead of recomputing it on every call."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": "Box-drawing and block characters also tile cleanly regardless of which font is active.",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            412
+          ],
+          "summary": "Non-default fonts now render at the correct size and vertical position, and align correctly with fallback fonts."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [
+            406
+          ],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            408
+          ],
+          "summary": "The Settings dialog's cursor shape and cursor blink controls now actually change the terminal's cursor."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [
+            401
+          ],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            407
+          ],
+          "summary": "Closing the window that opened Settings no longer leaves the Settings window frozen and unclosable, sometimes blocking quit."
+        },
+        {
+          "advisories": [],
+          "area": "selection",
+          "details": null,
+          "issues": [
+            432,
+            453
+          ],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            444,
+            456
+          ],
+          "summary": "Selection highlighting no longer intermittently loses its background color on the bottom row, and no longer shows a phantom highlight near a pane divider."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            443
+          ],
+          "summary": "A visual bell flash on a newly created pane or tab no longer gets stuck instead of fading out."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            421
+          ],
+          "summary": "Narrowing a window no longer inserts an extra blank line between rows that were reflowed."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [
+            418
+          ],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            426
+          ],
+          "summary": "A plain-text URL that soft-wraps across two or more rows is now detected and clickable as one complete link."
+        },
+        {
+          "advisories": [],
+          "area": "mouse",
+          "details": null,
+          "issues": [
+            510
+          ],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            511
+          ],
+          "summary": "A URL at the very top of a split pane no longer leaves a stuck tooltip that follows the pointer into a neighboring pane."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [
+            452
+          ],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            496,
+            527
+          ],
+          "summary": "Every visual setting in Settings now previews live, and Cancel reverts the preview."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [
+            452
+          ],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            496,
+            527
+          ],
+          "summary": "Settings now has Cancel, Apply and OK: Apply saves and keeps the dialog open, OK saves and closes."
+        },
+        {
+          "advisories": [],
+          "area": "search",
+          "details": null,
+          "issues": [
+            463,
+            492
+          ],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            496
+          ],
+          "summary": "Scrollback search no longer under-highlights matches at the seam between history and the visible screen, and no longer blocks scrolling while open."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [
+            462,
+            493
+          ],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            496
+          ],
+          "summary": "The mouse cursor now shows the correct icon over the command-block gutter, a URL, and a pane divider, and hovers correctly over other chrome."
+        },
+        {
+          "advisories": [],
+          "area": "keyboard",
+          "details": null,
+          "issues": [
+            494
+          ],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            496
+          ],
+          "summary": "Keypad keys no longer report duplicate key events under the kitty keyboard protocol."
+        },
+        {
+          "advisories": [],
+          "area": "selection",
+          "details": null,
+          "issues": [
+            470
+          ],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            496
+          ],
+          "summary": "A text selection is no longer unexpectedly lost right after a full-screen program exits."
+        },
+        {
+          "advisories": [],
+          "area": "mouse",
+          "details": null,
+          "issues": [
+            495
+          ],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            496
+          ],
+          "summary": "Focus-follows-mouse no longer lags roughly half a second before switching the active pane."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [
+            490,
+            491
+          ],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            496
+          ],
+          "summary": "A synchronized-update sequence that skips a frame no longer leaves a stale screen, and very long wrapped lines no longer render one character per row."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [
+            "linux"
+          ],
+          "prs": [
+            525
+          ],
+          "summary": "The AppImage build no longer fails when files have root ownership, so the desktop entry patches correctly."
+        },
+        {
+          "advisories": [],
+          "area": "scrollback",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            526
+          ],
+          "summary": "Selection, search, command-block, and image-placement positions no longer drift when old scrollback lines are evicted."
+        }
+      ],
+      "highlights": "A memory and performance release, not a protocol release. Scrollback rows are stored compactly\nand compressed in the background, so the default history grows from 4,000 to 10,000 lines at\nabout the same memory cost, and dropping old lines under heavy output no longer gets slower as\nhistory fills up. Rendering only redraws what actually changed, resizing by dragging no longer\nbacks up, and a batch of UI bugs (fonts, selection, notifications, settings) are fixed along the\nway. On matched workloads freminal now uses as much or less CPU and GPU than WezTerm and Ghostty.\n",
+      "version": "0.12.0"
+    },
+    {
+      "date": "2026-07-13",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "notifications",
+          "details": "Notifications can be updated or closed by id, assembled from multi-chunk payloads, set to\nauto-expire, and clicking one reports back to the program that sent it. Works once\nnotifications are enabled (`[notifications] enabled = true`); `osc_99` turns off OSC 99 on its\nown.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            382
+          ],
+          "summary": "Desktop notifications now follow kitty's stateful OSC 99 spec, including buttons, icons, sounds, and click-to-activate."
+        },
+        {
+          "advisories": [],
+          "area": "graphics",
+          "details": "Also adds source-rectangle cropping, sub-cell pixel offsets, and storage quotas with eviction,\nclosing most of the gap with kitty's own graphics implementation.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            382
+          ],
+          "summary": "The kitty graphics protocol gains animation, relative parent/child placements, shared-memory and compressed transmission, and correct stacking order."
+        },
+        {
+          "advisories": [],
+          "area": "keyboard",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            382
+          ],
+          "summary": "The kitty keyboard protocol now covers the super modifier, F13-F35, modifier keys as keys, and keypad, media, and Print Screen/Pause/Menu keys."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            383
+          ],
+          "summary": "Reverse video (DECSCNM) now applies per pane and per cell instead of to the whole window, so it no longer affects panes that did not request it."
+        },
+        {
+          "advisories": [],
+          "area": "selection",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            383
+          ],
+          "summary": "Text selection no longer gets stuck or silently releases, including drags that cross a pane boundary or are interrupted mid-drag."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            383
+          ],
+          "summary": "Double-width and double-height line handling and scroll-margin confinement are now applied consistently across wrapping, scrolling, and line feeds."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            384
+          ],
+          "summary": "Restoring a saved layout no longer leaves two tabs sharing the same id, which made renaming one tab affect another at the same time."
+        }
+      ],
+      "highlights": "v0.11.2 brings kitty's stateful desktop notifications (OSC 99), a much more complete kitty\ngraphics protocol and expanded keyboard encoding, plus fixes for per-pane reverse video, stuck\ntext selection, double-width and double-height lines, and a tab-renaming bug. These milestones\nnever shipped as v0.11.0 or v0.11.1 on their own.\n",
+      "version": "0.11.2"
+    },
+    {
+      "date": "2026-06-29",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": null,
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [
+            "linux"
+          ],
+          "prs": [
+            376
+          ],
+          "summary": "The application icon and logo are refreshed to a new Catppuccin Mocha-themed badge."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": "Previous builds only bundled a single icon size; the full icon set is now included in every package.",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [
+            "linux"
+          ],
+          "prs": [
+            376
+          ],
+          "summary": "Linux rpm, deb, and AppImage installs now show the correct icon at every size instead of a generic fallback."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": "The deb package also drops its dependency on a GL library removed from current Debian and Ubuntu releases, in favor of the libraries they actually ship.",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [
+            "linux"
+          ],
+          "prs": [
+            376
+          ],
+          "summary": "A clean rpm install no longer installs successfully and then fails to launch for missing GL, EGL, xkb, or Wayland libraries."
+        }
+      ],
+      "highlights": "v0.10.2 is a Linux packaging patch: the app icon and logo are refreshed, and the rpm, deb, and\nAppImage installers now ship a complete icon set and pull in the libraries they need to launch.\n",
+      "version": "0.10.2"
+    },
+    {
+      "date": "2026-06-28",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "layouts",
+          "details": "Session saves are now atomic (written to a temporary file and renamed into place), so a crash\nor an aggressive reboot mid-write can no longer leave a truncated file. The session also saves\nperiodically in the background, not only on exit.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            365
+          ],
+          "summary": "A blank or corrupted saved session no longer prevents freminal from starting; it falls back to a default shell with a warning instead."
+        }
+      ],
+      "highlights": "v0.10.1 is a reliability patch: a blank or corrupted saved session no longer blocks startup,\nand session state now saves atomically and on a periodic timer so it stays intact and fresh.\n",
+      "version": "0.10.1"
+    },
+    {
+      "date": "2026-06-19",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": null,
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            361
+          ],
+          "summary": "The bundled font changes from MesloLGS to CaskaydiaCove Nerd Font, with ligatures enabled out of the box."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": "A new `[chrome] profile` setting chooses between a \"modern\" (rounded, roomier) and a \"retro\"\n(square, denser) layout; both use the colors of the active theme. Bundled icons replace\nsystem glyphs for chrome actions such as close, recording, and broadcast.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            363
+          ],
+          "summary": "All non-terminal chrome -- the menu bar, tabs, modals, dialogs, and toasts -- now follows the active theme."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            361
+          ],
+          "summary": "Color emoji render at the correct size and transparency instead of oversized, clipped, and fuzzy with a white fringe."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "Previously the cursor could drift by one column per wide character, progressively corrupting the prompt.",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            361
+          ],
+          "summary": "Insert mode and backspace now move the cursor correctly across double-width characters such as emoji."
+        },
+        {
+          "advisories": [],
+          "area": "scrollback",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            362
+          ],
+          "summary": "A resize and reflow bug that could scroll the active prompt into unreachable scrollback, recoverable only with clear, is fixed."
+        }
+      ],
+      "highlights": "This release bundles CaskaydiaCove Nerd Font for ligatures and icon coverage out of the box,\nand restyles all chrome -- the menu bar, tabs, modals, and toast notifications -- to follow the\nactive theme. It also fixes an intermittent resize bug that could strand the live prompt in\nunreachable scrollback.\n",
+      "version": "0.10.0"
+    },
+    {
+      "date": "2026-06-15",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "shell-integration",
+          "details": "Shell integration for bash, zsh, and fish installs itself automatically when freminal launches\na plain interactive shell, with no sourcing or setup required; it can be turned off with\n`[shell_integration] set_term_program = false`. A status gutter beside each command shows\nsuccess, failure, or running, with an optional duration label once a command runs long enough\n(`[command_blocks]`). Commands can be folded and unfolded (`unfold_all` defaults to\nCtrl+Shift+U), and their output copied with Ctrl+Shift+Y.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            333,
+            334
+          ],
+          "summary": "Command blocks are now drawn around each shell prompt and its output, using the OSC 133 and iTerm2 FTCS markers shells already emit."
+        },
+        {
+          "advisories": [],
+          "area": "shell-integration",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            333
+          ],
+          "summary": "A Quick Command History Palette (Ctrl+Shift+M) lets you filter and reinsert a previous command from your shell's history file."
+        },
+        {
+          "advisories": [],
+          "area": "mouse",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            333
+          ],
+          "summary": "Right-clicking an OSC 8 hyperlink now offers a Copy URL action."
+        },
+        {
+          "advisories": [],
+          "area": "notifications",
+          "details": "Opt-in via `[notifications] enabled = true` (default off). Routing, the message template, and\na Test Notification button live in the Settings Notifications tab.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            346
+          ],
+          "summary": "Toast and desktop notifications can now be raised from OSC 9, OSC 777, and command-finished events, with configurable routing and a message template."
+        },
+        {
+          "advisories": [],
+          "area": "clipboard",
+          "details": "Configurable per trigger under `[paste_guard]`, with an editable pattern list in Settings.\nCtrl+Shift+Alt+V pastes immediately, skipping the guard.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            347
+          ],
+          "summary": "A Smart Paste Guard now asks for confirmation before pasting multi-line text, control characters, or a recognized dangerous command pattern."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": "An optional confirmation dialog on first use is controlled by `[tabs] confirm_broadcast`.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            349
+          ],
+          "summary": "Keyboard input can now be broadcast to every pane in a tab at once, toggled with Ctrl+Shift+I."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": "Configurable under `[close_guard]`, including whether panes with unknown status (no shell\nintegration) are also guarded.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            349
+          ],
+          "summary": "Closing a pane, tab, or window with a command still running now asks for confirmation instead of closing immediately."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": "`[tab_title] policy` chooses `prefix` (default), `suffix`, `custom_wins`, or `osc_wins`, with a\nconfigurable separator. A tab context menu entry clears a custom name.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            343
+          ],
+          "summary": "Tab titles now follow a configurable precedence between a custom name and the shell's OSC title, defaulting to showing both."
+        },
+        {
+          "advisories": [],
+          "area": "layouts",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            343
+          ],
+          "summary": "Saved layouts now remember any custom tab names you set, so reloading a layout restores them."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": "Tab switching stays click-to-focus. Disable with `focus_follows_mouse = false` under `[tabs]`.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            354
+          ],
+          "summary": "Keyboard focus now follows the mouse across split panes by default: mousing into a pane focuses it without a click."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            351
+          ],
+          "summary": "The About modal now links to third-party attributions for vendored code and bundled fonts."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": "The highlight color now comes from the active theme instead of being hardcoded.\n",
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            355
+          ],
+          "summary": "The active pane in a split layout is now highlighted by outlining its full border instead of only half of one divider."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            350
+          ],
+          "summary": "The About modal and the version freminal reports to other programs no longer show as unknown in installed and distributed builds."
+        },
+        {
+          "advisories": [],
+          "area": "clipboard",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            356
+          ],
+          "summary": "Right-click paste in the terminal works again; it stopped working after the windowing migration."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            356
+          ],
+          "summary": "Closing a pane or tab now restores keyboard focus to the correct remaining tab."
+        },
+        {
+          "advisories": [],
+          "area": "windows",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            359
+          ],
+          "summary": "If every pane in a session fails to start, freminal now shows an error screen with an Exit button instead of an unresponsive blank window."
+        },
+        {
+          "advisories": [],
+          "area": "keyboard",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            348
+          ],
+          "summary": "The kitty keyboard protocol now encodes key-release and key-repeat events for functional keys with the correct event-type field."
+        },
+        {
+          "advisories": [],
+          "area": "keyboard",
+          "details": "Applications that want the old behavior can request it with CSI ?67 h.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            348
+          ],
+          "summary": "Backspace now sends DEL by default instead of BS, matching xterm, so shells no longer echo a literal ^H."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [
+            "linux"
+          ],
+          "prs": [
+            360
+          ],
+          "summary": "The freminal app icon now displays correctly in Linux taskbars and launchers, including AppImage builds."
+        }
+      ],
+      "highlights": "Shell integration now installs itself automatically and draws command blocks with status\ngutters, fold/collapse, duration labels, and a quick command-history palette. Panes gained\nbroadcast input, focus-follows-mouse and a close guard for running commands; tabs gained a\nconfigurable title precedence. Desktop notifications can now be raised, and risky pastes\nguarded, before they reach the shell.\n",
+      "version": "0.9.0"
+    },
+    {
+      "date": "2026-05-17",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": "A startup toast also aggregates every malformed layout found in the layout menu.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            325
+          ],
+          "summary": "Failed PTY spawns, broken layouts, and shader compile errors now appear as toast notifications instead of failing silently."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            325
+          ],
+          "summary": "Tabs can be renamed inline by double-clicking, and dragged to reorder them."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            325
+          ],
+          "summary": "An Edit menu (Copy, Paste, Select All, Find) and a Help menu (About, Report Issue, Keybindings) are now available from the menu bar."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "Controlled by the new `auto_detect_urls` setting (default on). When an OSC 8 hyperlink covers\nthe same cells, the OSC 8 link takes precedence.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            325
+          ],
+          "summary": "Plain URLs (http, https, file, ftp, mailto) in terminal output are now auto-detected and clickable, with a hover tooltip showing the target."
+        },
+        {
+          "advisories": [],
+          "area": "search",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            325
+          ],
+          "summary": "Scrollback search gained a case-sensitivity toggle, tooltips on the prev/next/close buttons, and a red tint on the input when there are no matches."
+        },
+        {
+          "advisories": [],
+          "area": "scrollback",
+          "details": "Bound to Ctrl+Shift+Backspace by default.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            325
+          ],
+          "summary": "A new Clear Scrollback action erases scrollback history while leaving the visible screen untouched."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            325
+          ],
+          "summary": "The bell can now beep through the system (Audio mode) or both flash and beep (Both mode), alongside the existing visual and silent modes."
+        },
+        {
+          "advisories": [],
+          "area": "recording",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            325
+          ],
+          "summary": "Session recording can now be started and stopped interactively with Ctrl+Shift+R instead of only at launch."
+        },
+        {
+          "advisories": [],
+          "area": "layouts",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            325
+          ],
+          "summary": "Saving a layout now captures the working directory of each pane on macOS and Windows, not only Linux."
+        },
+        {
+          "advisories": [],
+          "area": "config",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            325
+          ],
+          "summary": "A Reload Config menu action re-reads config.toml from disk and applies every change live, without restarting."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            325
+          ],
+          "summary": "The Settings window now warns before closing if there are unsaved changes, and lets you choose a startup layout from a dropdown."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            325
+          ],
+          "summary": "New users now see a first-run welcome overlay, which can be reopened later from Help, Show Welcome."
+        },
+        {
+          "advisories": [],
+          "area": "cli",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            325
+          ],
+          "summary": "Launching freminal with a program argument no longer gets overridden by session restore."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            325
+          ],
+          "summary": "Shader compile errors are now surfaced on every open window, not only on a window created after the error."
+        }
+      ],
+      "highlights": "A polish release: failures that used to be silent now show as toasts, new Edit and Help menus,\nclickable plain URLs, audible bells, and a first-run welcome.\n",
+      "version": "0.8.0"
+    },
+    {
+      "date": "2026-04-21",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "recording",
+          "details": "Playback had only been available in builds with the optional `playback` feature since 0.2.0.",
+          "issues": [],
+          "kind": "removed",
+          "migration": "Recordings made before this release can no longer be played back; there is no playback feature to open them with.",
+          "platforms": [],
+          "prs": [
+            319
+          ],
+          "summary": "Recording playback (`--with-playback-file`) and the old recording format are removed; recordings now use a new format."
+        },
+        {
+          "advisories": [],
+          "area": "recording",
+          "details": "The recording includes keyboard and mouse input and window and pane topology, for later\ninspection or playback tooling.\n",
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            319
+          ],
+          "summary": "Session recording is built in again and now captures every window, tab and pane in a new format."
+        },
+        {
+          "advisories": [],
+          "area": "layouts",
+          "details": "A layout can set each pane's working directory, startup command, shell override and\nenvironment variables. Load one with `--layout <name>` or the new Layouts menu, and save the\ncurrent session as a layout from the running terminal.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            321
+          ],
+          "summary": "Saved Layouts: TOML templates that describe a whole workspace of windows, tabs and panes."
+        },
+        {
+          "advisories": [],
+          "area": "scrollback",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            320
+          ],
+          "summary": "Ctrl+Shift+Up and Ctrl+Shift+Down jump to the previous or next shell prompt in the scrollback."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            317,
+            323
+          ],
+          "summary": "Settings now open as their own window, remembering its size and position across launches."
+        },
+        {
+          "advisories": [],
+          "area": "layouts",
+          "details": "Set restore_last_session = false in the startup section of your config to disable this.\n",
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            323
+          ],
+          "summary": "The current layout is now saved on exit and restored automatically on the next launch."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [
+            "macos"
+          ],
+          "prs": [
+            317
+          ],
+          "summary": "Menu keyboard-shortcut labels now show platform-appropriate symbols, such as the macOS modifier glyphs."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [
+            "macos"
+          ],
+          "prs": [
+            318
+          ],
+          "summary": "Idle CPU and GPU usage on macOS is roughly halved by fixing an unbounded render loop."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [
+            "windows"
+          ],
+          "prs": [
+            318
+          ],
+          "summary": "Splitting a pane no longer shrinks the whole window to half size."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            322
+          ],
+          "summary": "Shrinking a terminal running a full-screen program no longer leaves stale text and colors along the right edge."
+        },
+        {
+          "advisories": [],
+          "area": "search",
+          "details": "Previously it could appear in the wrong pane of a split tab.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            317
+          ],
+          "summary": "The scrollback search box now opens in the pane that was searched, correctly positioned."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": null,
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            320
+          ],
+          "summary": "Splitting a pane or opening a new tab now inherits the focused pane's working directory."
+        },
+        {
+          "advisories": [],
+          "area": "scrollback",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            320
+          ],
+          "summary": "The scrollbar can now be clicked and dragged to scroll, not just used as a visual indicator."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            320
+          ],
+          "summary": "Rows created by scrolling no longer carry over a stale background color fill."
+        }
+      ],
+      "highlights": "This release adds session recording and saved layouts: a new recording format captures every\nwindow, tab and pane in one file, and TOML layout files can describe, save and restore a\nwhole multi-window workspace. Settings open in their own window with remembered geometry, and\nmacOS idle CPU and GPU usage drops by roughly half.\n",
+      "version": "0.7.0"
+    },
+    {
+      "date": "2026-04-19",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            310
+          ],
+          "summary": "Linux releases now include an RPM package alongside the existing .deb and binary archive."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": "Installing through Nix places the bundle in ~/Applications automatically.\n",
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [
+            "macos"
+          ],
+          "prs": [
+            310
+          ],
+          "summary": "macOS releases are now signed and notarized."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": null,
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            308
+          ],
+          "summary": "Building freminal from source now requires Rust 1.95.0 or newer."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": "It previously used a build timestamp that reproducible Nix builds always set to the same\nplaceholder value.\n",
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            310
+          ],
+          "summary": "The version reported to programs via TERM_PROGRAM_VERSION now reflects the real build."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            308
+          ],
+          "summary": "The cursor no longer jumps to the wrong place when the window is resized and lines rewrap."
+        },
+        {
+          "advisories": [],
+          "area": "windows",
+          "details": "Programs that query the terminal size at startup, such as fastfetch, no longer render at the\nwrong width on tiling window managers.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            309
+          ],
+          "summary": "Newly opened windows now receive their real size immediately instead of a placeholder size."
+        },
+        {
+          "advisories": [],
+          "area": "windows",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            308
+          ],
+          "summary": "Resizing under a tiling window manager no longer stretches window content."
+        }
+      ],
+      "highlights": "This release replaces freminal's windowing engine with a leaner, directly-integrated one. The\nchange is almost entirely internal, but it fixes several multi-window bugs along the way. Linux\nreleases gain an RPM package, and macOS releases are now properly signed and notarized.\n",
+      "version": "0.6.0"
+    },
+    {
+      "date": "2026-04-16",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "windows",
+          "details": "Use Ctrl+Shift+N or Window > New Window. Each window keeps its own tabs, panes and shell\nsessions.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            307
+          ],
+          "summary": "Additional OS windows can be opened from the same freminal process, each with its own tabs and panes."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": "Panes support mouse or keyboard resize, directional focus navigation (Ctrl+Shift+H/J/K/L),\nclosing, and a zoom toggle that expands the focused pane to fill the tab.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            295
+          ],
+          "summary": "A tab can be split into multiple panes, horizontally or vertically, tmux-style."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": "Supports fill, fit, cover and tile display modes with adjustable opacity.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            299
+          ],
+          "summary": "A background image can be displayed behind the terminal grid."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": "Four example shaders are bundled: CRT scanlines, bloom, grayscale, and retro amber.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            299
+          ],
+          "summary": "A custom GLSL fragment shader can be applied as a post-processing pass, with hot reload."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": null,
+          "issues": [],
+          "kind": "changed",
+          "migration": "Rebind close_tab in the keybindings section of your config if you want a dedicated close-tab shortcut; it is unbound by default.",
+          "platforms": [],
+          "prs": [
+            295
+          ],
+          "summary": "Ctrl+Shift+W now closes the focused pane instead of the tab."
+        }
+      ],
+      "highlights": "This release adds multiple OS windows and a built-in split-pane multiplexer, so a single\nfreminal process can run several independent terminal layouts side by side. It also adds\nconfigurable background images and a custom GLSL post-processing shader pipeline, with four\nbundled example effects.\n",
+      "version": "0.5.0"
+    },
+    {
+      "date": "2026-04-09",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": "URL-hover detection and other per-frame work are skipped when there is nothing for them to do,\nso wasted frames cost close to nothing.\n",
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            288
+          ],
+          "summary": "Mouse movement over the terminal no longer triggers unnecessary redraw work."
+        }
+      ],
+      "highlights": "A performance-focused release: moving the mouse over the terminal no longer triggers\nunnecessary redraw work, cutting idle CPU usage during ordinary use.\n",
+      "version": "0.4.1"
+    },
+    {
+      "date": "2026-04-09",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "search",
+          "details": "Matches are highlighted and the view scrolls to the current match with Enter and Shift+Enter.\nSearch covers the full scrollback, not just the visible window.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            281,
+            284
+          ],
+          "summary": "Scrollback can now be searched with Ctrl+Shift+F, with plain text or regex matching and match navigation."
+        },
+        {
+          "advisories": [],
+          "area": "selection",
+          "details": "Copying a block selection extracts the same column range from each row, useful for tabular output.",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            282
+          ],
+          "summary": "Holding Alt while dragging now selects a rectangular block of text instead of a line range."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            280,
+            283
+          ],
+          "summary": "The terminal now supports curly, dotted, dashed and double underline styles via SGR."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "This matches the background-color-erase behavior freminal already advertised in its terminfo entry.",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            279
+          ],
+          "summary": "Erasing or scrolling now fills cleared cells with the current background color instead of the default one."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            285
+          ],
+          "summary": "A lock icon now appears in the tab bar while a password prompt (sudo, ssh, passwd) is waiting for input."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            286
+          ],
+          "summary": "The terminal now renders double-width and double-height lines (DECDWL/DECDHL)."
+        },
+        {
+          "advisories": [],
+          "area": "keyboard",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            286
+          ],
+          "summary": "The kitty keyboard protocol now reports key event types, shifted keys and associated text."
+        },
+        {
+          "advisories": [],
+          "area": "themes",
+          "details": "Separate dark and light theme names can be configured, and applications can query the current mode.",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            287
+          ],
+          "summary": "Themes can now follow the operating system's light/dark preference automatically."
+        }
+      ],
+      "highlights": "This release adds search and selection tools for working with scrollback, plus several\ncorrectness and protocol fixes: regex search, rectangular block selection, SGR underline\nstyles, background color erase, and a password-prompt indicator in the tab bar. It also\nadds adaptive light/dark theming that follows the OS preference.\n",
+      "version": "0.4.0"
+    },
+    {
+      "date": "2026-04-08",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": "Each tab keeps its own scrollback, selection, cursor and view offset. A configurable tab bar\nsupports new/close/cycle/switch/reorder shortcuts and takes its title from OSC window-title\nsequences.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            273
+          ],
+          "summary": "The terminal can now open multiple tabs, each running its own independent session."
+        },
+        {
+          "advisories": [],
+          "area": "keyboard",
+          "details": "The Settings tab supports press-to-record binding with conflict detection, and bound keys no\nlonger leak their escape sequences to the running program.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            272
+          ],
+          "summary": "Keyboard shortcuts are now configurable from the config file or a new Settings tab."
+        },
+        {
+          "advisories": [],
+          "area": "selection",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            274
+          ],
+          "summary": "Double-clicking now selects a word and triple-clicking selects a whole line."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": "An \"Open URL\" entry appears automatically when the click lands on a detected link.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            276
+          ],
+          "summary": "Right-clicking the terminal opens a context menu with copy, paste, select all, and URL actions."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": "Zoom is session-only and is not written back to the config file.",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            275
+          ],
+          "summary": "Font size can now be zoomed per tab with Ctrl+Plus, Ctrl+Minus and Ctrl+0."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "A persistent flash and a taskbar attention request fire when the bell rings in an unfocused\nwindow. Behavior is configurable through a new bell setting, including turning it off.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            277
+          ],
+          "summary": "The terminal bell now flashes the window and marks the tab, instead of being silent."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            277
+          ],
+          "summary": "Dragging files onto the terminal window now inserts their shell-escaped paths at the cursor."
+        },
+        {
+          "advisories": [],
+          "area": "clipboard",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            277
+          ],
+          "summary": "Programs can read the system clipboard through OSC 52, behind a security setting that is off by default."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            278
+          ],
+          "summary": "The cursor can now glide smoothly to its new position instead of jumping, with a configurable duration."
+        }
+      ],
+      "highlights": "This release turns freminal into a daily-driver terminal. It adds tabbed sessions,\nfully configurable keybindings, double- and triple-click selection, and a right-click\ncontext menu. Also included: per-tab font zoom, drag-and-drop file paths, a visual\nbell, OSC 52 clipboard reads, and an optional smooth cursor trail.\n",
+      "version": "0.3.0"
+    },
+    {
+      "date": "2026-04-06",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "Also adds reverse wraparound, sixel private color registers, hilite mouse tracking, alternate\nscroll mode, sixel display mode, national replacement character sets, and numeric keypad and\nbackarrow key modes, and promotes grapheme-clustering mode from a generic fallback to its own\nproperly routed mode.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            248
+          ],
+          "summary": "VT52 compatibility mode and left/right margins (DECLRMM/DECSLRM) are supported."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            266
+          ],
+          "summary": "Insert/Replace Mode (IRM), Line Feed/New Line Mode (LNM), 8-bit control sequences, and an ENQ answerback response are supported."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            258
+          ],
+          "summary": "Blinking text (SGR 5 and 6) now renders with independent slow and fast blink timing."
+        },
+        {
+          "advisories": [],
+          "area": "keyboard",
+          "details": "Ctrl+letter shortcuts, including tmux's default Ctrl+A prefix, now work correctly when\nmodifyOtherKeys is enabled.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            246,
+            267
+          ],
+          "summary": "The kitty keyboard protocol and tmux's modifyOtherKeys level 2 key encoding are supported."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            247
+          ],
+          "summary": "OSC 12 cursor color set, query, and reset are supported."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            245
+          ],
+          "summary": "The settings font field is now a dropdown of installed monospace fonts with a live preview, and the ligatures toggle is shown."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": "Text, images, the cursor, selection highlights, underlines, and strikethrough stay fully opaque.",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            261
+          ],
+          "summary": "A background opacity setting makes the terminal background semi-transparent."
+        },
+        {
+          "advisories": [],
+          "area": "themes",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "WezTerm Default and Ghostty Default color themes are available."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            261
+          ],
+          "summary": "Drawing is cheaper per frame, which also makes background opacity possible."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": "Measured improvements include a 73% drop in cached shaping time and an 82% drop in frame-preparation time with 10,000 lines of scrollback.",
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            268
+          ],
+          "summary": "Several hot paths found by profiling are faster, including text shaping on a cache hit and preparing a frame with a large scrollback."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            249
+          ],
+          "summary": "Tab stops now survive a resize, and clearing tab stops (TBC) handles every parameter xterm accepts."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "Covers pending line-wrap state after a line feed or reverse index, out-of-bounds cursor\naddressing in VT52 mode, and the VT52-to-ANSI mode switch.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            266
+          ],
+          "summary": "Several cursor-movement edge cases now match real terminal behavior, found by a new compliance test suite."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            267
+          ],
+          "summary": "tmux now recognizes freminal as xterm-compatible and enables its extended key handling."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            244
+          ],
+          "summary": "Font size is now converted from points to pixels correctly, fixing text that rendered at the wrong size."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            263
+          ],
+          "summary": "Underline color survives reverse video, a stuck synchronized-output freeze now recovers automatically, and the DEC special graphics charset activates correctly."
+        },
+        {
+          "advisories": [],
+          "area": "recording",
+          "details": "They still work, behind an opt-in build feature.",
+          "issues": [],
+          "kind": "removed",
+          "migration": "Build with `--features playback` (or `--all-features`) to keep recording and playback support. Prebuilt release packages no longer include it.",
+          "platforms": [],
+          "prs": [
+            270
+          ],
+          "summary": "Session recording and playback are no longer included in default builds."
+        }
+      ],
+      "highlights": "This release rounds out core terminal protocol compliance: a dozen new DEC private modes, VT52\nsupport, correct tab-stop handling, and a batch of cursor-movement fixes found by a new\nvttest-driven test suite. It also brings the kitty keyboard protocol, modifyOtherKeys support for\ntmux, OSC 12 cursor color control, blinking text, a font picker with live preview, and background\nopacity backed by cheaper per-frame drawing. Recording and playback move behind an explicit\nbuild feature and are no longer part of default builds.\n",
+      "version": "0.2.0"
+    },
+    {
+      "date": "2026-03-26",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            242
+          ],
+          "summary": "Unrecognized or invalid escape sequences are now logged as warnings instead of being hidden at debug level, and the default log verbosity is higher."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            242
+          ],
+          "summary": "Programs that look up the standard xterm terminfo entry inside freminal now find it, instead of failing because only freminal's own entry was visible."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            242
+          ],
+          "summary": "Clicking Apply in the settings window no longer blanks the terminal."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            242
+          ],
+          "summary": "A font that fails to load no longer gets silently treated as a successful font change."
+        },
+        {
+          "advisories": [],
+          "area": "config",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            242
+          ],
+          "summary": "Passing --config now fully isolates the configuration to that file instead of still merging in the system, user, and environment layers."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            242
+          ],
+          "summary": "tmux's DCS passthrough sequences are now interpreted and forwarded correctly instead of being handled incorrectly."
+        },
+        {
+          "advisories": [],
+          "area": "graphics",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            242
+          ],
+          "summary": "Several kitty graphics protocol issues are fixed, including file-based image transmission, image deletion, and image sizing in cell-pixel calculations."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            242
+          ],
+          "summary": "The application icon is trimmed and its background is transparent instead of showing a visible box around it."
+        }
+      ],
+      "highlights": "A terminfo lookup that broke programs other than freminal's own entry, a settings Apply click\nthat could blank the terminal, and several tmux and kitty graphics protocol issues are all\nfixed. Escape-sequence problems are now logged more visibly to help diagnose compatibility\nissues.\n",
+      "version": "0.1.3"
+    },
+    {
+      "date": "2026-03-17",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "cli",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [
+            "windows"
+          ],
+          "prs": [],
+          "summary": "An extra console window no longer opens behind the main window on Windows."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Warnings produced before logging has started are no longer silently discarded; they now appear in the log once it is ready."
+        }
+      ],
+      "highlights": "A same-day follow-up patch that stops a background console window from appearing alongside\nthe terminal on Windows, and makes sure early startup warnings reach the log instead of being\nlost.\n",
+      "version": "0.1.2"
+    },
+    {
+      "date": "2026-03-17",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": "The option is also available to Nix home-manager users.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            236
+          ],
+          "summary": "A menu bar can now be hidden, from the settings UI or a command-line flag."
+        },
+        {
+          "advisories": [],
+          "area": "config",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            236
+          ],
+          "summary": "The settings window now opens read-only when the configuration file is managed by an external tool, such as Nix home-manager, or is not writable."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [
+            "windows"
+          ],
+          "prs": [
+            236
+          ],
+          "summary": "Startup on Windows no longer crashes while preparing the temporary directory."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [
+            "windows"
+          ],
+          "prs": [
+            236
+          ],
+          "summary": "On Windows, closing the shell inside the terminal now closes the window instead of leaving it open."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [
+            "windows"
+          ],
+          "prs": [
+            236
+          ],
+          "summary": "The bundled terminfo data now extracts correctly on Windows instead of failing because of a symbolic link."
+        },
+        {
+          "advisories": [],
+          "area": "keyboard",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            236
+          ],
+          "summary": "Pressing Tab in the terminal no longer jumps focus to the menu bar."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            236
+          ],
+          "summary": "Dismissing the settings window no longer lets a stray mouse click leak through to the terminal underneath."
+        }
+      ],
+      "highlights": "A fast-follow patch to the first release, fixing a startup crash and a missed shutdown on\nWindows, plus a focus bug that let Tab jump to the menu bar instead of the terminal. Adds a\nmenu bar toggle and read-only awareness for configs managed by an external tool such as Nix\nhome-manager.\n",
+      "version": "0.1.1"
+    },
+    {
+      "date": "2026-03-17",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            216
+          ],
+          "summary": "Terminal text is drawn by a custom GPU renderer with text shaping and color emoji."
+        },
+        {
+          "advisories": [],
+          "area": "fonts",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            226
+          ],
+          "summary": "Programming-font ligatures such as -> and => render with fonts like JetBrains Mono, Fira Code and Cascadia Code, and can be turned off."
+        },
+        {
+          "advisories": [],
+          "area": "config",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            159
+          ],
+          "summary": "A layered TOML configuration file controls font, cursor, theme, shell, logging, and scrollback, overridable by environment variables or CLI flags."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "A settings modal previews font family and size, cursor shape and blink, theme, ligatures, and scrollback limit live, before anything is applied."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            226
+          ],
+          "summary": "A Nix flake provides a dev shell, an overlay, and a home-manager module that can generate config.toml declaratively."
+        },
+        {
+          "advisories": [],
+          "area": "packaging",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            231
+          ],
+          "summary": "Tagged releases publish Linux .deb and AppImage packages, standalone Linux, Windows and macOS binaries, and a macOS app bundle, built by GitHub Actions."
+        },
+        {
+          "advisories": [],
+          "area": "themes",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            226
+          ],
+          "summary": "Twenty-five built-in color themes, including every Catppuccin flavor, Dracula, Nord, Solarized, and Gruvbox, are selectable live with a color-swatch preview."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            226
+          ],
+          "summary": "A bundled terminfo entry describes what freminal supports, for programs that query terminal capabilities."
+        },
+        {
+          "advisories": [],
+          "area": "graphics",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            226
+          ],
+          "summary": "Inline images display through the iTerm2 protocol, the kitty graphics protocol (RGB, RGBA, PNG, chunked transmission, query and delete), and Sixel."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Escape-sequence handling covers SGR with 256-color and truecolor, CSI and OSC sequences, and DEC private modes, matching real-world programs and vttest."
+        },
+        {
+          "advisories": [],
+          "area": "scrollback",
+          "details": "Scrolling never blocks rendering, even while the shell keeps producing output.",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Primary-screen scrollback, 4,000 lines by default and configurable up to 100,000."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            218
+          ],
+          "summary": "Running inside tmux works correctly, and freminal writes rotated, leveled log files instead of printing warnings over the terminal."
+        },
+        {
+          "advisories": [],
+          "area": "mouse",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            227
+          ],
+          "summary": "Mouse tracking modes 1000 through 1006, bracketed paste, and focus reporting let full-screen programs like vim and tmux handle the mouse directly."
+        },
+        {
+          "advisories": [],
+          "area": "selection",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            227
+          ],
+          "summary": "Click-and-drag selects text and hovering a URL highlights it for opening, with the selection copied to the system clipboard."
+        },
+        {
+          "advisories": [],
+          "area": "recording",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            228
+          ],
+          "summary": "Sessions can be recorded to a file with --recording-path and replayed instantly, in real time with play and pause, or one frame at a time."
+        },
+        {
+          "advisories": [],
+          "area": "cli",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [
+            228
+          ],
+          "summary": "Any program can be launched in place of the default shell, for example a file manager or an editor; freminal exits when that program exits."
+        }
+      ],
+      "highlights": "This first tagged release is a complete terminal emulator: a custom GPU-accelerated renderer with font ligatures and color emoji, full ANSI/DEC/xterm escape-sequence support, and inline image display through iTerm2, kitty graphics, and Sixel. Configuration is a layered TOML file with CLI overrides and a live-preview settings modal, and twenty-five built-in themes ship out of the box. It installs through a Nix flake with a home-manager module, or as prebuilt packages for Linux, Windows, and macOS.\n",
+      "version": "0.1.0"
+    }
+  ],
+  "unreleased": []
+}
