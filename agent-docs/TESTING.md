@@ -33,10 +33,7 @@ thin and are covered end to end.
 `test/fixtures/site-data/` holds a `stable/` and a `nightly/` channel generated
 by `cargo xtask site-data` from freminal, so the tests render real data rather
 than hand-written samples. The stable channel's `assets.json` lists dummy
-files with their real hashes. The nightly channel has no `assets.json`, which
-exercises the "files not listed" fallback but not a real nightly's file list
-(freminal's nightly job always passes `--assets`); regenerate it with
-`--assets` when the fixture is next refreshed. The unit tests read it directly, and the
+files with their real hashes, under each channel's own tag. The unit tests read it directly, and the
 end-to-end suite builds the site from it (`FREMINAL_DATA_DIR` in
 `playwright.config.ts`).
 
@@ -67,8 +64,9 @@ override in `package.json` moves with it. Renovate leaves both for review.
 
 The suite builds the site three times (see `SITES` in `e2e/server.ts`): from
 the full fixture into `dist/`, and with channels missing into
-`dist-nightly-only/` (from `test/fixtures/site-data-nightly-only/`, a symlink
-to the fixture's nightly channel) and `dist-empty/` (from a path that does
+`dist-nightly-only/` (from `test/fixtures/site-data-nightly-only/`, symlinks to
+the fixture's nightly files except `assets.json`, so it also covers a bundle
+without a file list) and `dist-empty/` (from a path that does
 not exist). `e2e/build-variants.ts` makes the extra two. It serves each build
 on its own port with `e2e/static-server.ts`, a
 foreground server that mirrors nginx's routing and sends nginx.conf's real

@@ -1,7 +1,7 @@
 {
   "channel": "stable",
-  "commit": "b48ba8033b193c523def8363ba2c6d1524dfafcd",
-  "commit_date": "2026-12-14T16:35:20-07:00",
+  "commit": "5942137a3b97ace25a7708174ef09d3af7c56fce",
+  "commit_date": "2026-12-14T17:12:36-07:00",
   "schema_version": 1,
   "tag": "v0.13.2-beta.2",
   "version": "0.13.2-beta.2"

@@ -69,9 +69,15 @@ describe("the fixture bundle", () => {
     expect(shell?.default).toBeNull();
   });
 
-  it("reads assets.json when present, and null when not", () => {
+  it("reads assets.json for both channels, each with its own tag", () => {
     expect(site.stable?.assets?.length).toBeGreaterThan(0);
-    expect(site.nightly?.assets).toBeNull();
+    expect(site.nightly?.assets?.[0]?.url).toContain(`/download/${site.nightly?.manifest.tag}/`);
+  });
+
+  it("treats a missing assets.json as no file list", () => {
+    const root = copyOfFixture();
+    rmSync(join(root, "nightly", "assets.json"));
+    expect(loadChannel(root, "nightly")?.assets).toBeNull();
   });
 
   it("reads concept pages with their titles", () => {

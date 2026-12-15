@@ -4,6 +4,12 @@ import { expect, test } from "@playwright/test";
 const fixture = (path: string): unknown =>
   JSON.parse(readFileSync(`test/fixtures/site-data/${path}`, "utf8"));
 const stable = fixture("stable/manifest.json") as { version: string; tag: string };
+const nightly = fixture("nightly/manifest.json") as { tag: string };
+const nightlyAssets = fixture("nightly/assets.json") as Array<{
+  name: string;
+  sha256: string;
+  url: string;
+}>;
 const assets = fixture("stable/assets.json") as Array<{
   name: string;
   sha256: string;
@@ -51,11 +57,27 @@ test.describe("download page", () => {
     await expect(stableSection.getByText(stable.version, { exact: true })).toBeVisible();
   });
 
-  test("points at the release page for a build without a file list", async ({ page }) => {
-    // The fixture's nightly bundle has no assets.json.
+  test("lists the nightly build's files and its SHA256SUMS", async ({ page }) => {
     await page.goto("/download");
 
-    await expect(page.locator("#nightly")).toContainText("files are not listed here");
+    const section = page.locator("#nightly");
+    await expect(section.locator("h3")).toHaveText([
+      "Linux (x86-64)",
+      "Linux (ARM64)",
+      "macOS (Apple silicon)",
+      "Windows (x86-64)",
+      "Other files",
+    ]);
+    for (const asset of nightlyAssets) {
+      await expect(
+        section.getByRole("link", { name: new RegExp(`^${asset.name} `) }),
+      ).toHaveAttribute("href", asset.url);
+      await expect(section.getByText(asset.sha256, { exact: true })).toBeVisible();
+    }
+    await expect(section.getByRole("link", { name: /^SHA256SUMS/ })).toHaveAttribute(
+      "href",
+      `https://github.com/fredsystems/freminal/releases/download/${nightly.tag}/SHA256SUMS`,
+    );
   });
 
   test("gives Nix instructions pinned to the stable tag", async ({ page }) => {

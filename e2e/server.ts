@@ -20,7 +20,8 @@ export const SITES = [
   {
     name: "nightly-only",
     dir: "dist-nightly-only",
-    // A `nightly` symlink to the full fixture's nightly channel, and nothing else.
+    // The full fixture's nightly channel, file by file through symlinks,
+    // without its assets.json: a bundle built without a file list.
     dataDir: "test/fixtures/site-data-nightly-only",
     offset: 1,
   },
