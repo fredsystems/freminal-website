@@ -1,0 +1,230 @@
+[
+  {
+    "id": "ecma-48",
+    "kind": "specification",
+    "title": "ECMA-48: Control Functions for Coded Character Sets, 5th edition (June 1991)",
+    "url": "https://ecma-international.org/publications-and-standards/standards/ecma-48/"
+  },
+  {
+    "id": "dec-std-070",
+    "kind": "specification",
+    "title": "DEC STD 070 Video Systems Reference Manual (EL-SM070-00, Rev. H, December 1991)",
+    "url": "https://bitsavers.org/pdf/dec/standards/EL-SM070-00_DEC_STD_070_Video_Systems_Reference_Manual_Dec91.pdf"
+  },
+  {
+    "id": "vt510",
+    "kind": "specification",
+    "title": "VT510 Video Terminal Programmer Information (EK-VT510-RM, 1st edition, November 1993)",
+    "url": "https://vt100.net/docs/vt510-rm/"
+  },
+  {
+    "id": "vt220",
+    "kind": "specification",
+    "title": "Digital VT220 Programmer Reference Manual",
+    "url": "https://vt100.net/docs/vt220-rm/"
+  },
+  {
+    "id": "xterm-ctlseqs",
+    "kind": "de-facto",
+    "title": "XTerm Control Sequences (ctlseqs.txt)",
+    "url": "https://invisible-island.net/xterm/ctlseqs/ctlseqs.html"
+  },
+  {
+    "id": "xterm-source",
+    "kind": "de-facto",
+    "title": "XTerm — Terminal Emulator for the X Window System (source distribution)",
+    "url": "https://invisible-island.net/xterm/xterm.html"
+  },
+  {
+    "id": "kitty-keyboard",
+    "kind": "de-facto",
+    "title": "Kitty: Comprehensive Keyboard Handling in Terminals (keyboard protocol)",
+    "url": "https://sw.kovidgoyal.net/kitty/keyboard-protocol/"
+  },
+  {
+    "id": "kitty-graphics",
+    "kind": "de-facto",
+    "title": "Kitty: Terminal Graphics Protocol",
+    "url": "https://sw.kovidgoyal.net/kitty/graphics-protocol/"
+  },
+  {
+    "id": "kitty-desktop-notifications",
+    "kind": "de-facto",
+    "title": "Kitty: Desktop Notifications (OSC 99)",
+    "url": "https://sw.kovidgoyal.net/kitty/desktop-notifications/"
+  },
+  {
+    "id": "kitty-pointer-shapes",
+    "kind": "de-facto",
+    "title": "Kitty: Mouse Pointer Shapes (OSC 22)",
+    "url": "https://sw.kovidgoyal.net/kitty/pointer-shapes/"
+  },
+  {
+    "id": "kitty-text-sizing",
+    "kind": "de-facto",
+    "title": "Kitty: The Text Sizing Protocol (OSC 66)",
+    "url": "https://sw.kovidgoyal.net/kitty/text-sizing-protocol/"
+  },
+  {
+    "id": "kitty-file-transfer",
+    "kind": "de-facto",
+    "title": "Kitty: File Transfer Over the TTY (OSC 5113)",
+    "url": "https://sw.kovidgoyal.net/kitty/file-transfer-protocol/"
+  },
+  {
+    "id": "kitty-clipboard",
+    "kind": "de-facto",
+    "title": "Kitty: Copying All Data Types to the Clipboard (OSC 5522)",
+    "url": "https://sw.kovidgoyal.net/kitty/clipboard/"
+  },
+  {
+    "id": "kitty-color-stack",
+    "kind": "de-facto",
+    "title": "Kitty: Color Control, and the Color-Stack Extension (OSC 21, XTPUSHCOLORS/XTPOPCOLORS)",
+    "url": "https://sw.kovidgoyal.net/kitty/color-stack/"
+  },
+  {
+    "id": "kitty-misc-protocol",
+    "kind": "de-facto",
+    "title": "Kitty: Miscellaneous Protocol Extensions",
+    "url": "https://sw.kovidgoyal.net/kitty/misc-protocol/"
+  },
+  {
+    "id": "kitty-underlines",
+    "kind": "de-facto",
+    "title": "Kitty: Colored and Styled Underlines",
+    "url": "https://sw.kovidgoyal.net/kitty/underlines/"
+  },
+  {
+    "id": "kitty-shell-integration",
+    "kind": "de-facto",
+    "title": "Kitty: Shell Integration",
+    "url": "https://sw.kovidgoyal.net/kitty/shell-integration/"
+  },
+  {
+    "id": "kitty-multiple-cursors",
+    "kind": "de-facto",
+    "title": "Kitty: The Multiple Cursors Protocol",
+    "url": "https://sw.kovidgoyal.net/kitty/multiple-cursors-protocol/"
+  },
+  {
+    "id": "kitty-unscroll",
+    "kind": "de-facto",
+    "title": "Kitty: Unscrolling the Screen (CSI Ps + T)",
+    "url": "https://sw.kovidgoyal.net/kitty/unscroll/"
+  },
+  {
+    "id": "kitty-deccara",
+    "kind": "de-facto",
+    "title": "Kitty: Setting Text Styles/Colors in Arbitrary Regions of the Screen (DECCARA)",
+    "url": "https://sw.kovidgoyal.net/kitty/deccara/"
+  },
+  {
+    "id": "kitty-dnd",
+    "kind": "de-facto",
+    "title": "Kitty: The Drag and Drop Protocol (OSC 72)",
+    "url": "https://sw.kovidgoyal.net/kitty/dnd-protocol/"
+  },
+  {
+    "id": "iterm2-escape-codes",
+    "kind": "de-facto",
+    "title": "iTerm2: Proprietary Escape Codes",
+    "url": "https://iterm2.com/documentation-escape-codes.html"
+  },
+  {
+    "id": "iterm2-images",
+    "kind": "de-facto",
+    "title": "iTerm2: Images (inline image protocol, OSC 1337 File= and MultipartFile=)",
+    "url": "https://iterm2.com/documentation-images.html"
+  },
+  {
+    "id": "tmux-manual",
+    "kind": "de-facto",
+    "title": "tmux manual page (the allow-passthrough option and the passthrough wrapper)",
+    "url": "https://man.openbsd.org/tmux.1"
+  },
+  {
+    "id": "tmux-faq",
+    "kind": "de-facto",
+    "title": "tmux wiki: FAQ (the passthrough escape sequence and how to use it)",
+    "url": "https://github.com/tmux/tmux/wiki/FAQ"
+  },
+  {
+    "id": "mintty-tips",
+    "kind": "de-facto",
+    "title": "mintty: Tips (text attributes and rendering, SGR 73/74/75)",
+    "url": "https://github.com/mintty/mintty/wiki/Tips"
+  },
+  {
+    "id": "osc8-hyperlinks",
+    "kind": "de-facto",
+    "title": "Hyperlinks (a.k.a. HTML-like anchors) in Terminal Emulators (OSC 8)",
+    "url": "https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda"
+  },
+  {
+    "id": "conemu",
+    "kind": "de-facto",
+    "title": "Ghostty: ConEmu Extensions (OSC 9;n)",
+    "url": "https://ghostty.org/docs/vt/osc/conemu"
+  },
+  {
+    "id": "semantic-prompts",
+    "kind": "de-facto",
+    "title": "Semantic prompts (OSC 133) proposal, Per Bothner",
+    "url": "https://gitlab.freedesktop.org/Per_Bothner/specifications/-/blob/master/proposals/semantic-prompts.md"
+  },
+  {
+    "id": "wezterm-shell-integration",
+    "kind": "de-facto",
+    "title": "WezTerm: shell integration (OSC 7 working directory)",
+    "url": "https://wezterm.org/shell-integration.html"
+  },
+  {
+    "id": "contour-synchronized-output",
+    "kind": "de-facto",
+    "title": "Contour: synchronized output (mode 2026)",
+    "url": "https://contour-terminal.org/vt-extensions/synchronized-output/"
+  },
+  {
+    "id": "contour-palette-notifications",
+    "kind": "de-facto",
+    "title": "Contour: color palette update notifications (mode 2031)",
+    "url": "https://contour-terminal.org/vt-extensions/color-palette-update-notifications/"
+  },
+  {
+    "id": "contour-unicode-core",
+    "kind": "de-facto",
+    "title": "Contour: Unicode core specification for terminals (grapheme clustering, mode 2027)",
+    "url": "https://github.com/contour-terminal/terminal-unicode-core"
+  },
+  {
+    "id": "in-band-resize",
+    "kind": "de-facto",
+    "title": "In-band resize notifications (mode 2048)",
+    "url": "https://gist.github.com/rockorager/e695fb2924d36b2bcf1fff4a3704bd83"
+  },
+  {
+    "id": "mintty-ctrlseqs",
+    "kind": "de-facto",
+    "title": "mintty: control sequences",
+    "url": "https://github.com/mintty/mintty/wiki/CtrlSeqs"
+  },
+  {
+    "id": "urxvtperl",
+    "kind": "de-facto",
+    "title": "rxvt-unicode: urxvtperl(3), the on_osc_seq_perl hook (OSC 777)",
+    "url": "https://manpages.debian.org/testing/rxvt-unicode/urxvtperl.3.en.html"
+  },
+  {
+    "id": "freminal-kitty-reference",
+    "kind": "freminal",
+    "title": "Freminal: Kitty Protocol Reference (implementation notes)",
+    "url": "https://github.com/fredsystems/freminal/blob/main/Documents/KITTY_PROTOCOL_REFERENCE.md"
+  },
+  {
+    "id": "freminal-shell-integration",
+    "kind": "freminal",
+    "title": "Freminal: Shell Integration README",
+    "url": "https://github.com/fredsystems/freminal/blob/main/shell-integration/README.md"
+  }
+]
