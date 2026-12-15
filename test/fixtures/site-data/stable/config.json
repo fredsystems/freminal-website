@@ -405,24 +405,24 @@
         {
           "default": "\"visual\"",
           "deprecated": false,
-          "description": "Bell mode: `\"visual\"` (default) or `\"none\"`.",
+          "description": "How the terminal responds to the bell character: `\"visual\"`, `\"audio\"`,\n`\"both\"` or `\"none\"`.\n\nDefault: `\"visual\"`.",
           "key": "mode",
           "type": "string",
           "values": [
             {
-              "description": "Flash the terminal area briefly (visual bell).",
+              "description": "Flash the terminal area briefly (visual bell). This is the default.",
               "value": "visual"
             },
             {
-              "description": "Do nothing.",
+              "description": "Ignore the bell: no flash and no sound.",
               "value": "none"
             },
             {
-              "description": "Best-effort system beep via the native platform API (`\\x07` to stderr\non Linux, `NSBeep` on macOS, `MessageBeep` on Windows).  See\n`gui::platform::system_beep` for details.",
+              "description": "Play the system beep, with no flash. The beep is best effort and the\nmechanism differs by platform: on Linux freminal writes the bell\ncharacter to its standard error, so you hear it only when freminal was\nstarted from a terminal (when started from a launcher or desktop entry\nthere may be no sound). macOS plays the system alert sound and Windows\nplays the default system sound.",
               "value": "audio"
             },
             {
-              "description": "Both the visual flash and the system beep.",
+              "description": "Flash the terminal area and play the system beep (see `audio` for how\nthe beep behaves on each platform).",
               "value": "both"
             }
           ]
@@ -565,7 +565,7 @@
         {
           "default": "true",
           "deprecated": false,
-          "description": "When `true`, the app-quit path runs the guard. When `false`, app quit\nbypasses the guard and only individual close-window / close-tab /\nclose-pane actions are guarded.\n\nDefault: `true`. Note: freminal's \"Quit\" closes only the focused\nwindow (there is no multi-window quit), so in practice every exit\nalready routes through the window-close guard regardless of this flag.",
+          "description": "**Currently has no effect.** The key is accepted so existing\nconfiguration files load, but nothing reads it.\n\nBoth quit actions are guarded by `enabled` and `unknown_blocks` alone:\n**Quit** (Freminal menu) closes only the window it was used in, and **Quit\nAll** (`Ctrl+Shift+Q` by default) closes every window. Each window's\nclose asks for confirmation when a command is running in it, exactly as\nclosing that window any other way does. Set `enabled = false` to turn\nall of these confirmations off.\n\nDefault: `true`.",
           "key": "guard_app_quit",
           "type": "boolean",
           "values": []
@@ -1047,7 +1047,7 @@
         {
           "default": null,
           "deprecated": false,
-          "description": "Layout name or path to load on startup.\n\nIf this is a bare name (no path separators, no `.toml` extension), the\nlayout file `~/.config/freminal/layouts/<name>.toml` is used.\nOtherwise it is treated as a file path.\n\nOverridden by the `--layout` CLI flag.",
+          "description": "Layout name or path to load on startup.\n\nIf this is a bare name (no path separators, no `.toml` extension), the\nlayout file `<name>.toml` in the layouts folder of the config directory\n(`~/.config/freminal/layouts/` on Linux) is used.\nOtherwise it is treated as a file path.\n\nOverridden by the `--layout` CLI flag.",
           "key": "layout",
           "type": "string",
           "values": []
@@ -1055,7 +1055,7 @@
         {
           "default": "true",
           "deprecated": false,
-          "description": "When `true`, save the current layout topology on exit and restore it\non next launch (unless `--layout` is given on the command line).\n\nThe saved layout is written to\n`~/.config/freminal/layouts/last_session.toml`.\n\nDefaults to `true` — session restore is the expected behaviour for a\ndaily-driver terminal. Users who prefer a clean session each launch\ncan opt out by setting this to `false` in `config.toml`.",
+          "description": "When `true`, restore the last session's layout topology on the next\nlaunch.\n\nThe session is not restored when a layout is chosen (`--layout`, or\n`layout` in this section), when a command is given on the command line,\nor when `--working-directory` is given.\n\nThe session is saved to `last_session.toml` in the layouts folder of the\nconfig directory (`~/.config/freminal/layouts/` on Linux) whether or not\nthis is set; this setting only decides whether it is restored. The\nfile is rewritten about once a minute while freminal runs (only when the\nsession changed) and when the last window closes or you Quit All, so\nturning this back on picks up your actual last session. Launching with\na command does not save the session.\n\nDefaults to `true` — session restore is the expected behaviour for a\ndaily-driver terminal. Users who prefer a clean session each launch\ncan opt out by setting this to `false` in `config.toml`.",
           "key": "restore_last_session",
           "type": "boolean",
           "values": []

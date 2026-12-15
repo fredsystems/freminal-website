@@ -8,7 +8,7 @@
  * not fit the pattern is not dropped: it is listed under "Other files".
  */
 
-import { slugify } from "./markdown";
+import { markdownHeadings } from "./markdown";
 import { docsBase } from "./site-data/channels";
 import type { ChannelData } from "./site-data/load";
 import type { Asset } from "./site-data/schemas";
@@ -142,9 +142,11 @@ export interface InstallLink {
 }
 
 /**
- * The channel's install guide (`docs/install.md`), at its Nix section when
- * the page has a heading that produces the `nix` anchor; the docs index when
- * the channel has no install guide yet, so the link never points nowhere.
+ * The channel's install guide (`docs/install.md`), at its first section
+ * whose heading mentions Nix, by the id the docs renderer gives that heading
+ * (freminal's prose decides the heading; the site never assumes its name).
+ * Without such a heading, the guide's top; without a guide, the docs index,
+ * so the link never points nowhere.
  */
 export function installDocsHref(data: ChannelData): InstallLink {
   const base = docsBase(data.channel);
@@ -152,8 +154,6 @@ export function installDocsHref(data: ChannelData): InstallLink {
   if (page === undefined) {
     return { href: base, guide: false };
   }
-  const hasNix = page.body
-    .split("\n")
-    .some((line) => /^#{1,6}\s/.test(line) && slugify(line.replace(/^#+\s+/, "")) === "nix");
-  return { href: `${base}/install/${hasNix ? "#nix" : ""}`, guide: true };
+  const nix = markdownHeadings(page.body).find((heading) => heading.text.includes("Nix"));
+  return { href: `${base}/install/${nix === undefined ? "" : `#${nix.id}`}`, guide: true };
 }

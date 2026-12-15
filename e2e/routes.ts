@@ -6,9 +6,11 @@
 export const ROUTES = [
   "/",
   "/docs",
-  "/docs/getting-started",
+  "/docs/install",
+  "/docs/configuration",
+  "/docs/raw-html-fixture",
   "/nightly/docs",
-  "/nightly/docs/getting-started",
+  "/nightly/docs/install",
   "/docs/config",
   "/nightly/docs/config",
   "/docs/keybindings",

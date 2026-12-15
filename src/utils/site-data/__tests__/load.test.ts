@@ -95,14 +95,19 @@ describe("the fixture bundle", () => {
   });
 
   it("reads the docs pages in their order", () => {
-    // freminal has not published docs/ yet; the fixture's pages are
-    // hand-written (see agent-docs/TESTING.md).
+    // freminal's pages, then the one hand-written test page (order 999; see
+    // agent-docs/TESTING.md).
     expect(site.stable?.docs.map((doc) => doc.slug)).toEqual([
       "install",
-      "getting-started",
-      "configuration-guide",
+      "configuration",
+      "layouts",
+      "shell-integration",
+      "terminfo",
+      "recording",
+      "kitty-protocols",
+      "raw-html-fixture",
     ]);
-    expect(site.nightly?.docs.map((doc) => doc.slug)).toContain("nightly-only");
+    expect(site.nightly?.docs.map((doc) => doc.slug)).toContain("install");
   });
 
   it("treats a bundle without docs/ as having no pages", () => {

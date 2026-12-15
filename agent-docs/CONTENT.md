@@ -8,8 +8,11 @@ this repository, adapted from freminal's README.
 
 Install commands (Nix, the packages, building from source) are freminal
 facts: they live in freminal's `docs/install.md`, and the download page links
-to it (`/docs/install/#nix`, or the docs index until the guide is published)
-rather than writing commands of its own. The one command the page writes is
+to it rather than writing commands of its own. The anchor is not written here
+either: it is the id of the guide's first heading that mentions Nix, derived
+from the page's headings with the docs renderer's own slug rule (today
+`/docs/install/#install-with-nix`). Without such a heading the link goes to
+the guide's top, and without a guide to the docs index. The one command the page writes is
 generic advice about the downloaded files: `sha256sum --check` against the
 release's `SHA256SUMS`.
 

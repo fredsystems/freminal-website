@@ -523,7 +523,7 @@
         "shift": true
       }
     ],
-    "description": "Start or stop recording the current session to a `.frec` file.\n\nToggle-on captures the current topology (all windows, tabs, pane\ntrees) into the recording header, then streams events from that\nmoment forward. Toggle-off finalises the file and releases the\nwriter thread. The default recording path is\n`~/.config/freminal/recordings/YYYY-MM-DD_HHMMSS.frec`.",
+    "description": "Start or stop recording the current session to a `.frec` file.\n\nToggle-on captures the current topology (all windows, tabs, pane\ntrees) into the recording header, then streams events from that\nmoment forward. Toggle-off finalises the file and releases the\nwriter thread. The file is written to the `recordings` folder in the\nconfig directory (`~/.config/freminal/recordings/` on Linux) and named\n`freminal-<secs>.frec`, where `<secs>` is the start time in seconds\nsince the Unix epoch.",
     "label": "Toggle Recording"
   },
   {
@@ -729,7 +729,7 @@
   {
     "action": "reload_config",
     "defaults": [],
-    "description": "Reload `config.toml` from disk and apply every change live.\n\nIf no config path is associated with the running session (i.e.\nfreminal was launched without `--config` and no default config\nexists), a user-visible toast explains the no-op.  Parse errors\nare logged and surfaced as error toasts; the currently-live\nconfiguration is preserved on failure.",
+    "description": "Reload `config.toml` from disk and apply every change live.\n\nThe file read is the one given with `--config`; without `--config`\nno config path is associated with the running session, the menu\nentry is disabled, and a key bound to this action shows an error\ntoast explaining the no-op.  Parse errors\nare logged and surfaced as error toasts; the currently-live\nconfiguration is preserved on failure.",
     "label": "Reload Config"
   }
 ]

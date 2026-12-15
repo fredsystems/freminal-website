@@ -85,7 +85,7 @@ test.describe("download page", () => {
 
     await expect(page.getByRole("link", { name: "installation guide" })).toHaveAttribute(
       "href",
-      "/docs/install/#nix",
+      "/docs/install/#install-with-nix",
     );
     // The one command written here is about the downloaded files. Exact text:
     // whitespace inside <pre> is shown and copied.
@@ -96,6 +96,6 @@ test.describe("download page", () => {
     );
 
     await page.getByRole("link", { name: "installation guide" }).click();
-    await expect(page.locator("#nix")).toBeVisible();
+    await expect(page.locator("#install-with-nix")).toBeVisible();
   });
 });

@@ -39,12 +39,15 @@ files with their real hashes, under each channel's own tag. The unit tests read 
 end-to-end suite builds the site from it (`FREMINAL_DATA_DIR` in
 `playwright.config.ts`).
 
-The one exception is `docs/` in each channel: freminal has not published its
-user documentation yet, so those pages are hand-written test pages that
-exercise the Markdown pipeline (highlighting, tables, links between pages, raw
-HTML that must be shown and never run), the nightly banner (a page only the
-nightly has) and the download page's link to `install.md`'s Nix section. Replace them with generated pages once freminal publishes
-`docs/`, keeping a page with raw HTML in some form for the escaping tests.
+Each channel's `docs/` holds freminal's real user documentation, which the
+docs tests use for highlighting, tables, links between pages and sections,
+and the download page's link to the install guide's Nix section. The one
+exception is `stable/docs/raw-html-fixture.md`, a hand-written page with raw
+HTML: freminal refuses raw HTML in published text, so its real pages can never
+show that the site renders raw HTML as text and never runs it. Keep that page
+when regenerating the fixture; the page explains itself in its body. A nightly
+page with no stable counterpart (the real channels publish the same pages) is
+covered by the unit tests, not a fixture page.
 
 Otherwise treat it like `freminal-data/`: regenerate it from freminal rather
 than editing it, so it stays a true sample of the bundle. The pre-commit fixers

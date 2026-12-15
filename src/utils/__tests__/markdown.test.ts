@@ -2,9 +2,11 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type BundledLanguage, createHighlighter, type ThemedTokenWithVariants } from "shiki";
 import { describe, expect, it } from "vitest";
+import { siteLinkResolver } from "../links";
 import {
   highlightCode,
   MarkdownError,
+  markdownHeadings,
   paletteFromScss,
   plainText,
   renderInline,
@@ -12,6 +14,8 @@ import {
   slugify,
   tokenColourName,
 } from "../markdown";
+import { loadSiteData } from "../site-data/load";
+import { pageSlugs } from "../site-data/pages";
 
 describe("raw HTML", () => {
   it("is shown as text, never interpreted", async () => {
@@ -275,5 +279,28 @@ describe("plainText", () => {
     expect(plainText("Sets `d=` and [the spec](https://x.org) **now**.")).toBe(
       "Sets d= and the spec now.",
     );
+  });
+});
+
+describe("markdownHeadings", () => {
+  it("gives every heading of a real page the id the renderer gives it", async () => {
+    const site = loadSiteData(
+      fileURLToPath(new URL("../../../test/fixtures/site-data", import.meta.url)),
+    );
+    const stable = site.stable;
+    expect(stable).not.toBeNull();
+    for (const doc of stable?.docs ?? []) {
+      if (stable === null) {
+        break;
+      }
+      const html = await renderMarkdown(doc.body, {
+        resolveLink: siteLinkResolver("/docs", "docs", pageSlugs(stable)),
+      });
+      const rendered = [...html.matchAll(/<h[1-6] id="([^"]+)"/g)].map((m) => m[1]);
+      expect(
+        markdownHeadings(doc.body).map((h) => h.id),
+        doc.slug,
+      ).toEqual(rendered);
+    }
   });
 });
