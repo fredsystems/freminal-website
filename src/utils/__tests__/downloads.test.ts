@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { formatSize, groupAssets, releasePageUrl, sha256SumsUrl } from "../downloads";
+import {
+  formatSize,
+  groupAssets,
+  installDocsHref,
+  releasePageUrl,
+  sha256SumsUrl,
+} from "../downloads";
+import type { ChannelData } from "../site-data/load";
 import type { Asset } from "../site-data/schemas";
 
 const fixtureAssets = JSON.parse(
@@ -87,5 +94,35 @@ describe("release URLs", () => {
     expect(sha256SumsUrl("nightly-20261214.2")).toBe(
       "https://github.com/fredsystems/freminal/releases/download/nightly-20261214.2/SHA256SUMS",
     );
+  });
+});
+
+describe("installDocsHref", () => {
+  const channel = (body: string | null, channelName: "stable" | "nightly" = "stable") =>
+    ({
+      channel: channelName,
+      docs:
+        body === null
+          ? []
+          : [{ slug: "install", title: "Install", description: "d", order: 0, body }],
+    }) as unknown as ChannelData;
+
+  it("links the install guide's Nix section when it has one", () => {
+    expect(installDocsHref(channel("Intro.\n\n## Nix\n\nText."))).toEqual({
+      href: "/docs/install/#nix",
+      guide: true,
+    });
+    expect(installDocsHref(channel("### Nix", "nightly")).href).toBe("/nightly/docs/install/#nix");
+  });
+
+  it("links the guide without an anchor when no heading makes #nix", () => {
+    expect(installDocsHref(channel("## Using Nix\n\nNix is mentioned."))).toEqual({
+      href: "/docs/install/",
+      guide: true,
+    });
+  });
+
+  it("falls back to the docs index before there is an install guide", () => {
+    expect(installDocsHref(channel(null))).toEqual({ href: "/docs", guide: false });
   });
 });

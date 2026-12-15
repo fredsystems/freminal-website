@@ -75,8 +75,9 @@ test.describe("built with nightly data only", () => {
     await expect(page.locator("#stable")).toHaveCount(0);
     // This build's nightly has no assets.json (see e2e/server.ts).
     await expect(page.locator("#nightly")).toContainText("files are not listed here");
-    expect(await page.locator("main pre").first().textContent()).toBe(
-      "nix run github:fredsystems/freminal\nnix profile install github:fredsystems/freminal",
+    await expect(page.getByRole("link", { name: "installation guide" })).toHaveAttribute(
+      "href",
+      "/nightly/docs/install/#nix",
     );
   });
 

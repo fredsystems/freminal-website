@@ -6,10 +6,12 @@ Only the presentation: layout, navigation, styling, page templates, and the
 landing page's marketing copy. That copy is the one piece of prose written in
 this repository, adapted from freminal's README.
 
-The download page's Nix and checksum instructions are the one other piece:
-the bundle carries no install commands, so the page writes the two that
-follow from facts it does have (the flake's GitHub URL, pinned to the stable
-tag, and `sha256sum --check` against the release's `SHA256SUMS`).
+Install commands (Nix, the packages, building from source) are freminal
+facts: they live in freminal's `docs/install.md`, and the download page links
+to it (`/docs/install/#nix`, or the docs index until the guide is published)
+rather than writing commands of its own. The one command the page writes is
+generic advice about the downloaded files: `sha256sum --check` against the
+release's `SHA256SUMS`.
 
 Everything that describes freminal itself is published by freminal and
 rendered here:

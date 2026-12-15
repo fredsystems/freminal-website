@@ -4,25 +4,24 @@ import CommandBlock from "../components/CommandBlock.astro";
 import NoData from "../components/NoData.astro";
 import { siteData } from "../data/site-data";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { presentChannels } from "../utils/site-data/channels";
+import { installDocsHref } from "../utils/downloads";
+import { preferredChannel, presentChannels } from "../utils/site-data/channels";
 
 // Both channels from their `assets.json`, stable first. With no stable data
 // yet, only the nightly is listed; with no data at all, the page says so.
 
 const channels = presentChannels(siteData);
-const stableTag = siteData.stable?.manifest.tag ?? null;
-const nixCommands = [
-  stableTag === null
-    ? "nix run github:fredsystems/freminal"
-    : `nix run github:fredsystems/freminal/${stableTag}`,
-  "nix profile install github:fredsystems/freminal",
-].join("\n");
+// How to install each package (and Nix) is freminal's documentation, not
+// this page's: it links to the install guide of the channel shown first.
+const preferred = preferredChannel(siteData);
+const install = preferred === null ? null : installDocsHref(preferred);
+// Generic advice about the downloaded files, not a fact about freminal.
 const verifyCommand = "sha256sum --check --ignore-missing SHA256SUMS";
 ---
 
 <BaseLayout
   title="Download"
-  description="Stable and nightly builds of freminal for Linux, macOS and Windows, and Nix."
+  description="Stable and nightly builds of freminal for Linux, macOS and Windows."
 >
   <h1>Download</h1>
 
@@ -41,16 +40,24 @@ const verifyCommand = "sha256sum --check --ignore-missing SHA256SUMS";
           <ChannelDownloads data={data} />
         ))}
 
-        <section class="section" aria-labelledby="nix-title">
-          <h2 id="nix-title">Nix</h2>
-          <p>freminal is a Nix flake. Run it without installing, or add it to your profile:</p>
-          <CommandBlock code={nixCommands} />
-          <p>
-            {stableTag === null
-              ? "The flake follows the main branch, which is what the nightly builds are made from."
-              : "Without a tag, the flake follows the main branch, which is what the nightly builds are made from."}
-          </p>
-        </section>
+        {install !== null && (
+          <section class="section" aria-labelledby="install-title">
+            <h2 id="install-title">Installing</h2>
+            <p>
+              {install.guide ? (
+                <>
+                  How to install each package, and how to run freminal with Nix, is in the{" "}
+                  <a href={install.href}>installation guide</a>.
+                </>
+              ) : (
+                <>
+                  How to install each package, and how to run freminal with Nix, is in the{" "}
+                  <a href={install.href}>documentation</a>.
+                </>
+              )}
+            </p>
+          </section>
+        )}
 
         <section class="section" aria-labelledby="verify-title">
           <h2 id="verify-title">Verifying a download</h2>

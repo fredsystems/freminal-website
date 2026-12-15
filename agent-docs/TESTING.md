@@ -40,8 +40,8 @@ end-to-end suite builds the site from it (`FREMINAL_DATA_DIR` in
 The one exception is `docs/` in each channel: freminal has not published its
 user documentation yet, so those pages are hand-written test pages that
 exercise the Markdown pipeline (highlighting, tables, links between pages, raw
-HTML that must be shown and never run) and the nightly banner (a page only
-the nightly has). Replace them with generated pages once freminal publishes
+HTML that must be shown and never run), the nightly banner (a page only the
+nightly has) and the download page's link to `install.md`'s Nix section. Replace them with generated pages once freminal publishes
 `docs/`, keeping a page with raw HTML in some form for the escaping tests.
 
 Otherwise treat it like `freminal-data/`: regenerate it from freminal rather

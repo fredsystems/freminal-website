@@ -23,7 +23,7 @@ test.describe("download page", () => {
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([
       "Stable release",
       "Nightly build",
-      "Nix",
+      "Installing",
       "Verifying a download",
     ]);
   });
@@ -80,14 +80,22 @@ test.describe("download page", () => {
     );
   });
 
-  test("gives Nix instructions pinned to the stable tag", async ({ page }) => {
+  test("sends readers to the install guide for commands", async ({ page }) => {
     await page.goto("/download");
 
-    // Exact text: whitespace inside <pre> is shown and copied with the commands.
-    const blocks = page.locator("main pre");
-    expect(await blocks.nth(0).textContent()).toBe(
-      `nix run github:fredsystems/freminal/${stable.tag}\nnix profile install github:fredsystems/freminal`,
+    await expect(page.getByRole("link", { name: "installation guide" })).toHaveAttribute(
+      "href",
+      "/docs/install/#nix",
     );
-    expect(await blocks.nth(1).textContent()).toBe("sha256sum --check --ignore-missing SHA256SUMS");
+    // The one command written here is about the downloaded files. Exact text:
+    // whitespace inside <pre> is shown and copied.
+    const blocks = page.locator("main pre");
+    await expect(blocks).toHaveCount(1);
+    expect(await blocks.first().textContent()).toBe(
+      "sha256sum --check --ignore-missing SHA256SUMS",
+    );
+
+    await page.getByRole("link", { name: "installation guide" }).click();
+    await expect(page.locator("#nix")).toBeVisible();
   });
 });

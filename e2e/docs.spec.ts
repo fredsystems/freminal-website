@@ -8,8 +8,12 @@ test.describe("docs index", () => {
     await page.goto("/docs");
 
     const guides = page.locator("section", { has: page.getByRole("heading", { name: "Guides" }) });
-    await expect(guides.getByRole("link")).toHaveText(["Getting started", "Configuration guide"]);
-    await expect(guides.getByRole("link").first()).toHaveAttribute("href", "/docs/getting-started");
+    await expect(guides.getByRole("link")).toHaveText([
+      "Installing freminal",
+      "Getting started",
+      "Configuration guide",
+    ]);
+    await expect(guides.getByRole("link").nth(1)).toHaveAttribute("href", "/docs/getting-started");
   });
 
   test("the nightly index links to nightly pages, under a banner", async ({ page }) => {

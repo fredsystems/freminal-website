@@ -8,6 +8,9 @@
  * not fit the pattern is not dropped: it is listed under "Other files".
  */
 
+import { slugify } from "./markdown";
+import { docsBase } from "./site-data/channels";
+import type { ChannelData } from "./site-data/load";
 import type { Asset } from "./site-data/schemas";
 
 /** One platform's files, in the order the page lists them. */
@@ -129,4 +132,28 @@ export function releasePageUrl(tag: string): string {
  */
 export function sha256SumsUrl(tag: string): string {
   return `${RELEASES_BASE}/download/${encodeURIComponent(tag)}/SHA256SUMS`;
+}
+
+/** Where the download page sends readers for install commands. */
+export interface InstallLink {
+  href: string;
+  /** Whether `href` is the install guide itself, not the docs index. */
+  guide: boolean;
+}
+
+/**
+ * The channel's install guide (`docs/install.md`), at its Nix section when
+ * the page has a heading that produces the `nix` anchor; the docs index when
+ * the channel has no install guide yet, so the link never points nowhere.
+ */
+export function installDocsHref(data: ChannelData): InstallLink {
+  const base = docsBase(data.channel);
+  const page = data.docs.find((doc) => doc.slug === "install");
+  if (page === undefined) {
+    return { href: base, guide: false };
+  }
+  const hasNix = page.body
+    .split("\n")
+    .some((line) => /^#{1,6}\s/.test(line) && slugify(line.replace(/^#+\s+/, "")) === "nix");
+  return { href: `${base}/install/${hasNix ? "#nix" : ""}`, guide: true };
 }

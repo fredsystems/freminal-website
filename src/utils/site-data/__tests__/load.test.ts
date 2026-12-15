@@ -90,6 +90,7 @@ describe("the fixture bundle", () => {
     // freminal has not published docs/ yet; the fixture's pages are
     // hand-written (see agent-docs/TESTING.md).
     expect(site.stable?.docs.map((doc) => doc.slug)).toEqual([
+      "install",
       "getting-started",
       "configuration-guide",
     ]);
