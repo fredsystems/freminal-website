@@ -111,22 +111,30 @@ test.describe("navigation", () => {
   });
 
   test("external links open in a new tab with noopener", async ({ page }) => {
-    // The home page (nav and footer) and a placeholder page, whose body also
-    // links to GitHub.
-    for (const [route, minimum] of [
-      ["/", 3],
-      ["/download", 4],
-    ] as const) {
+    // Every page: the nav and footer links, and every link the generated
+    // pages add (sources, releases, pull requests, links in freminal's
+    // Markdown). Read in one pass per page, because the changelog alone has
+    // hundreds.
+    for (const route of [...ROUTES, MISSING_ROUTE]) {
       await page.goto(route);
 
-      const external = page.locator('a[href^="https://"]');
-      expect(await external.count(), route).toBeGreaterThanOrEqual(minimum);
+      const links = await page.locator('a[href^="http"]').evaluateAll((anchors) =>
+        anchors.map((a) => ({
+          href: a.getAttribute("href") ?? "",
+          target: a.getAttribute("target"),
+          rel: a.getAttribute("rel") ?? "",
+          hint: a.querySelector(".visually-hidden")?.textContent?.trim() ?? "",
+          last: a.lastElementChild?.classList.contains("visually-hidden") ?? false,
+        })),
+      );
 
-      for (const link of await external.all()) {
-        await expect(link, route).toHaveAttribute("target", "_blank");
-        await expect(link, route).toHaveAttribute("rel", /noopener/);
-        await expect(link, route).toHaveAttribute("rel", /noreferrer/);
-        await expect(link, route).toHaveAccessibleName(/\(opens in a new tab\)$/);
+      expect(links.length, route).toBeGreaterThanOrEqual(3);
+      for (const link of links) {
+        expect(link.target, `${route}: ${link.href}`).toBe("_blank");
+        expect(link.rel, `${route}: ${link.href}`).toMatch(/noopener/);
+        expect(link.rel, `${route}: ${link.href}`).toMatch(/noreferrer/);
+        expect(link.hint, `${route}: ${link.href}`).toBe("(opens in a new tab)");
+        expect(link.last, `${route}: ${link.href}`).toBe(true);
       }
     }
 

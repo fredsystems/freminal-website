@@ -134,6 +134,12 @@ attributes are not inline styles, so the CSP stays `style-src 'self'`, and the
 colours are freminal's data, never the site's tokens. They are pictures of a
 terminal (`role="img"` with a title), not text the site sets.
 
+The changelog is rendered once per build in `src/data/changelog.ts` and
+shared by the changelog pages and the Atom feed (`src/pages/[feed].xml.ts`, a
+dynamic route only so that it can be omitted when there is nothing to
+syndicate). Released versions come from the stable data (the nightly's
+before the first stable bundle); "Unreleased" comes from the nightly.
+
 Every rendered fragment goes inside `Prose.astro` (the `prose` class in
 `src/styles/_prose.scss`).
 
@@ -167,6 +173,9 @@ at the nightly pages or show the no-data state.
 | --------------------------------------- | --------------------------------------------- |
 | `/`                                     | Landing page                                  |
 | `/download`                             | Both channels' files, Nix, verification       |
+| `/changelog`                            | Unreleased (nightly), then every release      |
+| `/changelog/<version>`                  | One release                                   |
+| `/changelog.xml`                        | Atom feed; built only when a release exists   |
 | `/[...channel]/docs`                    | Guides and references for a channel           |
 | `/[...channel]/docs/<slug>`             | One page of `docs/*.md`                       |
 | `/[...channel]/docs/config`             | Every configuration option                    |

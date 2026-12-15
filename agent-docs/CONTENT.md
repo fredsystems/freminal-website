@@ -40,12 +40,6 @@ text, and never edit `freminal-data/`.
 - No task numbers, plan references or issue numbers.
 - Keep it short and scannable: the docs carry the detail.
 
-## Placeholder pages
-
-Until their generated pages exist, Docs, VT reference, Download and Changelog
-are "coming soon" pages built from `src/components/ComingSoon.astro`. Each is
-replaced by its real route; nothing links to anything deeper in the meantime.
-
 ## Links
 
 - Internal links are root-relative (`/download`).

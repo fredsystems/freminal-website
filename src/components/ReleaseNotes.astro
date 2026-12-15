@@ -1,0 +1,99 @@
+---
+import type { RenderedGroup } from "../utils/changelog";
+import ExternalLink from "./ExternalLink.astro";
+import Prose from "./Prose.astro";
+
+// One release's notes: its highlights, then its entries by kind. `level` is
+// the heading level of the kinds, so the notes nest under the page's own
+// headings.
+
+interface Props {
+  highlights: string | null;
+  groups: RenderedGroup[];
+  level: 2 | 3;
+}
+
+const { highlights, groups, level } = Astro.props;
+const Heading = level === 2 ? "h2" : "h3";
+---
+
+{
+  highlights !== null && highlights !== "" && (
+    <Prose html={highlights} class="release__highlights" />
+  )
+}
+{
+  groups.map((group) => (
+    <section class="release__kind">
+      <Heading>{group.label}</Heading>
+      <ul class="entries" role="list">
+        {group.entries.map((entry) => (
+          <li class="entry">
+            <p class="entry__summary">
+              <span set:html={entry.summary} />
+            </p>
+            <p class="entry__meta">
+              <span>{entry.area}</span>
+              {entry.platforms !== null && <span>{entry.platforms}</span>}
+              {entry.links.map((link) => (
+                <ExternalLink href={link.href}>{link.label}</ExternalLink>
+              ))}
+            </p>
+            {entry.details !== null && <Prose html={entry.details} class="entry__details" />}
+            {entry.migration !== null && (
+              <div class="entry__migration">
+                <p>
+                  <strong>Migration</strong>
+                </p>
+                <Prose html={entry.migration} />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))
+}
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  :global(.release__highlights) {
+    margin-block: $space-sm $space-md;
+  }
+
+  .release__kind {
+    margin-block-start: $space-lg;
+  }
+
+  .entries {
+    display: grid;
+    gap: $space-sm;
+    margin-block-start: $space-xs;
+    padding: 0;
+  }
+
+  .entry {
+    padding: $space-sm $space-md;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-md;
+
+    > * + * {
+      margin-block-start: $space-xs;
+    }
+  }
+
+  .entry__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 $space-md;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+
+  .entry__migration {
+    padding-inline-start: $space-sm;
+    border-inline-start: 3px solid var(--color-accent-warm);
+  }
+</style>

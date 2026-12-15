@@ -22,6 +22,7 @@ export const ROUTES = [
   "/docs/vt/concepts/osc-99",
   "/download",
   "/changelog",
+  "/changelog/0.13.1",
 ] as const;
 
 /** A path that matches nothing, served the styled 404 page. */
