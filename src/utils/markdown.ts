@@ -283,7 +283,14 @@ function rehypeSiteMarkup(options: MarkdownOptions) {
   const top = options.topHeadingLevel ?? 2;
 
   return (tree: HastRoot): void => {
-    const headings: Element[] = [];
+    // Each heading with its text as written: read when the heading is
+    // reached, before its links get the "(opens in a new tab)" hint, so the
+    // hint never ends up in the id.
+    const headings: Array<{ heading: Element; text: string }> = [];
+    // Links to a fragment (`#notes`), rewritten once the ids are known.
+    const fragmentLinks: Element[] = [];
+    // Every id in the fragment, so a heading never takes one already used.
+    const reserved = new Set<string>();
 
     eachElement(tree, (node, parent, index) => {
       // GFM's footnote heading is hidden with GitHub's class; the site's is
@@ -299,8 +306,16 @@ function rehypeSiteMarkup(options: MarkdownOptions) {
         }
       }
 
+      const id = attribute(node, "id");
+      if (id !== "") {
+        reserved.add(id);
+      }
+
       if (node.tagName === "a") {
         const href = attribute(node, "href");
+        if (href.startsWith("#")) {
+          fragmentLinks.push(node);
+        }
         if (EXTERNAL.test(href)) {
           // The convention of ExternalLink.astro: a new tab, no opener, no
           // referrer, and a hint for screen readers.
@@ -331,7 +346,7 @@ function rehypeSiteMarkup(options: MarkdownOptions) {
           children: [{ type: "text", value: `${alt} ` }, visuallyHidden("(opens in a new tab)")],
         };
       } else if (/^h[1-6]$/.test(node.tagName)) {
-        headings.push(node);
+        headings.push({ heading: node, text: textOf(node) });
       } else if (node.tagName === "table") {
         // Wide tables scroll inside a focusable, labelled frame instead of
         // making the whole page scroll sideways on a phone.
@@ -349,18 +364,36 @@ function rehypeSiteMarkup(options: MarkdownOptions) {
       }
     });
 
+    const prefix = options.idPrefix ?? "";
     const levelOf = (heading: Element): number => Number(heading.tagName.slice(1));
-    const smallest = Math.min(...headings.map(levelOf));
-    const used = new Map<string, number>();
-    for (const heading of headings) {
-      const level = Math.min(6, levelOf(heading) - smallest + top);
-      heading.tagName = `h${level}`;
+    const smallest = Math.min(...headings.map(({ heading }) => levelOf(heading)));
+    // The id an author would link to (GitHub's: `usage`, then `usage-1`)
+    // mapped to the id the heading actually gets, with the fragment's prefix.
+    const authored = new Map<string, string>();
+    for (const { heading, text } of headings) {
+      heading.tagName = `h${Math.min(6, levelOf(heading) - smallest + top)}`;
+      if (attribute(heading, "id") !== "") {
+        continue;
+      }
 
-      const base = `${options.idPrefix ?? ""}${slugify(textOf(heading)) || "section"}`;
-      const count = used.get(base) ?? 0;
-      used.set(base, count + 1);
-      if (attribute(heading, "id") === "") {
-        setAttribute(heading, "id", count === 0 ? base : `${base}-${count}`);
+      const base = slugify(text) || "section";
+      let candidate = base;
+      for (let n = 1; reserved.has(`${prefix}${candidate}`); n++) {
+        candidate = `${base}-${n}`;
+      }
+      const id = `${prefix}${candidate}`;
+      reserved.add(id);
+      authored.set(candidate, id);
+      setAttribute(heading, "id", id);
+    }
+
+    // A link to a heading of this fragment follows it to its prefixed id. A
+    // fragment that names no heading here (`#top`, a footnote link, which
+    // already carries the prefix) is left for the page.
+    for (const link of fragmentLinks) {
+      const target = authored.get(attribute(link, "href").slice(1));
+      if (target !== undefined) {
+        setAttribute(link, "href", `#${target}`);
       }
     }
   };

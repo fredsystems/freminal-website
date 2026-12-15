@@ -42,9 +42,14 @@ const sections = await Promise.all(
           idPrefix: `${optionAnchor(section.key, option.key)}--`,
         }),
         values: await Promise.all(
-          option.values.map(async (value) => ({
+          option.values.map(async (value, index) => ({
             ...value,
-            html: await renderInline(value.description, markdown),
+            // Each value's description gets its own id prefix, so headings
+            // in two of them cannot repeat an id on the page.
+            html: await renderInline(value.description, {
+              ...markdown,
+              idPrefix: `${optionAnchor(section.key, option.key)}--value-${index}--`,
+            }),
           })),
         ),
       })),

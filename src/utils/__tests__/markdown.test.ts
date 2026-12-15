@@ -107,6 +107,42 @@ describe("headings", () => {
     expect(html).not.toMatch(/="#?user-content-/);
   });
 
+  it("take their id from the text, not the link hint the site adds", async () => {
+    const html = await renderMarkdown("## [API](https://example.org)\n\n[Jump](#api)");
+    expect(html).toContain('<h2 id="api">');
+    expect(html).toContain('href="#api"');
+  });
+
+  it("never reuse an id, choosing a free suffix", async () => {
+    const html = await renderMarkdown("## Usage\n\n## Usage\n\n## Usage-1");
+    expect([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1])).toEqual([
+      "usage",
+      "usage-1",
+      "usage-1-1",
+    ]);
+  });
+
+  it("never take an id a footnote already has", async () => {
+    const html = await renderMarkdown("## user-content-fn-1\n\nText[^1].\n\n[^1]: Note.");
+    expect(html).toContain('<h2 id="user-content-fn-1-1">');
+    expect(html).toContain('<li id="user-content-fn-1">');
+  });
+
+  it("point fragment links at the prefixed ids of the same fragment", async () => {
+    const html = await renderMarkdown(
+      "## Notes\n\n## Notes\n\n[a](#notes) [b](#notes-1) [top](#top) Text[^1].\n\n[^1]: Note.",
+      { idPrefix: "p-" },
+    );
+    expect(html).toContain('<h2 id="p-notes">');
+    expect(html).toContain('<h2 id="p-notes-1">');
+    expect(html).toContain('href="#p-notes"');
+    expect(html).toContain('href="#p-notes-1"');
+    // A fragment that is not a heading here belongs to the page.
+    expect(html).toContain('href="#top"');
+    // Footnote links already carry the prefix.
+    expect(html).toContain('href="#p-user-content-fn-1"');
+  });
+
   it("get unique ids", async () => {
     const html = await renderMarkdown("## Usage\n\n## Usage");
     expect(html).toContain('id="usage"');

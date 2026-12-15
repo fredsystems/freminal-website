@@ -100,6 +100,24 @@ test.describe("navigation", () => {
     }
   });
 
+  test("no page repeats an id, and every fragment link has a target", async ({ page }) => {
+    // Pages are assembled from many Markdown fragments; each gets its own id
+    // prefix, and fragment links inside one follow its prefix.
+    for (const route of [...ROUTES, MISSING_ROUTE]) {
+      await page.goto(route);
+      const { duplicates, dangling } = await page.evaluate(() => {
+        const ids = [...document.querySelectorAll("[id]")].map((el) => el.id);
+        const repeated = ids.filter((id, index) => ids.indexOf(id) !== index);
+        const missing = [...document.querySelectorAll('a[href^="#"]')]
+          .map((a) => decodeURIComponent(a.getAttribute("href")?.slice(1) ?? ""))
+          .filter((id) => id !== "" && document.getElementById(id) === null);
+        return { duplicates: repeated, dangling: missing };
+      });
+      expect(duplicates, `${route}: repeated ids`).toEqual([]);
+      expect(dangling, `${route}: fragment links without a target`).toEqual([]);
+    }
+  });
+
   test("every internal link on every page resolves", async ({ page, request }) => {
     // Generated pages link to each other heavily (sequences to concepts, the
     // docs index to the references); a link to a page that a missing channel

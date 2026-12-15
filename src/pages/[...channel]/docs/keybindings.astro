@@ -25,7 +25,8 @@ const markdown = { resolveLink: siteLinkResolver(docsBase(data.channel), "docs",
 const bindings = await Promise.all(
   data.keybindings.map(async (binding) => ({
     ...binding,
-    html: await renderInline(binding.description, markdown),
+    // Its own id prefix, so headings in two descriptions cannot repeat an id.
+    html: await renderInline(binding.description, { ...markdown, idPrefix: `${binding.action}--` }),
   })),
 );
 ---
