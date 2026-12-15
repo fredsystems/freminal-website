@@ -514,7 +514,9 @@ export function markdownHeadings(source: string): MarkdownHeading[] {
   const used = new Set<string>();
 
   const textOfMdast = (node: RootContent): string => {
-    if (node.type === "text" || node.type === "inlineCode") {
+    // Raw HTML counts as text: the renderer shows it literally (see
+    // remarkRawHtmlAsText), so it is part of the heading's slug there too.
+    if (node.type === "text" || node.type === "inlineCode" || node.type === "html") {
       return node.value;
     }
     return "children" in node

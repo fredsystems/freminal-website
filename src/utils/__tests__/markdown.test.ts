@@ -283,6 +283,17 @@ describe("plainText", () => {
 });
 
 describe("markdownHeadings", () => {
+  it("gives headings with inline HTML or code the id the renderer gives them", async () => {
+    // The renderer shows raw HTML as literal text, so it is part of the slug.
+    const source =
+      "## Install with Nix <em>flakes</em>\n\n## Using `nix run`\n\n## [Plain](https://x.org) heading\n";
+    const html = await renderMarkdown(source);
+    const rendered = [...html.matchAll(/<h[1-6] id="([^"]+)"/g)].map((m) => m[1]);
+    expect(markdownHeadings(source).map((h) => h.id)).toEqual(rendered);
+    expect(rendered[1]).toBe("using-nix-run");
+    expect(rendered[2]).toBe("plain-heading");
+  });
+
   it("gives every heading of a real page the id the renderer gives it", async () => {
     const site = loadSiteData(
       fileURLToPath(new URL("../../../test/fixtures/site-data", import.meta.url)),

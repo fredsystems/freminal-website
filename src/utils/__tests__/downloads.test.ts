@@ -128,6 +128,12 @@ describe("installDocsHref", () => {
     );
   });
 
+  it("links a Nix heading with inline HTML at the id the renderer gives it", () => {
+    expect(installDocsHref(channel("## Install with Nix <em>flakes</em>")).href).toBe(
+      "/docs/install/#install-with-nix-emflakesem",
+    );
+  });
+
   it("ignores lines in code blocks that look like headings", () => {
     const body = "## Debian\n\n```bash\n# Install Nix first\n```\n\n## Using `nix` from Nix\n";
     expect(installDocsHref(channel(body)).href).toBe("/docs/install/#using-nix-from-nix");
