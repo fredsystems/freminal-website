@@ -134,6 +134,17 @@ attributes are not inline styles, so the CSP stays `style-src 'self'`, and the
 colours are freminal's data, never the site's tokens. They are pictures of a
 terminal (`role="img"` with a title), not text the site sets.
 
+`/v1/latest.json` is the update feed freminal's in-app update check reads, in
+the response format of freminal's `PLAN_18_UPDATE_MECHANISM.md`
+(`src/utils/update-feed.ts`, whose Zod schema the unit and end-to-end tests
+validate it against). It comes from the stable manifest and `assets.json`;
+`sha256sums_url` is built from the tag, `release_notes_url` is the site's
+changelog page for the version (or the GitHub release when the changelog has
+none, as for a pre-release), and `published_at` is the release commit's date
+in UTC, the only date the bundle carries. A stable bundle without a tag or
+`assets.json` fails the build rather than publishing a feed with nothing to
+download.
+
 The changelog is rendered once per build in `src/data/changelog.ts` and
 shared by the changelog pages and the Atom feed (`src/pages/[feed].xml.ts`, a
 dynamic route only so that it can be omitted when there is nothing to
@@ -176,6 +187,7 @@ at the nightly pages or show the no-data state.
 | `/changelog`                            | Unreleased (nightly), then every release      |
 | `/changelog/<version>`                  | One release                                   |
 | `/changelog.xml`                        | Atom feed; built only when a release exists   |
+| `/v1/latest.json`                       | Update feed; built only with stable data      |
 | `/[...channel]/docs`                    | Guides and references for a channel           |
 | `/[...channel]/docs/<slug>`             | One page of `docs/*.md`                       |
 | `/[...channel]/docs/config`             | Every configuration option                    |
