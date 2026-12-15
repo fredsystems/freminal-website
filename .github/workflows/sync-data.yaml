@@ -125,6 +125,11 @@ jobs:
           CHANGES: ${{ runner.temp }}/sync-changes
         run: |
           set -euo pipefail
+          # The dev shell installs the repository's pre-commit hooks, and
+          # no-commit-to-branch refuses a commit on main. The sync commits on
+          # a local branch instead, with every hook still running, and the
+          # push below sends it to main explicitly (HEAD:refs/heads/main).
+          git switch --create freminal-data-sync
           git config user.name 'freminal-site-sync[bot]'
           git config user.email '369175225+freminal-site-sync[bot]@users.noreply.github.com'
           while read -r channel tag; do
