@@ -13,7 +13,7 @@
  * build rather than deploying a broken page.
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { z } from "astro/zod";
 import { parse as parseYaml } from "yaml";
@@ -128,24 +128,64 @@ export function dataRoot(env: Readonly<Record<string, string | undefined>>, cwd:
   );
 }
 
+/** Whether a filesystem error means "there is nothing at that path". */
+function isMissing(error: unknown): boolean {
+  return error instanceof Error && "code" in error && error.code === "ENOENT";
+}
+
+function unreadable(path: string, error: unknown): SiteDataError {
+  const reason = error instanceof Error ? error.message : String(error);
+  return new SiteDataError(path, `cannot be read (${reason})`);
+}
+
 function readText(path: string): string {
   try {
     return readFileSync(path, "utf8");
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    throw new SiteDataError(path, `cannot be read (${reason})`);
+    throw unreadable(path, error);
+  }
+}
+
+/**
+ * A directory's entries, or `null` when it does not exist. Only ENOENT means
+ * absent: any other error (permissions, a symlink loop, a name too long)
+ * fails the build, because treating it as missing data would quietly drop a
+ * channel or a set of pages. `existsSync` cannot tell the two apart.
+ */
+function entriesIfPresent(dir: string): string[] | null {
+  try {
+    return readdirSync(dir);
+  } catch (error) {
+    if (isMissing(error)) {
+      return null;
+    }
+    throw unreadable(dir, error);
+  }
+}
+
+/** A file's text, or `null` when it does not exist; see `entriesIfPresent`. */
+function textIfPresent(path: string): string | null {
+  try {
+    return readFileSync(path, "utf8");
+  } catch (error) {
+    if (isMissing(error)) {
+      return null;
+    }
+    throw unreadable(path, error);
   }
 }
 
 /** Parses `path` as JSON and validates it against `schema`. */
 export function readJson<T>(path: string, schema: z.ZodType<T>): T {
+  return parseJson(path, readText(path), schema);
+}
+
+/** Parses `text`, read from `path`, as JSON and validates it against `schema`. */
+function parseJson<T>(path: string, text: string, schema: z.ZodType<T>): T {
   let raw: unknown;
   try {
-    raw = JSON.parse(readText(path));
+    raw = JSON.parse(text);
   } catch (error) {
-    if (error instanceof SiteDataError) {
-      throw error;
-    }
     const reason = error instanceof Error ? error.message : String(error);
     throw new SiteDataError(path, `is not valid JSON (${reason})`);
   }
@@ -160,9 +200,9 @@ export function readJson<T>(path: string, schema: z.ZodType<T>): T {
   return result.data;
 }
 
-/** The `.md` files directly in `dir`, by name; anything else is an error. */
-function markdownFiles(dir: string): string[] {
-  const names = readdirSync(dir).sort();
+/** The `.md` files among `dir`'s `entries`, by name; anything else is an error. */
+function markdownFiles(dir: string, entries: readonly string[]): string[] {
+  const names = [...entries].sort();
   for (const name of names) {
     if (!name.endsWith(".md") || !statSync(join(dir, name)).isFile()) {
       throw new SiteDataError(join(dir, name), "is not a Markdown page");
@@ -274,7 +314,8 @@ function checkVtCrossReferences(
  */
 export function loadChannel(root: string, channel: Channel): ChannelData | null {
   const dir = join(root, channel);
-  if (!existsSync(dir) || readdirSync(dir).length === 0) {
+  const entries = entriesIfPresent(dir);
+  if (entries === null || entries.length === 0) {
     return null;
   }
 
@@ -319,21 +360,26 @@ export function loadChannel(root: string, channel: Channel): ChannelData | null 
   );
 
   const conceptsDir = at("vt/concepts");
-  const concepts = existsSync(conceptsDir)
-    ? markdownFiles(conceptsDir).map((name) =>
-        parseConcept(join(conceptsDir, name), readText(join(conceptsDir, name))),
-      )
-    : [];
+  const conceptEntries = entriesIfPresent(conceptsDir);
+  const concepts =
+    conceptEntries !== null
+      ? markdownFiles(conceptsDir, conceptEntries).map((name) =>
+          parseConcept(join(conceptsDir, name), readText(join(conceptsDir, name))),
+        )
+      : [];
   checkVtCrossReferences(at("vt/sequences.json"), sequences, sources, concepts);
 
   const docsDir = at("docs");
-  const docs = existsSync(docsDir)
-    ? markdownFiles(docsDir)
-        .map((name) => parseDoc(join(docsDir, name), readText(join(docsDir, name))))
-        .sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug))
-    : [];
+  const docEntries = entriesIfPresent(docsDir);
+  const docs =
+    docEntries !== null
+      ? markdownFiles(docsDir, docEntries)
+          .map((name) => parseDoc(join(docsDir, name), readText(join(docsDir, name))))
+          .sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug))
+      : [];
 
   const assetsFile = at("assets.json");
+  const assetsText = textIfPresent(assetsFile);
 
   return {
     channel,
@@ -347,7 +393,7 @@ export function loadChannel(root: string, channel: Channel): ChannelData | null 
     sources,
     concepts,
     docs,
-    assets: existsSync(assetsFile) ? readJson(assetsFile, assetsSchema) : null,
+    assets: assetsText === null ? null : parseJson(assetsFile, assetsText, assetsSchema),
   };
 }
 

@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { loadSiteData } from "../load";
+import { type ChannelData, loadSiteData } from "../load";
 import { pageSlugs, stableCounterpart } from "../pages";
 
 const FIXTURE = fileURLToPath(new URL("../../../../test/fixtures/site-data", import.meta.url));
@@ -15,12 +15,23 @@ describe("pageSlugs", () => {
 });
 
 describe("stableCounterpart", () => {
+  // The predicate looks the page up in the channel it is given, as the docs
+  // page does, so passing the nightly data instead of the stable data would
+  // send "nightly-only" to a stable page that does not exist.
+  const hasDoc =
+    (slug: string) =>
+    (stable: ChannelData): boolean =>
+      stable.docs.some((doc) => doc.slug === slug);
+
   it("is the same page when stable has it", () => {
-    expect(stableCounterpart(site, "/getting-started", () => true)).toBe("/docs/getting-started");
+    expect(stableCounterpart(site, "/getting-started", hasDoc("getting-started"))).toBe(
+      "/docs/getting-started",
+    );
   });
 
-  it("is the stable docs index when stable lacks it", () => {
-    expect(stableCounterpart(site, "/nightly-only", () => false)).toBe("/docs");
+  it("is the stable docs index when only the nightly has it", () => {
+    expect(site.nightly?.docs.some((doc) => doc.slug === "nightly-only")).toBe(true);
+    expect(stableCounterpart(site, "/nightly-only", hasDoc("nightly-only"))).toBe("/docs");
   });
 
   it("is null without stable data", () => {

@@ -1,4 +1,12 @@
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -123,6 +131,43 @@ describe("missing data", () => {
     const root = copyOfFixture();
     rmSync(join(root, "stable", "manifest.json"));
     expect(() => loadChannel(root, "stable")).toThrow(/manifest\.json: cannot be read/);
+  });
+});
+
+describe("filesystem errors are not missing data", () => {
+  // Only "no such file" means absent. Anything else (here a symlink loop, or
+  // a path too long to look up) must fail the build rather than quietly
+  // dropping a channel, the docs, the concept pages or the file list.
+  const loop = (path: string): void => {
+    rmSync(path, { recursive: true, force: true });
+    symlinkSync(path, path);
+  };
+
+  it("for the data root", () => {
+    const root = join(copyOfFixture(), "x".repeat(300));
+    expect(() => loadSiteData(root)).toThrow(SiteDataError);
+  });
+
+  it("for a channel directory", () => {
+    const root = copyOfFixture();
+    loop(join(root, "stable"));
+    expect(() => loadChannel(root, "stable")).toThrow(/stable: cannot be read/);
+  });
+
+  it("for the docs and the concept pages", () => {
+    const root = copyOfFixture();
+    loop(join(root, "stable", "docs"));
+    expect(() => loadChannel(root, "stable")).toThrow(/docs: cannot be read/);
+
+    const other = copyOfFixture();
+    loop(join(other, "nightly", "vt", "concepts"));
+    expect(() => loadChannel(other, "nightly")).toThrow(/concepts: cannot be read/);
+  });
+
+  it("for assets.json", () => {
+    const root = copyOfFixture();
+    loop(join(root, "stable", "assets.json"));
+    expect(() => loadChannel(root, "stable")).toThrow(/assets\.json: cannot be read/);
   });
 });
 
