@@ -67,13 +67,23 @@ foreground server that mirrors nginx's routing and sends nginx.conf's real
 Content-Security-Policy. Playwright owns its lifecycle; `astro preview` is not
 used because it daemonises on some machines and not others.
 
-| Spec                    | Covers                                                                                                                                                               |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `site.spec.ts`          | Exactly one inline script, no external script, its hash matches the CSP; usable with JavaScript off; nav, external links, 404, skip link, 320px layout, 44px targets |
-| `theme.spec.ts`         | Toggle states, persistence, pre-paint application, junk values, no-JavaScript fallback                                                                               |
-| `accessibility.spec.ts` | axe (WCAG 2.1 A and AA) on every route in both themes                                                                                                                |
+| Spec                    | Covers                                                                                                                                                                                                                      |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site.spec.ts`          | One inline script (its hash matches the CSP) and `/search.js`, nothing else; usable with JavaScript off; nav, every internal link resolves, every external link opens a new tab, 404, skip link, 320px layout, 44px targets |
+| `landing.spec.ts`       | The landing page and the facts it takes from the data                                                                                                                                                                       |
+| `download.spec.ts`      | Both channels, platforms in order, files, hashes, SHA256SUMS, Nix                                                                                                                                                           |
+| `docs.spec.ts`          | Docs index and pages, raw HTML shown and never run, links, highlighting per theme, nightly banners                                                                                                                          |
+| `references.spec.ts`    | Configuration, keybindings (both forms), themes, command line                                                                                                                                                               |
+| `vt.spec.ts`            | VT overview, full table, sequence pages and their sources, concept pages                                                                                                                                                    |
+| `changelog.spec.ts`     | Unreleased then releases, version pages, the Atom feed parsed by the browser                                                                                                                                                |
+| `update-feed.spec.ts`   | `/v1/latest.json` validated against the update check's format                                                                                                                                                               |
+| `search.spec.ts`        | Pagefind search under the real CSP, nightly copies left out, no inline styles                                                                                                                                               |
+| `theme.spec.ts`         | Toggle states, persistence, pre-paint application, junk values, no-JavaScript fallback                                                                                                                                      |
+| `accessibility.spec.ts` | axe (WCAG 2.1 A and AA) on every route in both themes                                                                                                                                                                       |
 
-Routes live in `e2e/routes.ts`; a new page is covered by adding it there.
+Routes live in `e2e/routes.ts`, one page of every kind; a new kind of page is
+covered by adding one of it there, which puts it under axe in both themes and
+under every site-wide check.
 
 CI runs the suite the same way, in the `e2e` dev shell
 (`nix develop .#e2e --command bash -c 'npm ci && npm run test:e2e'`), in the

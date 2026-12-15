@@ -29,7 +29,8 @@ system preference in plain CSS. That is the whole no-JavaScript behaviour.
 Light) in a `<fieldset hidden>`. Radios give a single tab stop, arrow-key
 movement and "1 of 3" announcements with no ARIA.
 
-`src/theme/theme-script.js` is the site's only script. `BaseLayout.astro`
+`src/theme/theme-script.js` is the site's only inline script (the other,
+search, is a file; see "The two scripts" in `ARCHITECTURE.md`). `BaseLayout.astro`
 inlines its exact text into `<head>` (a `?raw` import), where it:
 
 1. reads `localStorage["freminal-theme"]` (`"dark"`, `"light"`, or absent for
@@ -65,7 +66,8 @@ changes that hash. To update it:
    inlined text.
 
 Commit the script and `nginx.conf` together. Never widen `script-src`
-(`'unsafe-inline'`, `'self'`, a host) to make a script work.
+(`'unsafe-inline'`, a host) to make a script work. Its `'self'` and
+`'wasm-unsafe-eval'` are for search only.
 
 ## File layout
 

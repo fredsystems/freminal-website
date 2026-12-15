@@ -219,12 +219,33 @@ server too.
 "Docs"; nightly pages mark their stable item). `Nav.astro` renders it. There
 is no hamburger menu, because it would need JavaScript; the links wrap.
 
-## The one script
+## The two scripts
 
 `src/theme/theme-script.js` is inlined into `<head>` by `BaseLayout.astro`
 with a `?raw` import, so the page carries the file's exact bytes. It applies a
 stored theme before first paint and wires the theme toggle. The CSP allows it
 by hash; see `THEMING.md`.
+
+Search is the other. `npm run build` runs Pagefind over `dist/` after Astro,
+writing the index, its module, its web worker and its WebAssembly engine to
+`dist/pagefind/`. Pagefind indexes only the `<main>` of pages marked
+`data-pagefind-body`: every real page except the 404 and, while a stable
+channel exists, the nightly copies (which would duplicate every result).
+`public/search.js`, loaded as a module on every page, un-hides the search box
+in the header (`Search.astro`), loads Pagefind on first use and lists the best
+matches under the box. It builds the results as DOM nodes (Pagefind's
+excerpts are parsed in an inert document and copied as text and `<mark>`
+only) and never sets an inline style. Without JavaScript the box stays
+hidden.
+
+Pagefind needs two additions to the CSP, and only these: `'self'` in
+`script-src`, because the search module, the dynamically imported Pagefind
+module and its worker are files on this origin (a hash cannot allow a
+dynamically imported module), and `'wasm-unsafe-eval'`, which lets
+WebAssembly compile and allows no JavaScript `eval`. The theme script stays
+the only inline script, by hash; `csp.test.ts` pins every directive and
+refuses `'unsafe-inline'`, `'unsafe-eval'`, wildcards and `data:` or `blob:`
+in `script-src`.
 
 ## Container
 

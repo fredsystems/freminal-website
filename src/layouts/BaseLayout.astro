@@ -1,6 +1,7 @@
 ---
 import Footer from "../components/Footer.astro";
 import Nav from "../components/Nav.astro";
+import { siteData } from "../data/site-data";
 import "../styles/main.scss";
 // `?raw` imports the file's exact text. The same file is hashed by
 // src/utils/__tests__/csp.test.ts, so the page and the CSP in nginx.conf
@@ -24,6 +25,12 @@ const { title, description, indexing = "index" } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL("/og-image.png", Astro.site).href;
 const fullTitle = Astro.url.pathname === "/" ? title : `${title} — freminal`;
+
+// What the search index covers: every real page, except the nightly copies
+// while a stable channel exists (they would duplicate every stable result).
+// Pagefind indexes only pages with `data-pagefind-body`, and only that element.
+const searchable =
+  indexing === "index" && !(Astro.url.pathname.startsWith("/nightly/") && siteData.stable !== null);
 ---
 
 <!doctype html>
@@ -38,6 +45,13 @@ const fullTitle = Astro.url.pathname === "/" ? title : `${title} — freminal`;
          bundling it into an external file, which the CSP would refuse. */
     }
     <script is:inline set:html={themeScript} />
+
+    {
+      /* Site search (public/search.js), the only other script. External and
+         a module, so it is deferred and allowed by the CSP's 'self'. It only
+         ever enhances: the page is complete without it. */
+    }
+    <script is:inline type="module" src="/search.js"></script>
 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -77,7 +91,7 @@ const fullTitle = Astro.url.pathname === "/" ? title : `${title} — freminal`;
 
     <Nav />
 
-    <main id="main" class="layout__main">
+    <main id="main" class="layout__main" data-pagefind-body={searchable ? "" : undefined}>
       <slot />
     </main>
 

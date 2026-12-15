@@ -9,20 +9,28 @@ const SCRIPT_SRC = parseCsp(
 ).get("script-src");
 
 test.describe("scripts", () => {
-  test("every page ships exactly one inline script, allowed by the CSP hash", async ({ page }) => {
-    // The site's script budget is the inline theme script and nothing else:
-    // no bundles, no framework islands, no third-party tags. An Astro
-    // `client:` directive or a stray `<script>` in a component would fail
-    // here, as would a build step that altered the inlined text so that its
-    // hash no longer matched nginx.conf.
+  test("every page ships the theme script inline and the search script, nothing else", async ({
+    page,
+  }) => {
+    // The site's script budget: the inline theme script, allowed by its
+    // hash, and the search module, a file on this origin. No bundles, no
+    // framework islands, no third-party tags. An Astro `client:` directive or
+    // a stray `<script>` in a component would fail here, as would a build
+    // step that altered the inlined text so that its hash no longer matched
+    // nginx.conf.
     for (const route of [...ROUTES, MISSING_ROUTE]) {
       await page.goto(route);
 
-      await expect(page.locator("script[src]"), `${route}: external script`).toHaveCount(0);
-      await expect(page.locator("script"), `${route}: inline scripts`).toHaveCount(1);
+      await expect(page.locator("script:not([src])"), `${route}: inline scripts`).toHaveCount(1);
+      const external = await page
+        .locator("script[src]")
+        .evaluateAll((scripts) =>
+          scripts.map((s) => [s.getAttribute("src"), s.getAttribute("type")]),
+        );
+      expect(external, `${route}: external scripts`).toEqual([["/search.js", "module"]]);
 
-      const text = await page.locator("script").textContent();
-      expect([sha256Source(text ?? "")], `${route}: script hash vs nginx.conf`).toEqual(SCRIPT_SRC);
+      const text = await page.locator("script:not([src])").textContent();
+      expect(SCRIPT_SRC, `${route}: script hash vs nginx.conf`).toContain(sha256Source(text ?? ""));
     }
   });
 
@@ -56,6 +64,8 @@ test.describe("scripts", () => {
 
     // The toggle cannot work without the script, so it is not shown.
     await expect(page.locator("#theme-toggle")).toBeHidden();
+    // Neither can search.
+    await expect(page.locator("#site-search")).toBeHidden();
 
     await context.close();
   });

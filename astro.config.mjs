@@ -27,7 +27,8 @@ export default defineConfig({
 
   integrations: [sitemap()],
 
-  // No framework integrations and no islands. The only script on the site is
-  // the inline theme script in BaseLayout.astro, which is allowed by its hash
-  // in the Content Security Policy (see nginx.conf and agent-docs/THEMING.md).
+  // No framework integrations and no islands. The site's scripts are the
+  // inline theme script in BaseLayout.astro, allowed by its hash in the
+  // Content Security Policy, and the Pagefind search that `npm run build` adds
+  // after Astro (see nginx.conf and agent-docs/ARCHITECTURE.md).
 });
