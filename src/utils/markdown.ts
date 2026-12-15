@@ -32,7 +32,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Element, ElementContent, Root as HastRoot, Properties } from "hast";
 import type { Root as MdastRoot, RootContent } from "mdast";
-import rehypeSanitize from "rehype-sanitize";
+import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeStringify from "rehype-stringify";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
@@ -65,6 +65,12 @@ export interface MarkdownOptions {
    * the hierarchy is kept. Default 2.
    */
   topHeadingLevel?: number | undefined;
+  /**
+   * Prepended to every id the fragment creates (headings, footnotes), so a
+   * page that renders many fragments, such as the changelog, cannot end up
+   * with two elements sharing an id. Default none.
+   */
+  idPrefix?: string | undefined;
 }
 
 /** A link or image that cannot be rendered safely. */
@@ -267,7 +273,10 @@ function remarkRawHtmlAsText() {
   return (tree: MdastRoot): void => visit(tree.children);
 }
 
-const EXTERNAL = /^https?:\/\//i;
+const FOOTNOTE_LABEL = "footnote-label";
+
+// Protocol-relative links (`//host/path`) leave the site too.
+const EXTERNAL = /^(?:https?:)?\/\//i;
 
 /** Links, images, headings and tables, after sanitising. */
 function rehypeSiteMarkup(options: MarkdownOptions) {
@@ -277,6 +286,19 @@ function rehypeSiteMarkup(options: MarkdownOptions) {
     const headings: Element[] = [];
 
     eachElement(tree, (node, parent, index) => {
+      // GFM's footnote heading is hidden with GitHub's class; the site's is
+      // `visually-hidden`.
+      if (classes(node).includes("sr-only")) {
+        setAttribute(node, CLASS_NAME, ["visually-hidden"]);
+      }
+      // remark-rehype gives the footnotes heading a fixed id, outside its
+      // prefix; give it the fragment's, and point the references at it.
+      for (const name of ["id", "ariaDescribedBy"]) {
+        if (attribute(node, name) === FOOTNOTE_LABEL) {
+          setAttribute(node, name, `${options.idPrefix ?? ""}user-content-${FOOTNOTE_LABEL}`);
+        }
+      }
+
       if (node.tagName === "a") {
         const href = attribute(node, "href");
         if (EXTERNAL.test(href)) {
@@ -324,8 +346,6 @@ function rehypeSiteMarkup(options: MarkdownOptions) {
           },
           children: [node],
         };
-      } else if (classes(node).includes("sr-only")) {
-        setAttribute(node, CLASS_NAME, ["visually-hidden"]);
       }
     });
 
@@ -336,7 +356,7 @@ function rehypeSiteMarkup(options: MarkdownOptions) {
       const level = Math.min(6, levelOf(heading) - smallest + top);
       heading.tagName = `h${level}`;
 
-      const base = slugify(textOf(heading)) || "section";
+      const base = `${options.idPrefix ?? ""}${slugify(textOf(heading)) || "section"}`;
       const count = used.get(base) ?? 0;
       used.set(base, count + 1);
       if (attribute(heading, "id") === "") {
@@ -393,8 +413,12 @@ export async function renderMarkdown(
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkRawHtmlAsText)
-    .use(remarkRehype)
-    .use(rehypeSanitize)
+    // remark-rehype prefixes the ids it creates (footnotes) and the links to
+    // them consistently; sanitising must not prefix them a second time, or
+    // the footnote links would point at nothing. With raw HTML turned into
+    // text, Markdown cannot write an id of its own for the prefix to guard.
+    .use(remarkRehype, { clobberPrefix: `${options.idPrefix ?? ""}user-content-` })
+    .use(rehypeSanitize, { ...defaultSchema, clobberPrefix: "" })
     .use(rehypeSiteMarkup, options)
     .use(rehypeHighlight)
     .use(rehypeStringify)
@@ -410,4 +434,17 @@ export async function renderInline(source: string, options: MarkdownOptions = {}
   const html = (await renderMarkdown(source, options)).trim();
   const single = /^<p>([\s\S]*)<\/p>$/.exec(html);
   return single?.[1] !== undefined && !single[1].includes("<p>") ? single[1] : html;
+}
+
+/**
+ * A one-line Markdown text (a summary) as plain text, for places that take no
+ * markup: meta descriptions. Keeps link text, drops the link targets and the
+ * emphasis and code markers.
+ */
+export function plainText(source: string): string {
+  return source
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[`*_]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }

@@ -8,7 +8,7 @@
  * bundle in `test/fixtures/site-data/`.
  *
  * A channel whose directory is absent (or empty) is `null`: the site builds
- * without it (see `availability.ts`). A channel that is present must be a
+ * without it (see `channels.ts`). A channel that is present must be a
  * complete, valid bundle; anything else throws, so a broken bundle fails the
  * build rather than deploying a broken page.
  */

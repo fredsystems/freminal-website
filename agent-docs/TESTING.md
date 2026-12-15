@@ -33,7 +33,10 @@ thin and are covered end to end.
 `test/fixtures/site-data/` holds a `stable/` and a `nightly/` channel generated
 by `cargo xtask site-data` from freminal, so the tests render real data rather
 than hand-written samples. The stable channel's `assets.json` lists dummy
-files with their real hashes. The unit tests read it directly, and the
+files with their real hashes. The nightly channel has no `assets.json`, which
+exercises the "files not listed" fallback but not a real nightly's file list
+(freminal's nightly job always passes `--assets`); regenerate it with
+`--assets` when the fixture is next refreshed. The unit tests read it directly, and the
 end-to-end suite builds the site from it (`FREMINAL_DATA_DIR` in
 `playwright.config.ts`).
 
@@ -62,7 +65,12 @@ nix develop .#e2e --command npm run test:e2e
 or Playwright reports "Executable doesn't exist". The `playwright-core`
 override in `package.json` moves with it. Renovate leaves both for review.
 
-The suite builds the site, then serves `dist/` with `e2e/static-server.ts`, a
+The suite builds the site three times (see `SITES` in `e2e/server.ts`): from
+the full fixture into `dist/`, and with channels missing into
+`dist-nightly-only/` (from `test/fixtures/site-data-nightly-only/`, a symlink
+to the fixture's nightly channel) and `dist-empty/` (from a path that does
+not exist). `e2e/build-variants.ts` makes the extra two. It serves each build
+on its own port with `e2e/static-server.ts`, a
 foreground server that mirrors nginx's routing and sends nginx.conf's real
 Content-Security-Policy. Playwright owns its lifecycle; `astro preview` is not
 used because it daemonises on some machines and not others.
@@ -78,6 +86,7 @@ used because it daemonises on some machines and not others.
 | `changelog.spec.ts`     | Unreleased then releases, version pages, the Atom feed parsed by the browser                                                                                                                                                |
 | `update-feed.spec.ts`   | `/v1/latest.json` validated against the update check's format                                                                                                                                                               |
 | `search.spec.ts`        | Pagefind search under the real CSP, nightly copies left out, no inline styles                                                                                                                                               |
+| `missing-data.spec.ts`  | The site built with nightly data only, and with none: section pages, omitted pages and feeds, links, axe in both themes                                                                                                     |
 | `theme.spec.ts`         | Toggle states, persistence, pre-paint application, junk values, no-JavaScript fallback                                                                                                                                      |
 | `accessibility.spec.ts` | axe (WCAG 2.1 A and AA) on every route in both themes                                                                                                                                                                       |
 

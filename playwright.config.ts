@@ -43,7 +43,7 @@ export default defineConfig({
     //
     // Because it stays in the foreground, Playwright owns its lifecycle and
     // tears it down when the run ends — nothing is left listening.
-    command: "npm run build && node e2e/static-server.ts",
+    command: "npm run build && node e2e/build-variants.ts && node e2e/static-server.ts",
     url: BASE_URL,
 
     // The suite renders the fixture bundle, not `freminal-data/`, which is

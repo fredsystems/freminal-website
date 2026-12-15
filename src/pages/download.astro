@@ -1,5 +1,6 @@
 ---
 import ChannelDownloads from "../components/ChannelDownloads.astro";
+import CommandBlock from "../components/CommandBlock.astro";
 import NoData from "../components/NoData.astro";
 import { siteData } from "../data/site-data";
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -10,6 +11,13 @@ import { presentChannels } from "../utils/site-data/channels";
 
 const channels = presentChannels(siteData);
 const stableTag = siteData.stable?.manifest.tag ?? null;
+const nixCommands = [
+  stableTag === null
+    ? "nix run github:fredsystems/freminal"
+    : `nix run github:fredsystems/freminal/${stableTag}`,
+  "nix profile install github:fredsystems/freminal",
+].join("\n");
+const verifyCommand = "sha256sum --check --ignore-missing SHA256SUMS";
 ---
 
 <BaseLayout
@@ -36,16 +44,7 @@ const stableTag = siteData.stable?.manifest.tag ?? null;
         <section class="section" aria-labelledby="nix-title">
           <h2 id="nix-title">Nix</h2>
           <p>freminal is a Nix flake. Run it without installing, or add it to your profile:</p>
-          <pre tabindex="0">
-            <code>
-              {[
-                stableTag === null
-                  ? "nix run github:fredsystems/freminal"
-                  : `nix run github:fredsystems/freminal/${stableTag}`,
-                "nix profile install github:fredsystems/freminal",
-              ].join("\n")}
-            </code>
-          </pre>
+          <CommandBlock code={nixCommands} />
           <p>
             {stableTag === null
               ? "The flake follows the main branch, which is what the nightly builds are made from."
@@ -59,9 +58,7 @@ const stableTag = siteData.stable?.manifest.tag ?? null;
             Each release lists the SHA-256 of every file in its SHA256SUMS. With the file and
             SHA256SUMS in the same directory:
           </p>
-          <pre tabindex="0">
-            <code>sha256sum --check --ignore-missing SHA256SUMS</code>
-          </pre>
+          <CommandBlock code={verifyCommand} />
         </section>
       </>
     )

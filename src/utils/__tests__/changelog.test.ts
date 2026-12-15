@@ -105,6 +105,18 @@ describe("atomFeed", () => {
   });
 });
 
+describe("releaseHtml", () => {
+  it("drops the new-tab hints a feed reader would show as text", () => {
+    const html = releaseHtml(
+      '<p><a href="https://x.org" target="_blank" rel="noopener noreferrer">x <span class="visually-hidden">(opens in a new tab)</span></a></p>',
+      [],
+    );
+    expect(html).toBe(
+      '<p><a href="https://x.org" target="_blank" rel="noopener noreferrer">x</a></p>',
+    );
+  });
+});
+
 describe("renderEntries and releaseHtml", () => {
   it("render the Markdown of every entry and join a release for the feed", async () => {
     const groups = await renderEntries(
@@ -118,6 +130,7 @@ describe("renderEntries and releaseHtml", () => {
         }),
       ],
       {},
+      "v1-",
     );
     expect(groups[0]?.entries[0]).toEqual({
       area: "terminal",

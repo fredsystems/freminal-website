@@ -28,7 +28,11 @@ const args = await Promise.all(
     anchor: argAnchor(arg),
     signature: argSignature(arg),
     positional: isPositional(arg),
-    html: await renderMarkdown(arg.help, { ...markdown, topHeadingLevel: 3 }),
+    html: await renderMarkdown(arg.help, {
+      ...markdown,
+      topHeadingLevel: 3,
+      idPrefix: `${argAnchor(arg)}--`,
+    }),
   })),
 );
 ---

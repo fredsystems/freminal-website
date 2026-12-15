@@ -18,6 +18,9 @@ interface Props {
 
 const { data } = Astro.props;
 const base = docsBase(data.channel);
+// The link targets the configuration reference's section anchor, which
+// exists only while the configuration has a [theme] section.
+const hasThemeSection = data.config.sections.some((section) => section.key === "theme");
 ---
 
 <ReferenceLayout
@@ -28,8 +31,17 @@ const base = docsBase(data.channel);
 >
   <Fragment slot="lede">
     The {data.themes.length} colour themes built into freminal, each drawn in its real palette. Choose
-    one by its identifier in the <a href={`${base}/config#theme`}><code>[theme]</code> section</a> of
-    <code>config.toml</code>, or preview them live in freminal's settings.
+    one by its identifier in the {
+      hasThemeSection ? (
+        <a href={`${base}/config#theme`}>
+          <code>[theme]</code> section
+        </a>
+      ) : (
+        <>
+          <code>[theme]</code> section
+        </>
+      )
+    } of <code>config.toml</code>, or preview them live in freminal's settings.
   </Fragment>
 
   <ul class="themes" role="list">

@@ -61,6 +61,11 @@ test.describe("download page", () => {
   test("gives Nix instructions pinned to the stable tag", async ({ page }) => {
     await page.goto("/download");
 
-    await expect(page.getByText(`nix run github:fredsystems/freminal/${stable.tag}`)).toBeVisible();
+    // Exact text: whitespace inside <pre> is shown and copied with the commands.
+    const blocks = page.locator("main pre");
+    expect(await blocks.nth(0).textContent()).toBe(
+      `nix run github:fredsystems/freminal/${stable.tag}\nnix profile install github:fredsystems/freminal`,
+    );
+    expect(await blocks.nth(1).textContent()).toBe("sha256sum --check --ignore-missing SHA256SUMS");
   });
 });

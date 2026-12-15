@@ -43,6 +43,10 @@ export class UpdateFeedError extends Error {
  * notes link to the site's changelog page for the version when the changelog
  * has one, otherwise to the GitHub release page.
  *
+ * Plan 18's example points `release_notes_url` at the GitHub release; the
+ * site's changelog page is preferred when it exists because it is the
+ * curated notes, and the update check only opens the URL.
+ *
  * `published_at` is the release commit's date in UTC: the bundle carries no
  * publication time, and the commit date is the one date it guarantees.
  *

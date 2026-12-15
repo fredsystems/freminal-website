@@ -10,6 +10,7 @@
     "includes": [
       "**",
       "!**/dist",
+      "!**/dist-*",
       "!**/.astro",
       "!**/coverage",
       "!**/playwright-report",

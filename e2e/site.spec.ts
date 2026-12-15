@@ -231,8 +231,25 @@ test.describe("navigation", () => {
     await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
   });
 
+  test("nightly copies of stable pages are noindex and out of the sitemap", async ({
+    page,
+    request,
+  }) => {
+    for (const route of ROUTES.filter((r) => r.startsWith("/nightly/"))) {
+      await page.goto(route);
+      await expect(page.locator('meta[name="robots"]'), route).toHaveAttribute(
+        "content",
+        "noindex",
+      );
+      await expect(page.locator('link[rel="canonical"]'), route).toHaveCount(0);
+    }
+    const sitemap = await (await request.get("/sitemap-0.xml")).text();
+    expect(sitemap).toContain("https://freminal.com/docs/");
+    expect(sitemap).not.toContain("/nightly/");
+  });
+
   test("real pages are indexable with a canonical URL", async ({ page }) => {
-    for (const route of ROUTES) {
+    for (const route of ROUTES.filter((r) => !r.startsWith("/nightly/"))) {
       await page.goto(route);
 
       await expect(page.locator('meta[name="robots"]'), route).toHaveCount(0);

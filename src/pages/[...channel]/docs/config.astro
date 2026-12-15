@@ -26,13 +26,21 @@ const markdown = { resolveLink: siteLinkResolver(docsBase(data.channel), "docs",
 const sections = await Promise.all(
   data.config.sections.map(async (section) => ({
     ...section,
-    html: await renderMarkdown(section.description, { ...markdown, topHeadingLevel: 3 }),
+    html: await renderMarkdown(section.description, {
+      ...markdown,
+      topHeadingLevel: 3,
+      idPrefix: `${section.key}--`,
+    }),
     options: await Promise.all(
       section.options.map(async (option) => ({
         ...option,
         anchor: optionAnchor(section.key, option.key),
         line: defaultLine(option),
-        html: await renderMarkdown(option.description, { ...markdown, topHeadingLevel: 4 }),
+        html: await renderMarkdown(option.description, {
+          ...markdown,
+          topHeadingLevel: 4,
+          idPrefix: `${optionAnchor(section.key, option.key)}--`,
+        }),
         values: await Promise.all(
           option.values.map(async (value) => ({
             ...value,

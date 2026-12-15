@@ -93,6 +93,12 @@ nightly pages; without any data they show the "arrives with the first data
 sync" state. Neither case fails the build, so CI and the image stay green
 before the first sync.
 
+While a stable channel exists, the nightly pages are `noindex`, have no
+canonical URL, are left out of the sitemap (`astro.config.mjs`) and out of
+the search index, so neither search engines nor the site's search show every
+page twice. Before the first stable bundle they are the only docs and are
+indexed like any other page.
+
 ## Markdown
 
 The docs pages, the concept pages, the VT descriptions, the changelog and the

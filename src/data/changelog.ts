@@ -43,8 +43,13 @@ async function render(): Promise<RenderedChangelog> {
             highlights: await renderMarkdown(release.highlights, {
               ...markdownFor(source),
               topHeadingLevel: 3,
+              idPrefix: `v${release.version}-`,
             }),
-            groups: await renderEntries(release.entries, markdownFor(source)),
+            groups: await renderEntries(
+              release.entries,
+              markdownFor(source),
+              `v${release.version}-`,
+            ),
           })),
         );
 
@@ -52,7 +57,7 @@ async function render(): Promise<RenderedChangelog> {
   const unreleased =
     nightly === null
       ? null
-      : await renderEntries(nightly.changelog.unreleased, markdownFor(nightly));
+      : await renderEntries(nightly.changelog.unreleased, markdownFor(nightly), "unreleased-");
 
   return { released, unreleased };
 }

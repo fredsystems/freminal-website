@@ -5,7 +5,7 @@ import VtStatus from "../../../../components/VtStatus.astro";
 import { siteData } from "../../../../data/site-data";
 import ReferenceLayout from "../../../../layouts/ReferenceLayout.astro";
 import { siteLinkResolver } from "../../../../utils/links";
-import { renderInline, renderMarkdown } from "../../../../utils/markdown";
+import { plainText, renderInline, renderMarkdown } from "../../../../utils/markdown";
 import { channelParam, docsBase, presentChannels } from "../../../../utils/site-data/channels";
 import type { ChannelData } from "../../../../utils/site-data/load";
 import { pageSlugs } from "../../../../utils/site-data/pages";
@@ -35,7 +35,11 @@ const summary = await renderInline(sequence.summary, markdown);
 const description =
   sequence.description === null
     ? null
-    : await renderMarkdown(sequence.description, { ...markdown, topHeadingLevel: 3 });
+    : await renderMarkdown(sequence.description, {
+        ...markdown,
+        topHeadingLevel: 3,
+        idPrefix: "description--",
+      });
 // A fence longer than any run of backticks in the example, so it cannot end
 // the block early.
 const fence = "`".repeat(
@@ -59,7 +63,7 @@ const inStable = siteData.stable?.sequences.some((entry) => entry.id === sequenc
 <ReferenceLayout
   data={data}
   title={sequenceTitle(sequence)}
-  description={sequence.summary}
+  description={plainText(sequence.summary)}
   path={`/vt/${sequence.id}`}
   inStable={inStable}
   parent={{ href: `${base}/vt/all#${sequence.family}`, label: familyLabel(sequence.family) }}

@@ -18,7 +18,7 @@ interface Props {
   indexing?: "index" | "noindex";
 }
 
-const { title, description, indexing = "index" } = Astro.props;
+const { title, description, indexing: requested = "index" } = Astro.props;
 
 // Astro.site comes from `site` in astro.config.mjs, so canonical and
 // OpenGraph URLs are absolute without a hardcoded hostname.
@@ -26,11 +26,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL("/og-image.png", Astro.site).href;
 const fullTitle = Astro.url.pathname === "/" ? title : `${title} — freminal`;
 
-// What the search index covers: every real page, except the nightly copies
-// while a stable channel exists (they would duplicate every stable result).
+// While a stable channel exists, the nightly pages are copies of stable ones
+// for readers who want what is coming. They are kept out of search engines
+// (noindex, no canonical, left out of the sitemap in astro.config.mjs) and out
+// of the site's own search index, so neither shows every page twice. Before
+// the first stable bundle they are the only docs, and are indexed.
+const nightlyCopy = Astro.url.pathname.startsWith("/nightly/") && siteData.stable !== null;
+const indexing = nightlyCopy ? "noindex" : requested;
 // Pagefind indexes only pages with `data-pagefind-body`, and only that element.
-const searchable =
-  indexing === "index" && !(Astro.url.pathname.startsWith("/nightly/") && siteData.stable !== null);
+const searchable = indexing === "index";
 ---
 
 <!doctype html>

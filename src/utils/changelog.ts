@@ -161,27 +161,40 @@ export interface RenderedGroup {
   entries: RenderedEntry[];
 }
 
-/** Renders a release's entries, grouped by kind. */
+/**
+ * Renders a release's entries, grouped by kind. `idPrefix` names the release
+ * (`v0.13.1-`): the changelog page renders every release, so each entry's ids
+ * are prefixed with it and the entry's place.
+ */
 export async function renderEntries(
   entries: readonly ChangelogEntry[],
   markdown: MarkdownOptions,
+  idPrefix: string,
 ): Promise<RenderedGroup[]> {
   return Promise.all(
     groupByKind(entries).map(async (group) => ({
       kind: group.kind,
       label: group.label,
       entries: await Promise.all(
-        group.entries.map(async (entry) => ({
+        group.entries.map(async (entry, index) => ({
           area: entry.area,
           summary: await renderInline(entry.summary, markdown),
           details:
             entry.details === null
               ? null
-              : await renderMarkdown(entry.details, { ...markdown, topHeadingLevel: 5 }),
+              : await renderMarkdown(entry.details, {
+                  ...markdown,
+                  topHeadingLevel: 5,
+                  idPrefix: `${idPrefix}${group.kind}-${index}-details-`,
+                }),
           migration:
             entry.migration === null
               ? null
-              : await renderMarkdown(entry.migration, { ...markdown, topHeadingLevel: 5 }),
+              : await renderMarkdown(entry.migration, {
+                  ...markdown,
+                  topHeadingLevel: 5,
+                  idPrefix: `${idPrefix}${group.kind}-${index}-migration-`,
+                }),
           platforms: platformNote(entry.platforms),
           links: entryLinks(entry),
         })),
@@ -212,5 +225,10 @@ export function releaseHtml(highlights: string, groups: readonly RenderedGroup[]
     });
     return `<h3>${escapeXml(group.label)}</h3><ul>${items.join("")}</ul>`;
   });
-  return highlights + sections.join("");
+  // The "(opens in a new tab)" hints are visually hidden on the site, but a
+  // feed reader shows them as text, and it decides about tabs itself.
+  return (highlights + sections.join("")).replaceAll(
+    ' <span class="visually-hidden">(opens in a new tab)</span>',
+    "",
+  );
 }

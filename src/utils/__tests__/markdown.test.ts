@@ -6,6 +6,7 @@ import {
   highlightCode,
   MarkdownError,
   paletteFromScss,
+  plainText,
   renderInline,
   renderMarkdown,
   slugify,
@@ -53,6 +54,11 @@ describe("links", () => {
     await expect(renderMarkdown("[x](missing.md)")).rejects.toThrow(/does not point at a page/);
   });
 
+  it("treat protocol-relative links as external", async () => {
+    const html = await renderMarkdown("[x](//evil.example/x)");
+    expect(html).toContain('href="//evil.example/x" target="_blank" rel="noopener noreferrer"');
+  });
+
   it("pass site paths through the resolver", async () => {
     const html = await renderMarkdown("[keys](/docs/keybindings/)", {
       resolveLink: (href) => `/nightly${href}`,
@@ -88,6 +94,17 @@ describe("headings", () => {
 
   it("default to starting at h2, under the page's own h1", async () => {
     expect(await renderMarkdown("### Deep")).toBe('<h2 id="deep">Deep</h2>');
+  });
+
+  it("take the fragment's id prefix, footnotes included", async () => {
+    const html = await renderMarkdown("## Usage\n\nText[^1].\n\n[^1]: Note.", { idPrefix: "v1-" });
+    expect(html).toContain('id="v1-usage"');
+    expect(html).toContain('<li id="v1-user-content-fn-1">');
+    expect(html).toContain('href="#v1-user-content-fn-1"');
+    expect(html).toContain('href="#v1-user-content-fnref-1"');
+    expect(html).toContain('id="v1-user-content-fnref-1"');
+    expect(html).toContain('<h2 class="visually-hidden" id="v1-user-content-footnote-label">');
+    expect(html).not.toMatch(/="#?user-content-/);
   });
 
   it("get unique ids", async () => {
@@ -205,5 +222,13 @@ describe("renderInline", () => {
 
   it("keeps several paragraphs as they are", async () => {
     expect(await renderInline("One.\n\nTwo.")).toBe("<p>One.</p>\n<p>Two.</p>");
+  });
+});
+
+describe("plainText", () => {
+  it("drops Markdown markers and link targets", () => {
+    expect(plainText("Sets `d=` and [the spec](https://x.org) **now**.")).toBe(
+      "Sets d= and the spec now.",
+    );
   });
 });

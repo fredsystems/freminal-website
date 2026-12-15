@@ -1,5 +1,14 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
+
+// Whether the build has stable data (see src/utils/site-data/load.ts for the
+// FREMINAL_DATA_DIR override). With it, the nightly pages are noindex copies
+// (see BaseLayout.astro) and stay out of the sitemap.
+const hasStable = existsSync(
+  resolve(process.env.FREMINAL_DATA_DIR || "freminal-data", "stable", "manifest.json"),
+);
 
 // https://astro.build/config
 export default defineConfig({
@@ -25,7 +34,9 @@ export default defineConfig({
     inlineStylesheets: "never",
   },
 
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({ filter: (page) => !(hasStable && new URL(page).pathname.startsWith("/nightly/")) }),
+  ],
 
   // No framework integrations and no islands. The site's scripts are the
   // inline theme script in BaseLayout.astro, allowed by its hash in the

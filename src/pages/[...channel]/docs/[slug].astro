@@ -5,10 +5,9 @@ import { siteData } from "../../../data/site-data";
 import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { siteLinkResolver } from "../../../utils/links";
 import { renderMarkdown } from "../../../utils/markdown";
-import { docsBase } from "../../../utils/site-data/channels";
+import { channelParam, docsBase, presentChannels } from "../../../utils/site-data/channels";
 import type { ChannelData, Doc } from "../../../utils/site-data/load";
 import { pageSlugs, stableCounterpart } from "../../../utils/site-data/pages";
-import { presentChannels, channelParam } from "../../../utils/site-data/channels";
 
 // One documentation page from the bundle's docs/<slug>.md, for each channel
 // that has it: /docs/<slug> and /nightly/docs/<slug>.
