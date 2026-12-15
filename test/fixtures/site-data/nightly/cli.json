@@ -19,7 +19,7 @@
     },
     {
       "default": null,
-      "help": "Write logs to a file in the current directory.\n\nAccepts `--write-logs-to-file`, `--write-logs-to-file=true`, or `--write-logs-to-file=false`. When the flag is present without a value, it defaults to true. When the flag is absent, the config file value is used (falling back to false if not configured).",
+      "help": "**Deprecated and ignored.** Kept so existing command lines still work.\n\nFreminal always writes a log file, so this flag changes nothing (the value, `true` or `false`, is accepted and ignored, and freminal logs a warning when it is given). Log files go to the platform log directory: `$XDG_STATE_HOME/freminal/` on Linux and BSD (usually `~/.local/state/freminal/`), `~/Library/Logs/Freminal/` on macOS and `%LOCALAPPDATA%\\Freminal\\logs\\` on Windows. They rotate daily (`freminal.YYYY-MM-DD.log`) and the seven most recent are kept. If no log directory is available or the file cannot be created, logs go to the console only. The file's log level is `level` in the `[logging]` section of the config file (default `info`).",
       "long": "write-logs-to-file",
       "possible_values": [
         "true",
@@ -94,7 +94,7 @@
     },
     {
       "default": null,
-      "help": "Program to run instead of the default shell.\n\nEverything after `--` (or the first non-option argument) is treated as a command and its arguments. When specified, freminal launches this program in the first pane and that pane closes when it terminates (`--hold` keeps it open). New tabs, splits and windows open your shell, not this program. With `--layout`, these trailing arguments are the layout's `$1`, `$2` instead.\n\nExamples: freminal yazi freminal -- nvim -u NONE file.txt freminal htop",
+      "help": "Program to run instead of the default shell.\n\nEverything after `--` (or the first non-option argument) is treated as a command and its arguments. When specified, freminal launches this program in the first pane and that pane closes when it terminates (`--hold` keeps it open). New tabs, splits and windows open your shell, not this program. With `--layout`, these trailing arguments are the layout's `$1`, `$2` instead.\n\nExamples:\n\n`freminal yazi`\n\n`freminal -- nvim -u NONE file.txt`\n\n`freminal htop`",
       "long": null,
       "possible_values": [],
       "short": null,

@@ -31,8 +31,8 @@ describe("latestRelease", () => {
   });
 
   it("dates the release by its commit, in UTC", () => {
-    // The fixture's commit date is 2026-12-14T17:12:36-07:00.
-    expect(feed.published_at).toBe("2026-12-15T00:12:36Z");
+    // The fixture's commit date is 2026-12-14T19:09:25-07:00.
+    expect(feed.published_at).toBe("2026-12-15T02:09:25Z");
   });
 
   it("links the notes to the GitHub release when the changelog has no page for it", () => {

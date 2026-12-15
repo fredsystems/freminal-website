@@ -8,8 +8,10 @@ import {
   releasePageUrl,
   sha256SumsUrl,
 } from "../downloads";
-import type { ChannelData } from "../site-data/load";
+import { type ChannelData, loadSiteData } from "../site-data/load";
 import type { Asset } from "../site-data/schemas";
+
+const FIXTURE_ROOT = fileURLToPath(new URL("../../../test/fixtures/site-data", import.meta.url));
 
 const fixtureAssets = JSON.parse(
   readFileSync(
@@ -107,16 +109,43 @@ describe("installDocsHref", () => {
           : [{ slug: "install", title: "Install", description: "d", order: 0, body }],
     }) as unknown as ChannelData;
 
-  it("links the install guide's Nix section when it has one", () => {
-    expect(installDocsHref(channel("Intro.\n\n## Nix\n\nText."))).toEqual({
-      href: "/docs/install/#nix",
+  it("links the install guide's first section about Nix, by its rendered id", () => {
+    // The anchor comes from the page's headings, never from a fixed name.
+    expect(installDocsHref(channel("Intro.\n\n## Install with Nix\n\nText."))).toEqual({
+      href: "/docs/install/#install-with-nix",
       guide: true,
     });
-    expect(installDocsHref(channel("### Nix", "nightly")).href).toBe("/nightly/docs/install/#nix");
+    expect(installDocsHref(channel("## Nix\n\n## Nix, again", "nightly")).href).toBe(
+      "/nightly/docs/install/#nix",
+    );
   });
 
-  it("links the guide without an anchor when no heading makes #nix", () => {
-    expect(installDocsHref(channel("## Using Nix\n\nNix is mentioned."))).toEqual({
+  it("matches the real install page", () => {
+    const install = loadSiteData(FIXTURE_ROOT).stable?.docs.find((doc) => doc.slug === "install");
+    expect(install).toBeDefined();
+    expect(installDocsHref(channel(install?.body ?? "")).href).toBe(
+      "/docs/install/#install-with-nix",
+    );
+  });
+
+  it("links a Nix heading with inline HTML at the id the renderer gives it", () => {
+    expect(installDocsHref(channel("## Install with Nix <em>flakes</em>")).href).toBe(
+      "/docs/install/#install-with-nix-emflakesem",
+    );
+  });
+
+  it("ignores lines in code blocks that look like headings", () => {
+    const body = "## Debian\n\n```bash\n# Install Nix first\n```\n\n## Using `nix` from Nix\n";
+    expect(installDocsHref(channel(body)).href).toBe("/docs/install/#using-nix-from-nix");
+  });
+
+  it("uses the id the renderer gives a heading whose slug is taken", () => {
+    // "nix" (no capital) is not the Nix section, but takes the id `nix` first.
+    expect(installDocsHref(channel("## nix\n\n## Nix")).href).toBe("/docs/install/#nix-1");
+  });
+
+  it("links the guide without an anchor when no heading mentions Nix", () => {
+    expect(installDocsHref(channel("## Packages\n\nNix is mentioned in prose."))).toEqual({
       href: "/docs/install/",
       guide: true,
     });

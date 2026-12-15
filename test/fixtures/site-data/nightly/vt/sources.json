@@ -210,6 +210,12 @@
     "url": "https://github.com/mintty/mintty/wiki/CtrlSeqs"
   },
   {
+    "id": "urxvtperl",
+    "kind": "de-facto",
+    "title": "rxvt-unicode: urxvtperl(3), the on_osc_seq_perl hook (OSC 777)",
+    "url": "https://manpages.debian.org/testing/rxvt-unicode/urxvtperl.3.en.html"
+  },
+  {
     "id": "freminal-kitty-reference",
     "kind": "freminal",
     "title": "Freminal: Kitty Protocol Reference (implementation notes)",

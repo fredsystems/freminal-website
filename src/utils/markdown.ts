@@ -494,3 +494,52 @@ export function plainText(source: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/** A heading of a Markdown document, with the id the renderer gives it. */
+export interface MarkdownHeading {
+  text: string;
+  id: string;
+}
+
+/**
+ * The headings of a Markdown document, in order, each with the id
+ * `renderMarkdown` gives it (same slug, same free-suffix rule; no prefix).
+ * Parsed, not scanned line by line, so a `#` comment in a code block is not
+ * a heading. Footnote ids are not modelled: they are always prefixed with
+ * `user-content-` and no heading slug of a real page takes that form.
+ */
+export function markdownHeadings(source: string): MarkdownHeading[] {
+  const tree = unified().use(remarkParse).use(remarkGfm).parse(source);
+  const headings: MarkdownHeading[] = [];
+  const used = new Set<string>();
+
+  const textOfMdast = (node: RootContent): string => {
+    // Raw HTML counts as text: the renderer shows it literally (see
+    // remarkRawHtmlAsText), so it is part of the heading's slug there too.
+    if (node.type === "text" || node.type === "inlineCode" || node.type === "html") {
+      return node.value;
+    }
+    return "children" in node
+      ? (node.children as RootContent[]).map((child) => textOfMdast(child)).join("")
+      : "";
+  };
+
+  const visit = (nodes: RootContent[]): void => {
+    for (const node of nodes) {
+      if (node.type === "heading") {
+        const text = textOfMdast(node);
+        const base = slugify(text) || "section";
+        let id = base;
+        for (let n = 1; used.has(id); n++) {
+          id = `${base}-${n}`;
+        }
+        used.add(id);
+        headings.push({ text, id });
+      } else if ("children" in node) {
+        visit(node.children as RootContent[]);
+      }
+    }
+  };
+  visit(tree.children);
+  return headings;
+}

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const sequences = JSON.parse(
   readFileSync("test/fixtures/site-data/stable/vt/sequences.json", "utf8"),
-) as Array<{ id: string; status: string }>;
+) as Array<{ id: string; status: string; gap: { planned: string | null } | null }>;
 
 test.describe("VT overview", () => {
   test("totals every status and links into the table and the concepts", async ({ page }) => {
@@ -61,7 +61,10 @@ test.describe("a sequence page", () => {
 
   test("shows a planned gap", async ({ page }) => {
     await page.goto("/docs/vt/csi-deccara");
-    await expect(page.locator(".facts")).toContainText("Importance: Medium, planned for v0.13.2");
+    const deccara = sequences.find((s) => s.id === "csi-deccara");
+    await expect(page.locator(".facts")).toContainText(
+      `Importance: Medium, planned for ${deccara?.gap?.planned}`,
+    );
   });
 
   test("highlights its example and links its concepts", async ({ page }) => {

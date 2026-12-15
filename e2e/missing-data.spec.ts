@@ -77,7 +77,7 @@ test.describe("built with nightly data only", () => {
     await expect(page.locator("#nightly")).toContainText("files are not listed here");
     await expect(page.getByRole("link", { name: "installation guide" })).toHaveAttribute(
       "href",
-      "/nightly/docs/install/#nix",
+      "/nightly/docs/install/#install-with-nix",
     );
   });
 

@@ -4,13 +4,29 @@ import { type ChannelData, loadSiteData } from "../load";
 import { pageSlugs, stableCounterpart } from "../pages";
 
 const FIXTURE = fileURLToPath(new URL("../../../../test/fixtures/site-data", import.meta.url));
-const site = loadSiteData(FIXTURE);
+const loaded = loadSiteData(FIXTURE);
+if (loaded.stable === null || loaded.nightly === null) {
+  throw new Error("the fixture has both channels");
+}
+// freminal's two channels publish the same docs pages today, so a page only
+// the nightly has (a guide written since the release) is added here.
+const site = {
+  ...loaded,
+  nightly: {
+    ...loaded.nightly,
+    docs: [
+      ...loaded.nightly.docs,
+      { slug: "nightly-only", title: "New", description: "d", order: 100, body: "" },
+    ],
+  },
+};
 
 describe("pageSlugs", () => {
   it("lists a channel's docs and concept pages", () => {
-    const slugs = site.nightly === null ? null : pageSlugs(site.nightly);
-    expect(slugs?.docs.has("nightly-only")).toBe(true);
-    expect(slugs?.concepts.has("osc-99")).toBe(true);
+    const slugs = pageSlugs(site.nightly);
+    expect(slugs.docs.has("install")).toBe(true);
+    expect(slugs.docs.has("nightly-only")).toBe(true);
+    expect(slugs.concepts.has("osc-99")).toBe(true);
   });
 });
 
@@ -24,13 +40,10 @@ describe("stableCounterpart", () => {
       stable.docs.some((doc) => doc.slug === slug);
 
   it("is the same page when stable has it", () => {
-    expect(stableCounterpart(site, "/getting-started", hasDoc("getting-started"))).toBe(
-      "/docs/getting-started",
-    );
+    expect(stableCounterpart(site, "/install", hasDoc("install"))).toBe("/docs/install");
   });
 
   it("is the stable docs index when only the nightly has it", () => {
-    expect(site.nightly?.docs.some((doc) => doc.slug === "nightly-only")).toBe(true);
     expect(stableCounterpart(site, "/nightly-only", hasDoc("nightly-only"))).toBe("/docs");
   });
 

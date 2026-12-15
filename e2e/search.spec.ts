@@ -33,7 +33,7 @@ test.describe("search", () => {
   test("leaves the nightly copies out while stable exists", async ({ page }) => {
     await page.goto("/");
     const search = page.getByRole("search", { name: "Site" });
-    await search.getByRole("searchbox").fill("Getting started");
+    await search.getByRole("searchbox").fill("Install with Nix");
 
     await expect(search.getByRole("link").first()).toBeVisible();
     const hrefs = await search
@@ -58,7 +58,7 @@ test.describe("search", () => {
   test("shows match excerpts as text, with no inline styles", async ({ page }) => {
     await page.goto("/");
     const search = page.getByRole("search", { name: "Site" });
-    await search.getByRole("searchbox").fill("raw HTML");
+    await search.getByRole("searchbox").fill("layout");
 
     await expect(search.locator(".search__excerpt").first()).toBeVisible();
     await expect(search.locator("script, [style], [onclick]")).toHaveCount(0);

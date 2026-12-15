@@ -2,7 +2,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "ECMA-48 defines Send/Receive Mode as a local-echo switch: set, the terminal echoes typed input\nlocally instead of relying on the host to echo it back.\n",
+    "description": "ECMA-48 defines Send/Receive Mode as a local-echo switch. When reset (`CSI 12 l`, the default,\nMONITOR), locally entered data is also shown on the screen immediately, so local echo is on. When set\n(`CSI 12 h`, SIMULTANEOUS), local input is disconnected from the display and only data the host sends is\nshown, so local echo is off and the host is expected to echo typed characters.\n",
     "example": null,
     "family": "ansi-mode",
     "gap": {
@@ -1575,7 +1575,7 @@
     "family": "csi",
     "gap": {
       "importance": "medium",
-      "planned": "v0.13.2"
+      "planned": "v0.13.4"
     },
     "id": "csi-deccara",
     "mnemonic": "DECCARA",
@@ -1740,7 +1740,7 @@
     "family": "csi",
     "gap": {
       "importance": "medium",
-      "planned": "v0.13.2"
+      "planned": "v0.13.4"
     },
     "id": "csi-decsace",
     "mnemonic": "DECSACE",
@@ -2116,7 +2116,7 @@
     "codes": null,
     "concepts": [],
     "description": null,
-    "example": "printf \"\\e[10`\"",
+    "example": "printf '\\e[10`'",
     "family": "csi",
     "gap": null,
     "id": "csi-hpa",
@@ -2340,7 +2340,7 @@
     "family": "csi",
     "gap": {
       "importance": "low",
-      "planned": "v0.13.2"
+      "planned": "v0.13.3"
     },
     "id": "csi-mouse-leave",
     "mnemonic": null,
@@ -2366,7 +2366,7 @@
     "family": "csi",
     "gap": {
       "importance": "low",
-      "planned": "v0.13.2"
+      "planned": "v0.13.3"
     },
     "id": "csi-move-to-scrollback",
     "mnemonic": null,
@@ -2392,7 +2392,7 @@
     "family": "csi",
     "gap": {
       "importance": "medium",
-      "planned": "v0.13.2"
+      "planned": "v0.13.3"
     },
     "id": "csi-multiple-cursors",
     "mnemonic": null,
@@ -2670,7 +2670,7 @@
     "family": "csi",
     "gap": {
       "importance": "medium",
-      "planned": "v0.13.2"
+      "planned": "v0.13.4"
     },
     "id": "csi-unscroll",
     "mnemonic": null,
@@ -2774,7 +2774,7 @@
     "family": "csi",
     "gap": {
       "importance": "low",
-      "planned": "v0.13.2"
+      "planned": "v0.13.4"
     },
     "id": "csi-xtpopcolors",
     "mnemonic": "XTPOPCOLORS",
@@ -2806,7 +2806,7 @@
     "family": "csi",
     "gap": {
       "importance": "low",
-      "planned": "v0.13.2"
+      "planned": "v0.13.4"
     },
     "id": "csi-xtpushcolors",
     "mnemonic": "XTPUSHCOLORS",
@@ -2838,7 +2838,7 @@
     "family": "csi",
     "gap": {
       "importance": "low",
-      "planned": "v0.13.2"
+      "planned": "v0.13.4"
     },
     "id": "csi-xtreportcolors",
     "mnemonic": "XTREPORTCOLORS",
@@ -2870,7 +2870,7 @@
     "family": "csi",
     "gap": {
       "importance": "low",
-      "planned": "v0.13.2"
+      "planned": "v0.13.3"
     },
     "id": "csi-xtrestore",
     "mnemonic": "XTRESTORE",
@@ -2922,7 +2922,7 @@
     "family": "csi",
     "gap": {
       "importance": "low",
-      "planned": "v0.13.2"
+      "planned": "v0.13.3"
     },
     "id": "csi-xtsave",
     "mnemonic": "XTSAVE",
@@ -5536,7 +5536,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Nothing is stored or answered, but the value still occupies its place in an\nOSC 10-19 chain, so a later code in the same sequence (such as `OSC 10 ; fg ;\nbg ; mouse-fg ST`) is not misaligned by it.\n",
+    "description": "Nothing is stored or answered, but the value still occupies its place in an\nOSC 10-19 chain, so a later code in the same sequence is not misaligned by\nit. For example, in `OSC 13 ; a ; b ; c ; d ; e ST` the values `a` to `d`\nbelong to OSC 13 to 16 and are ignored, and `e` is applied as OSC 17, the\nselection background.\n",
     "example": null,
     "family": "osc",
     "gap": {
@@ -5748,7 +5748,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Supports both the single-sequence `File=` form and the multipart\n`MultipartFile=` / `FilePart=` / `FileEnd` form. Arguments (name, size,\nwidth, height, aspect ratio, inline, cursor) use the shared bounded\nkey-value tokenizer.\n",
+    "description": "Supports both the single-sequence `File=` form and the multipart\n`MultipartFile=` / `FilePart=` / `FileEnd` form. In the single-sequence form\nthe arguments are `key=value` pairs separated by semicolons, a colon ends\nthem, and the base64-encoded file contents follow the colon:\n`OSC 1337 ; File=inline=1;width=auto : base64 ST`. A `File=` sequence with no\ncolon is ignored. Arguments (name, size, width, height, aspect ratio, inline,\ncursor) use the shared bounded key-value tokenizer.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -5772,7 +5772,7 @@
     ],
     "status": "done",
     "summary": "Displays an image inline in the terminal, in one sequence or as multipart chunks.",
-    "syntax": "OSC 1337 ; File=args ; base64 ST"
+    "syntax": "OSC 1337 ; File=args : base64 ST"
   },
   {
     "codes": null,
@@ -5996,7 +5996,7 @@
     "family": "osc",
     "gap": {
       "importance": "low",
-      "planned": "v0.13.2"
+      "planned": "v0.13.4"
     },
     "id": "osc-21",
     "mnemonic": null,
@@ -6055,7 +6055,7 @@
     "family": "osc",
     "gap": {
       "importance": "low",
-      "planned": "v0.13.2"
+      "planned": "v0.13.4"
     },
     "id": "osc-30001",
     "mnemonic": null,
@@ -6083,7 +6083,7 @@
     "family": "osc",
     "gap": {
       "importance": "low",
-      "planned": "v0.13.2"
+      "planned": "v0.13.4"
     },
     "id": "osc-30101",
     "mnemonic": null,
@@ -6213,7 +6213,7 @@
       "osc-parsing",
       "text-and-width"
     ],
-    "description": "Kitty's protocol for drawing text at a different cell size (multi-cell\nglyphs, sub/superscript, scaled text). The handler currently warn-logs and\nsilently consumes the payload. This is not the same sequence as Contour's\ncolor-scheme notification, which uses `CSI ? 996 n` / DEC private mode\n`?2031` instead.\n",
+    "description": "Kitty's protocol for drawing text at a different cell size (multi-cell\nglyphs, sub/superscript, scaled text). Freminal does not implement it: the\nsequence is recognised, a warning is logged, and the whole payload, including\nthe text it carries, is discarded, so nothing is drawn. This is not the same sequence as Contour's\ncolor-scheme notification, which uses `CSI ? 996 n` / DEC private mode\n`?2031` instead.\n",
     "example": null,
     "family": "osc",
     "gap": {
@@ -6233,7 +6233,7 @@
       }
     ],
     "status": "stub",
-    "summary": "Not implemented: text is shown at normal size regardless of the sizing metadata sent.",
+    "summary": "Not implemented: the whole sequence, including the text it carries, is consumed and dropped, so nothing is shown.",
     "syntax": "OSC 66 ; meta ; text ST"
   },
   {
@@ -6288,6 +6288,34 @@
     "status": "missing",
     "summary": "Not implemented: dragging files into or out of the terminal has no effect.",
     "syntax": "OSC 72 ; … ST"
+  },
+  {
+    "codes": null,
+    "concepts": [
+      "osc-parsing"
+    ],
+    "description": "OSC 777 is rxvt-unicode's way of passing a command to one of its Perl\nextensions, named by the first parameter. Freminal implements the one prefix\nthat other terminals have adopted, `notify`: `OSC 777 ; notify ; title ; body\nST` shows a notification with the given title and body. The body is everything\nafter the second semicolon, so it may itself contain semicolons; with no body\nthe notification has only a title. A sequence with no text at all is ignored.\n\nFreminal does not run rxvt-unicode extensions, so any other prefix is not\ntreated as a command for an extension: the whole text after `OSC 777 ;`,\nprefix included, is shown as the body of a notification with no title, where a\nterminal without that extension would ignore it. The text must be valid\nUTF-8, or the sequence is ignored.\n\nNotifications are opt-in. They are shown only when `[notifications] enabled`\nand `osc_777` are on (both are needed; `osc_777` defaults to on and `enabled`\nto off), and `routing_osc_text` chooses where they appear.\n",
+    "example": null,
+    "family": "osc",
+    "gap": {
+      "importance": "low",
+      "planned": null
+    },
+    "id": "osc-777",
+    "mnemonic": null,
+    "name": "rxvt-unicode Extension Command (Desktop Notification)",
+    "number": null,
+    "references": [
+      {
+        "anchor": "on_osc_seq_perl",
+        "page": null,
+        "section": null,
+        "source": "urxvtperl"
+      }
+    ],
+    "status": "partial",
+    "summary": "Shows a desktop notification with a title and a body; other rxvt-unicode extension prefixes are shown as plain notifications instead of being ignored.",
+    "syntax": "OSC 777 ; notify ; title ; body ST"
   },
   {
     "codes": null,
