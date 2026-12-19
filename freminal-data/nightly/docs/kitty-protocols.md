@@ -17,12 +17,13 @@ Each section links to the generated reference for the sequence, which lists the 
 | Desktop notifications (OSC 99)     | Works with limits |
 | Underline styles and colours       | Works             |
 | Pointer shapes (OSC 22)            | Works             |
+| Program status (OSC 7501)          | Works             |
 | Miscellaneous extensions           | Works with limits |
 | Text sizing (OSC 66)               | Not supported     |
 | File transfer (OSC 5113)           | Not supported     |
 | Clipboard (OSC 5522)               | Not supported     |
 | Colour control (OSC 21)            | Not supported     |
-| Multiple cursors                   | Not supported     |
+| Multiple cursors                   | Works             |
 | Unscroll                           | Not supported     |
 | DECCARA                            | Not supported     |
 | Drag and drop (OSC 72)             | Not supported     |
@@ -47,7 +48,7 @@ Reading an image from a file or shared memory on your machine is off by default,
 allow_kitty_file_transfer = true
 ```
 
-While it is off, a program that asks for a file read gets a generic failure reply and nothing is read, deleted or probed. See [configuration](configuration.md) for how config files work, and the [config reference](/docs/config/) for the option.
+While it is off, a program that asks for a file read gets a generic failure reply and nothing is read, deleted or probed. On OpenBSD, reading from shared memory is always refused, even with this setting on, because the system's shared-memory call can be made to hang the terminal; send images directly or as files there. See [configuration](configuration.md) for how config files work, and the [config reference](/docs/config/) for the option.
 
 ## Keyboard
 
@@ -106,19 +107,53 @@ printf '\e]22;pointer\e\\'
 
 Each screen keeps a stack of up to 16 shapes. The shape applies only over terminal content: hovering a link, a command-block gutter or a fold marker shows freminal's own pointer instead. See [OSC 22](/docs/vt/osc-22/).
 
+## Program status
+
+A program can tell the terminal what it is doing with OSC 7501, kitty's [program-status protocol](https://sw.kovidgoyal.net/kitty/misc-protocol/#reporting-the-status-of-a-program). The state is `idle`, `working`, `blocked`, `done` or `error`, and a report can add a progress percentage, a program name, a title and a one-line message (both base64-encoded). For example, a script can mark itself as working and then finished:
+
+```sh
+printf '\e]7501;state=working:app=backup:progress=40\e\\'
+printf '\e]7501;state=done:app=backup:msg=%s\e\\' "$(printf 'Backup finished' | base64)"
+```
+
+Each tab shows a badge for the most urgent status reported in its active pane: an error first, then blocked, working and done. A working badge shows its percentage when the program gave one. Hover the badge to see the program name, title and message as plain text. The badge appears on every tab, including background tabs, so you can see which of them needs you.
+
+A `done` or `error` badge goes away when you switch to that tab, move focus to that pane, or type in it. A `working` or `blocked` status goes away when the shell exits or a new shell prompt starts, which needs [shell integration](shell-integration.md) or another tool that marks prompts with OSC 133. Freminal does not show desktop notifications for status changes, and the separate `OSC 9;4` progress bar is unaffected by this protocol.
+
+A program can ask whether freminal supports the protocol with `OSC 7501 ; ? ST`, and freminal answers with the same sequence. The reply never contains anything a program reported, and a program cannot read its records back. A report that is too long, has invalid base64 or has control characters in its text is ignored whole. Freminal keeps up to 256 records per pane. The identifier limit is the specification's 128 bytes; kitty accepts longer ones. See [OSC 7501](/docs/vt/osc-7501/).
+
+## Multiple cursors
+
+Editors that support several cursors can ask freminal to draw extra ones, in addition to the main cursor. This block-cursor example places one at row 3, column 4:
+
+```sh
+printf '\e[>1;2:3:4 q'
+```
+
+Extra cursors can be blocks, beams, underlines, or follow whatever shape the main cursor has (including later changes). A program places them on single cells or rectangles, sets their colour and the colour of the text under them, and can ask which are set. They blink and look the same as the main cursor, including the hollow outline in a pane that is not active. Hiding the main cursor does not hide them.
+
+Extra cursors stay on their cells when the screen scrolls, and are not drawn while you are scrolled back in history. Clearing the screen (`CSI 2 J`, `CSI 3 J` or `CSI 22 J`), switching between the main and alternate screens, and resetting the terminal remove them, and shrinking the window removes any that fall outside it. The colour of the text under an extra cursor applies only to a solid block. See [multiple cursors](/docs/vt/csi-multiple-cursors/) and [set cursor style](/docs/vt/csi-decscusr/).
+
 ## Miscellaneous extensions
 
-Kitty groups a few small extensions together. Freminal supports one of them:
+Kitty groups a few small extensions together. Freminal supports these:
 
 - Independent bold-off and faint-off (`CSI 221 m` and `CSI 222 m`) work. See [bold off](/docs/vt/sgr-221/) and [faint off](/docs/vt/sgr-222/).
+- Saving and restoring modes works. `CSI ? Pm s` and `CSI ? Pm r` save and restore the modes you list, as xterm does. With no list, `CSI ? s` and `CSI ? r` save and restore the modes that have no side effects: line feed and insert modes, key auto-repeat, bracketed paste, focus, colour-scheme and resize reports, cursor keys, cursor visibility, autowrap, mouse tracking and encoding, and reverse video. A program can save them, change them for a while and put them back:
+
+  ```sh
+  printf '\e[?s'
+  printf '\e[?1000h\e[?25l'
+  printf '\e[?r'
+  ```
+
+  Restoring a mode that was never saved sets it to its power-on default with a bare `CSI ? r` (cursor visible, autowrap and key auto-repeat on, the rest off) and to its reset value when the mode is listed. A reset of the terminal returns the bare set to those defaults, and leaves saved values for other modes alone. Freminal keeps a single saved value for bracketed paste, where xterm keeps a stack. See [XTSAVE](/docs/vt/csi-xtsave/) and [XTRESTORE](/docs/vt/csi-xtrestore/).
+- Moving the screen into scrollback works. `CSI 22 J` pushes everything on the screen, text and images, into the scrollback and leaves a blank screen (an image reaching below the last line of the screen is dropped, as `CSI 2 J` drops it), so a program can clear the screen without losing what was on it. On the alternate screen, which has no scrollback, it is the same as `CSI 2 J`. See [move screen to scrollback](/docs/vt/csi-move-to-scrollback/).
+- The mouse-leave report works. A program that asked for SGR-pixel mouse reporting (`?1016`) is told when the pointer leaves its pane, either by leaving the window or by moving to another pane or to the tab bar. It is not sent when the window only loses focus, or while a mouse button is held. It is sent even while a dialog such as Settings is open over the panes, and not when a pane stops being shown (a tab switch, for example). See [mouse leave](/docs/vt/csi-mouse-leave/).
 
 Freminal does not support the others:
 
-- Moving the screen into scrollback with `CSI 22 J`. The sequence is rejected as an invalid erase. See [move screen to scrollback](/docs/vt/csi-move-to-scrollback/).
-- Saving and restoring DEC private modes (`CSI ? Pm s` and `CSI ? Pm r`), including the bare form kitty uses with no mode list. See [XTSAVE](/docs/vt/csi-xtsave/) and [XTRESTORE](/docs/vt/csi-xtrestore/).
-- The mouse-leave report for SGR-pixel mouse reporting. Programs are not told when the mouse pointer leaves the window, whatever mouse mode they enable. See [mouse leave](/docs/vt/csi-mouse-leave/).
 - Kitty's private DCS wrapper for remote control (`kitten @`) and related kitten plumbing such as `kitten ssh`. The wrapper is consumed silently. See [kitten transport](/docs/vt/dcs-kitty-kitten/).
-- The [program-status protocol](https://sw.kovidgoyal.net/kitty/misc-protocol/#reporting-the-status-of-a-program) (OSC 7501). It has no reference entry; freminal's OSC handling does not recognise number 7501, so the sequence is dropped like any other unknown OSC.
 
 ## Not supported
 
@@ -142,9 +177,9 @@ Kitty's clipboard protocol for several data types at once has no effect. Plain-t
 
 Setting or querying named colours with OSC 21 has no effect, and neither does kitty's colour stack ([OSC 30001](/docs/vt/osc-30001/), [OSC 30101](/docs/vt/osc-30101/) and [XTPUSHCOLORS](/docs/vt/csi-xtpushcolors/)). The ordinary xterm colour sequences, such as [OSC 4](/docs/vt/osc-4/) and [OSC 10](/docs/vt/osc-10/), work. See [OSC 21](/docs/vt/osc-21/).
 
-### Multiple cursors, unscroll and DECCARA
+### Unscroll and DECCARA
 
-None of these is recognised, so only the main cursor is drawn, scrolling down does not bring back lines from scrollback, and rectangular attribute changes do nothing. See [multiple cursors](/docs/vt/csi-multiple-cursors/), [unscroll](/docs/vt/csi-unscroll/) and [DECCARA](/docs/vt/csi-deccara/).
+Neither is recognised, so scrolling down does not bring back lines from scrollback, and rectangular attribute changes do nothing. See [unscroll](/docs/vt/csi-unscroll/) and [DECCARA](/docs/vt/csi-deccara/).
 
 ### Drag and drop (OSC 72)
 
@@ -156,4 +191,4 @@ Freminal does not implement kitty's shell integration protocol. The prompt marke
 
 ## How the status of each protocol was decided
 
-The status in the summary table comes from the generated sequence reference, which records one status per sequence, adjusted where what works depends on the platform or route. Desktop notifications are the example: the reference marks OSC 99 as complete, but the table says "Works with limits" because the system notification route on macOS and Windows cannot show buttons, report activation or closing, update in place or expire (see [Desktop notifications](#desktop-notifications)). Where kitty's protocol has no entry of its own, such as the program-status protocol, the status comes from whether freminal's parser has any handler for it: it does not, so it is listed as unsupported. Use the [escape sequence reference](/docs/vt/) to look up any single sequence, or [all sequences](/docs/vt/all/) to scan them.
+The status in the summary table comes from the generated sequence reference, which records one status per sequence, adjusted where what works depends on the platform or route. Desktop notifications are the example: the reference marks OSC 99 as complete, but the table says "Works with limits" because the system notification route on macOS and Windows cannot show buttons, report activation or closing, update in place or expire (see [Desktop notifications](#desktop-notifications)). Use the [escape sequence reference](/docs/vt/) to look up any single sequence, or [all sequences](/docs/vt/all/) to scan them.

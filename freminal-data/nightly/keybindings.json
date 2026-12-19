@@ -717,7 +717,7 @@
   {
     "action": "load_layout",
     "defaults": [],
-    "description": "Load a layout through a layout picker.\n\nNo picker exists yet, so a key bound to this action currently has no\neffect; named layouts are loaded from the Layouts menu.",
+    "description": "Open the layout picker to load a saved layout.\n\nThe picker lists the same layouts as the Layouts menu, and works\nwhether or not the menu bar is shown. Type to filter by name, use\nUp/Down to move the highlight, and press Enter or click a layout to\nload it. Escape closes the picker without loading anything. Loading\nreplaces the window's tabs and panes, as choosing a layout from the\nLayouts menu does.\n\nNo default binding.",
     "label": "Load Layout"
   },
   {

@@ -3629,6 +3629,61 @@
   "unreleased": [
     {
       "advisories": [],
+      "area": "terminal",
+      "details": null,
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "`CSI ? 5 W` (DECST8C) resets the tab stops to every 8 columns."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "Programs place block, beam or underline cursors on cells or rectangles with `CSI > Ps ; ... SP q`, set their colour and the text colour under them, and can query what is set. Extra cursors blink and look like the main cursor, are not hidden when the main cursor is, and are removed when the screen is cleared with `CSI 2 J`, `CSI 3 J` or `CSI 22 J`, when switching screens or when the terminal is reset.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Multi-cursor editors can now draw extra cursors with kitty's multiple-cursors protocol."
+    },
+    {
+      "advisories": [],
+      "area": "graphics",
+      "details": "Only affected setups with `[security] allow_kitty_file_transfer = true`. Shared-memory images\nare now opened without waiting, and anything that is not a shared-memory object is refused and\nleft in place. On OpenBSD, shared-memory transmission is now always refused: the system's\nshared-memory call cannot be made safe against this, so send images directly or as files\ninstead.\n",
+      "issues": [],
+      "kind": "security",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A named pipe planted under a kitty graphics shared-memory name could freeze a pane, or be deleted if the user owned it."
+    },
+    {
+      "advisories": [],
+      "area": "layouts",
+      "details": "The picker lists the same layouts as the Layouts menu. Type to filter by name, use Up and Down\nto move the highlight, and press Enter or click to load a layout; Escape closes it. The action\nhas no default key, so bind it under `[keybindings]` in `config.toml`.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The `load_layout` key binding now opens a filterable layout picker, which works even when the menu bar is hidden."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "`CSI ? s` and `CSI ? r` save and restore the modes that have no side effects, and\n`CSI ? Pm s` and `CSI ? Pm r` save and restore the modes you list, as xterm does. `CSI 22 J` pushes\nthe screen, including images, into the scrollback and leaves it blank. A program using SGR-pixel\nmouse reporting (`?1016`) now receives a leave report when the pointer leaves its pane or the window.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Programs can save and restore terminal modes, move the screen into scrollback, and learn when the mouse leaves a pane."
+    },
+    {
+      "advisories": [],
       "area": "tabs-and-panes",
       "details": "This affected new tabs, splits and layout panes with no usable starting directory, including a\nlayout pane whose directory could not be checked in time on a heavily loaded system.\n",
       "issues": [],
@@ -3637,6 +3692,61 @@
       "platforms": [],
       "prs": [],
       "summary": "A pane opens in the root directory when its home directory does not exist, instead of failing to start."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "Paste, broadcast and close confirmations used to be able to share the screen. They now queue, and\nasking to close a pane, tab or window shows its confirmation at once.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Confirmation prompts now appear one at a time, and a close confirmation appears in front of any other prompt."
+    },
+    {
+      "advisories": [],
+      "area": "notifications",
+      "details": "A malformed progress report is discarded instead of being shown as notification text.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "ConEmu OSC 9 sub-commands, such as progress reports, no longer show up as notifications."
+    },
+    {
+      "advisories": [],
+      "area": "shell-integration",
+      "details": "The path is validated the same way as an OSC 7 report: it must be absolute, valid UTF-8 and free\nof control characters.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Programs can report the working directory with `OSC 9 ; 9 ; path`."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "A tab shows a badge for the most urgent status its active pane's programs have reported, with a\ntooltip holding the program name, title and message. A finished or failed badge goes away when you\nswitch to the tab, move focus to that pane or type in it, and a working or blocked one goes away when the shell\nexits or starts a new prompt. Nothing is shown outside the freminal window, and the separate\n`OSC 9;4` progress bar is unchanged.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Programs can report their status (working, blocked, done, failed) with kitty's program-status protocol, and each tab shows it."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "`CSI ? 1048 h` and `l` no longer save or restore the cursor while `?1046` forbids the alternate screen, as in xterm."
     }
   ]
 }

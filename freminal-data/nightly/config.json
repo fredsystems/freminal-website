@@ -473,7 +473,7 @@
         {
           "default": "false",
           "deprecated": false,
-          "description": "Allow applications to make the terminal read local files and shared\nmemory objects via the kitty graphics protocol (`t=f`, `t=t`, `t=s`).\n\nDefault: `false` (such transmissions are refused with the same reply as\nan unreadable file, and nothing is opened, read or deleted).\nWhen `true`, any program writing to the terminal -- including a remote\nhost over `ssh` or untrusted `cat` output -- can make the terminal read\n(and, for `t=t` temporary files and `t=s` shared memory, remove) a path\nof its choosing, and can probe the reply to learn whether it succeeded.\nDirect transmission (`t=d`) is unaffected.",
+          "description": "Allow applications to make the terminal read local files and shared\nmemory objects via the kitty graphics protocol (`t=f`, `t=t`, `t=s`).\n\nDefault: `false` (such transmissions are refused with the same reply as\nan unreadable file, and nothing is opened, read or deleted).\nWhen `true`, any program writing to the terminal -- including a remote\nhost over `ssh` or untrusted `cat` output -- can make the terminal read\n(and, for `t=t` temporary files and `t=s` shared memory, remove) a path\nof its choosing, and can probe the reply to learn whether it succeeded.\nDirect transmission (`t=d`) is unaffected. On OpenBSD, `t=s` is always\nrefused.",
           "key": "allow_kitty_file_transfer",
           "type": "boolean",
           "values": []
