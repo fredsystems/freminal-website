@@ -3728,6 +3728,17 @@
     },
     {
       "advisories": [],
+      "area": "terminal",
+      "details": "Programs running in the terminal can send content inside escape sequences: clipboard writes,\ndesktop notifications, window titles, hyperlinks, working directories, images and file\ntransfers. With debug or trace logging turned on, parts of that content could end up in the log\nfile, including whenever a later, unrelated sequence failed to parse. Logs now record which kind\nof sequence arrived, its length and why it was rejected, never what it carried. Pasted and typed\ntext and toast text are kept out of the logs as well.\n",
+      "issues": [],
+      "kind": "security",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Debug and trace logs no longer record clipboard data, notification text, titles, links, file paths or other content sent by programs."
+    },
+    {
+      "advisories": [],
       "area": "tabs-and-panes",
       "details": "A tab shows a badge for the most urgent status its active pane's programs have reported, with a\ntooltip holding the program name, title and message. A finished or failed badge goes away when you\nswitch to the tab, move focus to that pane or type in it, and a working or blocked one goes away when the shell\nexits or starts a new prompt. Nothing is shown outside the freminal window, and the separate\n`OSC 9;4` progress bar is unchanged.\n",
       "issues": [],

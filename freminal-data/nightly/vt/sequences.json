@@ -6163,7 +6163,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Kitty's protocol for sending and receiving files (including binary-delta\ntransfers) over the TTY. Chunks are currently warn-logged by the\nunknown-OSC path.\n",
+    "description": "Kitty's protocol for sending and receiving files (including binary-delta\ntransfers) over the TTY. Freminal recognises the sequence and caps each\npacket at 16 KiB, but ignores it: nothing is transferred and no reply is\nsent.\n",
     "example": null,
     "family": "osc",
     "gap": {
@@ -6216,7 +6216,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Kitty's protocol for writing and reading several MIME types to/from the\nsystem clipboard in one request. Payloads are currently warn-logged by\nthe unknown-OSC path.\n",
+    "description": "Kitty's protocol for writing and reading several MIME types to/from the\nsystem clipboard in one request. Freminal recognises the sequence and\ncaps each packet at 64 KiB, but ignores it: the clipboard is not touched\nand no reply is sent.\n",
     "example": null,
     "family": "osc",
     "gap": {
