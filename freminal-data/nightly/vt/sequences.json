@@ -1851,7 +1851,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Gated by DECLRMM (`?69`); parameters are 1-based. Confines ECH, ICH, DCH,\nIL, DL, SU, SD, margin-triggered IND/RI/LF/NEL, wrap, and cursor motion to\nthe margins. A resize revalidates the margins: full-width margins follow\nthe new width, margins that no longer fit reset to full width, and a\nstill-valid pair is kept. The plain `CSI s` form is ambiguous with SCOSC\n(Save Cursor Position) and is disambiguated by parameter count and by\nwhether DECLRMM is enabled; see `csi-scosc.toml`.\n",
+    "description": "Gated by DECLRMM (`?69`); parameters are 1-based. Confines ECH, ICH, DCH,\nIL, DL, SU, SD, margin-triggered IND/RI/LF/NEL, wrap, and cursor motion to\nthe margins. Text printed with the cursor two or more columns right of the\nright margin runs to the screen edge, then wraps to the left margin, as in\nxterm. The column just after the right margin is also where a pending wrap\nwaits, so text printed there still wraps at the margin. A resize revalidates\nthe margins: full-width margins follow the new width, margins that no\nlonger fit reset to full width, and a still-valid pair is kept. The plain `CSI s` form is ambiguous with SCOSC\n(Save Cursor Position) and is disambiguated by parameter count and by\nwhether DECLRMM is enabled; see `csi-scosc.toml`.\n",
     "example": "printf \"\\e[?69h\\e[5;75s\"",
     "family": "csi",
     "gap": null,
@@ -2946,7 +2946,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "With a list of DEC private modes, `CSI ? Pm s` saves each listed mode's value, following xterm. There is one saved value per mode, shared by every screen, and a later save of the same mode replaces it.\n\n- Codes that share one value in xterm share it here: the mouse tracking codes (`?9`, `?1000`, `?1002`, `?1003`), the mouse encoding codes (`?1005`, `?1006`, `?1016`) and the alternate screen codes (`?47`, `?1047`, `?1049`) each save one value between them.\n- `?1048` saves the cursor, as DECSC does, but only while `?1046` allows the alternate screen.\n- `?3` is saved only while 80/132 column switching is allowed (`?40`).\n- Codes freminal does not implement, `?2` and `?8` (which xterm ignores), and modes outside xterm's and kitty's sets (`?2026`, `?2027`, `?7727`) are ignored.\n- `?2004` keeps one saved value, where xterm keeps a stack of them.\n\nWith no modes listed, kitty's extension saves every mode that has no side effects: LNM, IRM, DECARM, bracketed paste (`?2004`), focus reporting (`?1004`), colour-scheme reports (`?2031`), in-band resize reports (`?2048`), DECCKM, DECTCEM, DECAWM, the mouse tracking level, the mouse encoding and DECSCNM. DECOM and DECCOLM are left out because restoring them moves the cursor or resizes the screen. `?5522` is left out because freminal does not implement it.\n\nA full reset (RIS) or soft reset (DECSTR) returns the modes in the bare set to their defaults as far as XTRESTORE is concerned, as in kitty, which keeps one saved set for both forms; that includes a mode in the bare set that a list saved. Saved values for any other mode survive both resets, as in xterm.\n",
+    "description": "With a list of DEC private modes, `CSI ? Pm s` saves each listed mode's value, following xterm. There is one saved value per mode, shared by every screen, and a later save of the same mode replaces it.\n\n- Codes that share one value in xterm share it here: the mouse tracking codes (`?9`, `?1000`, `?1002`, `?1003`), the mouse encoding codes (`?1005`, `?1006`, `?1016`) and the alternate screen codes (`?47`, `?1047`, `?1049`) each save one value between them.\n- `?1048` saves the cursor, as DECSC does, but only while `?1046` allows the alternate screen.\n- `?3` is saved only while 80/132 column switching is allowed (`?40`).\n- Codes freminal does not implement, `?2` and `?8` (which xterm ignores), and modes outside xterm's and kitty's sets (`?2026`, `?2027`, `?7727`) are ignored.\n- `?2004` keeps one saved value, where xterm keeps a stack of them.\n\nWith no modes listed, kitty's extension saves every mode that has no side effects: LNM, IRM, DECARM, bracketed paste (`?2004`), focus reporting (`?1004`), colour-scheme reports (`?2031`), paste events (`?5522`), in-band resize reports (`?2048`), DECCKM, DECTCEM, DECAWM, the mouse tracking level, the mouse encoding and DECSCNM. DECOM and DECCOLM are left out because restoring them moves the cursor or resizes the screen.\n\nA full reset (RIS) or soft reset (DECSTR) returns the modes in the bare set to their defaults as far as XTRESTORE is concerned, as in kitty, which keeps one saved set for both forms; that includes a mode in the bare set that a list saved. Saved values for any other mode survive both resets, as in xterm.\n",
     "example": "printf \"\\e[?s\\e[?25l\"; sleep 1; printf \"\\e[?r\"",
     "family": "csi",
     "gap": null,
@@ -4040,6 +4040,35 @@
   {
     "codes": null,
     "concepts": [],
+    "description": "`CSI ? 5522 h` turns paste events on and `CSI ? 5522 l` turns them off; the mode is off by default and a full or soft reset turns it off. DECRQM answers `1` while it is on and `2` while it is off, so a program that asks with `CSI ? 5522 $ p` finds the protocol (an answer of `0` or `4` would mean the terminal does not have it).\n\nSetting the mode is how a program asks to be told about a paste instead of receiving the pasted text. While it is on, every paste action (the paste key, the menu, the context menu, a middle click that pastes the PRIMARY selection) sends the program three unsolicited packets and no text: `OSC 5522 ; type=read:status=OK` (with `:loc=primary` for a PRIMARY paste), then one `DATA` packet with `mime=Lg==` carrying the list of types the selection holds, then `DONE`, none with an `id`. Each packet carries `pw=`, a one-time password of 16 random bytes in base64. The program reads the types it wants with `type=read`, that password and a `name`, and is served without a prompt, once.\n\nA paste event is sent even when the selection is empty or cannot be listed; the list is then empty, a single `DATA` packet with no payload. The password is only good for the selection it was issued for, for 60 seconds, and for one read, and a newer paste for the same selection replaces it; a read with a wrong, used, expired or other-selection password is an ordinary read that asks the user, and the listing never uses the password up. A password without a `name` counts as no password. The password does not override `[security] kitty_clipboard_read = \"off\"`; while that is set, a paste is an ordinary text paste even with the mode on, since the program could never read the data. No bracketed-paste markers are sent while the mode is on, and the smart paste guard does not run, since no text is sent. In a tab with broadcast input, each pane decides by its own mode: a pane with the mode off is sent the text as usual. The password reads the selection as it is when the read happens, not as it was when the paste was reported. A paste that arrives while a read reply is still being sent waits until that reply has ended, so the two never interleave (only the newest waiting paste is kept); likewise a read answer that is ready while a paste event is being sent waits for the event to end, and statuses that come due then are sent after it. Turning the mode off with `CSI ? 5522 l`, and a full or soft reset, forgets any outstanding password and any waiting paste. XTSAVE and XTRESTORE keep the setting.\n",
+    "example": null,
+    "family": "dec-mode",
+    "gap": null,
+    "id": "dec-mode-5522",
+    "mnemonic": null,
+    "name": "Paste Events",
+    "number": 5522,
+    "references": [
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Detection and Enabling",
+        "source": "kitty-paste-events"
+      },
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Allowing terminal applications to respond to paste events",
+        "source": "kitty-clipboard"
+      }
+    ],
+    "status": "done",
+    "summary": "Turns paste events on or off and reports the setting; while it is on, a paste is reported to the program as a clipboard listing with a one-time password instead of being typed.",
+    "syntax": "CSI ? 5522 h"
+  },
+  {
+    "codes": null,
+    "concepts": [],
     "description": null,
     "example": null,
     "family": "dec-mode",
@@ -4870,7 +4899,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Restores the column count only if DECCOLM had changed it. Also resets IRM,\nDECNRCM, the sixel shared palette, every dynamic colour override, both\nkitty keyboard stacks, any in-flight kitty or iTerm2 file transfer, and\nreturns the cursor style to the configured style. It also returns to the\nprimary screen and discards the contents of the alternate screen. Kept\nacross the reset: the working directory reported by OSC 7 or OSC 9;9,\nalready-queued window and command events, and a partially received escape\nsequence or split UTF-8 character that follows the RIS in the same read.\n",
+    "description": "Restores the column count only if DECCOLM had changed it. Also resets IRM,\nDECNRCM, the sixel shared palette, every dynamic colour override, both\nkitty keyboard stacks, any in-flight kitty graphics or iTerm2 image\ntransfer, and returns the cursor style to the configured style. Kitty\nfile-transfer sessions (OSC 5113) are kept. It also returns to the\nprimary screen and discards the contents of the alternate screen. Kept\nacross the reset: the working directory reported by OSC 7 or OSC 9;9,\nalready-queued window and command events, and a partially received escape\nsequence or split UTF-8 character that follows the RIS in the same read.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -6163,13 +6192,10 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Kitty's protocol for sending and receiving files (including binary-delta\ntransfers) over the TTY. Freminal recognises the sequence and caps each\npacket at 16 KiB, but ignores it: nothing is transferred and no reply is\nsent.\n",
+    "description": "Follows kitty's file-transfer protocol: sending files to this machine and\nreading files from it, with directories, symbolic links and hard links,\n`zip=zlib` compression, rsync-style binary deltas, quiet levels and `cancel`.\n`kitten transfer` is the usual client.\n\nTransfers are off by default. With `[security] kitty_file_transfer = \"ask\"` a\nconfirmation prompt appears for every session, and nothing moves until you\napprove it. While the setting is `\"off\"` every session is refused with\n`EPERM:File transfer is disabled`, with no prompt. A program can skip the\nprompt only by presenting the password in\n`[security] kitty_file_transfer_password`, as the `sha256:` bypass scheme of the\nspecification describes. kitty's own public-key scheme is not implemented, so\n`kitten transfer -p` stops with an error; without `-p` it gets the prompt.\n\nFiles sent to this machine are written only inside the home directory (never\nunder `/proc`, `/sys` or `/dev`). Each file goes to a temporary file beside its\ndestination and is moved into place when the transfer finishes, replacing an\nexisting file, symbolic link or hard link at that name instead of writing\nthrough it. Only the read, write and execute bits and the sticky bit are kept\nfrom the permissions a program asks for; setuid and setgid are never set. A\ndelta that would copy far more from the old file than the old file holds fails\nthat one file; send it again without deltas. At most 10 sessions per direction\nrun at once, and one that sits idle for 10 minutes is dropped.\n\nReading files from this machine is not limited to the home directory, so the\nprompt lists every requested path in full and says what each one is: a folder\nis read \"and everything inside it\", a symbolic link is sent as a link and never\nfollowed.\n\nReplies are plain status codes (`EPERM`, `ENOENT`, `EINVAL`, `EIO`, `EBUSY`, `EISDIR`)\nwith fixed texts that never contain a path or an operating-system message.\nWindows never offers rsync and maps permissions as the specification says.\n",
     "example": null,
     "family": "osc",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.3"
-    },
+    "gap": null,
     "id": "osc-5113",
     "mnemonic": null,
     "name": "Kitty File Transfer",
@@ -6180,18 +6206,24 @@
         "page": null,
         "section": null,
         "source": "kitty-file-transfer"
+      },
+      {
+        "anchor": null,
+        "page": null,
+        "section": "File transfer (OSC 5113)",
+        "source": "freminal-kitty-reference"
       }
     ],
-    "status": "missing",
-    "summary": "Not implemented: transferring files between the terminal and the host it runs on has no effect.",
-    "syntax": "OSC 5113 ; metadata ; payload ST"
+    "status": "done",
+    "summary": "Copies files and folders between the terminal's host and the program in the terminal, in both directions, after you confirm.",
+    "syntax": "OSC 5113 ; key=value ; key=value ... ST"
   },
   {
     "codes": null,
     "concepts": [
       "osc-parsing"
     ],
-    "description": "`Pc` names which selection (clipboard, primary, or a cut-buffer); `Pd` is the\nbase64 payload, or `?` to query it back.\n\nA write is governed by `[security] allow_clipboard_write` (`active_pane` by\ndefault — only the focused window's active pane may set the clipboard;\n`all`; or `off`) and is capped at 1 MiB, both as decoded bytes and as text\nafter UTF-8 conversion; a write over the cap is dropped whole, never\ntruncated, and shows no error. A query is answered only when\n`[security] allow_clipboard_read` is enabled (off by default); a denied query\ngets an empty reply. The reply text itself is cut at 100 KiB.\n",
+    "description": "`Pc` names where to write or read; `Pd` is the base64 payload, or `?` to query\nit back. Each `Pc` character is read on its own, as kitty does: `c` and `s` are\nthe clipboard and `p` is the PRIMARY selection (X11 and Wayland). An empty `Pc`\nis the clipboard. A write goes to every distinct location named; a query is\nanswered once per distinct location, in the order named, each reply carrying\n`c` or `p`. `q` (secondary selection), the cut buffers `0` to `7` and any other\ncharacter are recognised and dropped, because freminal has none of them (xterm\nhas); when nothing supported remains, the sequence does nothing. A location\nthe platform lacks (PRIMARY on macOS and Windows) ignores a write and answers a\nquery with an empty payload.\n\nData is stored as the decoded bytes, unchanged, as `text/plain`, and data that\ndecodes to nothing clears the location. A selection that can only carry text\nignores a write whose bytes are not valid UTF-8, since they cannot be stored\nunchanged. A payload that is not valid base64 (a bad character, misplaced\npadding or a dangling single character) discards the write; trailing padding is\noptional. Queries read text.\n\nA write is governed by `[security] allow_clipboard_write` (`active_pane` by\ndefault — only the focused window's active pane may set the clipboard;\n`all`; or `off`) and is capped at 1 MiB of decoded bytes; a write over the cap\nis dropped whole, never truncated, and shows no error. A query is answered only\nwhen `[security] allow_clipboard_read` is enabled (off by default); a denied\nquery gets an empty reply per location. The reply text itself is cut at\n100 KiB.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6216,13 +6248,10 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Kitty's protocol for writing and reading several MIME types to/from the\nsystem clipboard in one request. Freminal recognises the sequence and\ncaps each packet at 64 KiB, but ignores it: the clipboard is not touched\nand no reply is sent.\n",
+    "description": "Kitty's protocol for writing and reading several MIME types to and from the clipboard in one exchange. The metadata is a list of `key=value` items separated by `:`; the payload is base64.\n\n**Writing.** `type=write` opens a write (`loc=primary` for the PRIMARY selection). Each type then follows as `type=wdata:mime=<base64 name>` packets of strictly padded base64 data (a packet may end anywhere in the stream; the data must end on a complete padded group, with nothing after a closing `=`, or the write is `EINVAL`), and an empty `wdata` packet ends the write; `type=walias` names alternative spellings of a type (a strictly padded, whitespace-separated list). The write is applied when it ends and answered `type=write:status=DONE`, or with an error status: `EINVAL` (invalid data; everything sent is discarded), `EFBIG` (more than 64 MiB in total, or more than 64 types), `EIO` (the clipboard cannot hold that type), `ENOSYS` (no PRIMARY selection here), `EPERM` (`[security] allow_clipboard_write` refuses the pane) or `EBUSY` (a previous write is still being applied). A new `type=write` replaces one still arriving, silently.\n\n**Reading.** `type=read` with a whitespace-separated list of MIME types, as strictly padded base64, asks for those types (`loc=primary` for PRIMARY); an unpadded payload is ignored. Programs ask for the list of types the clipboard holds with the payload `Lg==` (the base64 of `.`); the list needs no prompt, and an empty clipboard is still one empty `DATA` packet. Reading the contents asks the user each time, unless the user has allowed that program for the session (for the clipboard or selection the prompt named, not the other one) or the read carries the password of a paste event; neither the listing nor those two reads show a prompt. The types of a read are fetched one after another, so a clipboard that serves only a few reads at once still returns every type. The reply is `type=read:status=OK`, then `DATA` packets of at most 4096 bytes for one type after another, then `DONE`. Types that are not on the clipboard are left out, and so are a type that would take the answer past 64 MiB and every type after it; a type the clipboard could not be read for right now (a timeout, a busy clipboard) is not treated as missing: the whole read gets `EBUSY` and no data. A read is refused with `EPERM` (the user said no, or `[security] kitty_clipboard_read` is `off`), `EBUSY` (another read is in flight, the prompt could not be shown right now, or the clipboard could not be listed or read) or `ENOSYS` (no PRIMARY selection here). A read gets no other status. Statuses are queued and written one at a time, in order: one that comes due while a read reply or paste event is being sent is sent after it, unless 17 are waiting, when those waiting are written at once, taking turns with it (a later one waits again). A status is written before a following DA1 reply except while a read reply or paste event is being sent, or while the program is not reading its replies. A status is only dropped (and counted with the other dropped replies) when 4,096 are already waiting, which only a program that has stopped reading can cause.\n\nA program can detect the protocol with `CSI ? 5522 $ p` and ask to be told about pastes with `CSI ? 5522 h`; see [DEC mode 5522](/docs/vt/dec-mode-5522/). `id` is echoed in every reply, with characters outside `a-z A-Z 0-9 - _ + .` removed and cut at 256 characters.\n\nWhat the clipboard can carry depends on the platform. Wayland (freminal's own client), X11 and macOS carry any type. Windows carries any type, with HTML read back as a complete CF_HTML document. Where freminal can only reach a text clipboard (Wayland compositors without the data-control protocol), a write of any other type fails with `EIO` and non-text types are left out of reads. macOS and Windows have no PRIMARY selection.\n",
     "example": null,
     "family": "osc",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.3"
-    },
+    "gap": null,
     "id": "osc-5522",
     "mnemonic": null,
     "name": "Kitty Clipboard",
@@ -6235,8 +6264,8 @@
         "source": "kitty-clipboard"
       }
     ],
-    "status": "missing",
-    "summary": "Not implemented: copying arbitrary data types (not just text) to the clipboard has no effect.",
+    "status": "done",
+    "summary": "Reads and writes the clipboard (or PRIMARY selection) in any data type, not just text; a read of the contents asks the user first unless it is already authorized.",
     "syntax": "OSC 5522 ; metadata ; payload ST"
   },
   {
@@ -6245,13 +6274,10 @@
       "osc-parsing",
       "text-and-width"
     ],
-    "description": "Kitty's protocol for drawing text at a different cell size (multi-cell\nglyphs, sub/superscript, scaled text). Freminal does not implement it: the\nsequence is recognised, a warning is logged, and the whole payload, including\nthe text it carries, is discarded, so nothing is drawn. This is not the same sequence as Contour's\ncolor-scheme notification, which uses `CSI ? 996 n` / DEC private mode\n`?2031` instead.\n",
-    "example": null,
+    "description": "Kitty's text sizing protocol. `meta` is a colon-separated list of `key=value`\npairs and `text` is the text to draw, at most 4096 bytes. The keys are `s`\n(scale, 1 to 7), `w` (width in cells, 0 to 7; 0 lets the terminal work the\nwidth out as it does for ordinary text), `n` and `d` (a fractional scale,\nnumerator and denominator, each 0 to 15, with `d` greater than `n`), and `v`\nand `h` (vertical and horizontal alignment of a fractionally scaled area, 0 to\n2). The text fills a block `s*w` cells wide and `s` cells tall; with `w=0` each\ncharacter gets its own block, `s` cells tall and `s` times its natural width\nwide (a wide character's block is `2s` by `s`). The cursor ends up on the row\nwhere the block starts, `s*w` cells to the right when `w` is non-zero; with\n`w=0` it advances by the sum of the generated blocks' widths (`s=2:w=0` with\n`AB` advances four columns).\n\nA block that does not fit on the line wraps to the next one, or with autowrap\noff backs up to fit; a block larger than the screen is discarded. Writing over\na block follows kitty's rules: a combining character joins the block,\noverwriting the top-left cell erases it, overwriting another cell of its top\nrow turns it into spaces, and text meeting a lower row skips past the block.\nInsert, delete and erase controls (ICH, DCH, ECH, EL, ED, IL, DL) and scrolling\ninside margins erase the blocks they would split. Copying a selection copies a\nblock's text once, and a search finds it once. A window resize keeps a block\nonly if every row of it keeps its columns.\n\nText wider than its `w` cells is shrunk to fit and centred vertically. When the cursor is on any cell\nof a block, it is drawn over the whole block. Freminal does not reply to this\nsequence: a program detects support by asking for the cursor position before\nand after drawing a test string.\n\nDifferences from kitty: `v` or `h` above 2 is treated as 2; text over 4096\nbytes, or with C1 controls or ill-formed UTF-8, is ignored whole; text wider\nthan `w` is shrunk where kitty clips it; a block pushed off the bottom by IL,\nSD or RI is erased at once; a resize erases a block unless every row keeps it\nin the same columns, where kitty moves it; the large cursor shows on every\ncell of a block, where kitty shows it on the top-left cell only; and a scaled\nblock on a double-width line is ignored. Freminal follows the version 0.51.1\nspecification, not kitty's unreleased 1.0 additions such as partial draw.\n",
+    "example": "printf \"\\e]66;s=2;Big\\a\\n\\n\"",
     "family": "osc",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.3"
-    },
+    "gap": null,
     "id": "osc-66",
     "mnemonic": null,
     "name": "Kitty Text Sizing",
@@ -6262,10 +6288,16 @@
         "page": null,
         "section": null,
         "source": "kitty-text-sizing"
+      },
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Text sizing (OSC 66)",
+        "source": "freminal-kitty-reference"
       }
     ],
-    "status": "stub",
-    "summary": "Not implemented: the whole sequence, including the text it carries, is consumed and dropped, so nothing is shown.",
+    "status": "done",
+    "summary": "Draws text in a block of cells at a larger or fractional size, or with an explicit width.",
     "syntax": "OSC 66 ; meta ; text ST"
   },
   {

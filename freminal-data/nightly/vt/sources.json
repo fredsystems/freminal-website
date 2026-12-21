@@ -78,6 +78,12 @@
     "url": "https://sw.kovidgoyal.net/kitty/clipboard/"
   },
   {
+    "id": "kitty-paste-events",
+    "kind": "de-facto",
+    "title": "Private Mode for Automatic Paste Notifications (mode 5522)",
+    "url": "https://rockorager.dev/misc/bracketed-paste-mime/"
+  },
+  {
     "id": "kitty-color-stack",
     "kind": "de-facto",
     "title": "Kitty: Color Control, and the Color-Stack Extension (OSC 21, XTPUSHCOLORS/XTPOPCOLORS)",

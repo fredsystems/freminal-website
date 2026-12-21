@@ -3629,6 +3629,31 @@
   "unreleased": [
     {
       "advisories": [],
+      "area": "rendering",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The command-block gutter colour and duration label update when a command finishes or scrolls away, instead of staying stale until the pane is redrawn."
+    },
+    {
+      "advisories": [],
+      "area": "config",
+      "details": "A config file that is a symbolic link, such as one managed by a Nix home-manager module, is left\nas it is, and a mode that cannot be changed never stops the settings from being saved.\n",
+      "issues": [],
+      "kind": "security",
+      "migration": null,
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "prs": [],
+      "summary": "Saving settings creates the config file readable by you alone, and makes an existing one so when it holds a file-transfer password."
+    },
+    {
+      "advisories": [],
       "area": "terminal",
       "details": null,
       "issues": [],
@@ -3637,6 +3662,39 @@
       "platforms": [],
       "prs": [],
       "summary": "`CSI ? 5 W` (DECST8C) resets the tab stops to every 8 columns."
+    },
+    {
+      "advisories": [],
+      "area": "rendering",
+      "details": "Freminal redraws only what changed when the driver allows it. A frame that failed to reach the screen was still counted as shown, so a later partial redraw could leave stale pixels. If the driver keeps failing, freminal retries less and less often rather than redrawing at full speed.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "After the graphics driver fails to show a frame, the next frame is redrawn in full, so parts of the window can no longer keep old content."
+    },
+    {
+      "advisories": [],
+      "area": "clipboard",
+      "details": "Programs write several data types at once (text, images, any MIME type) and read them back with `OSC 5522`, from the clipboard or the PRIMARY selection where the platform has one. Listing the types the clipboard holds needs no prompt; reading their contents asks, unless that read is already authorized (an \"allow for this session\" grant, or a paste event's one-time password), and the prompt names the tab and pane that asked. A program that gives a password and a name can be allowed for the rest of the pane's life, and the next request with that password is answered without a prompt; the password is never stored, only a digest. Set `[security] kitty_clipboard_read = \"off\"` to refuse every read, the listing included. Writes follow `[security] allow_clipboard_write`. A program can also turn on paste events (`CSI ? 5522 h`): when you paste, it is told what the clipboard holds and given a one-time password instead of being sent text, so no bracketed paste is sent and the paste guard does not run; the program's own read then goes ahead without a prompt, once, within a minute, or asks you as usual. Data types other than text work on Linux (Wayland and X11), macOS and Windows; where freminal can only reach a text clipboard, other types are refused, and macOS and Windows have no PRIMARY selection.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Programs can read and write the clipboard in any data type with kitty's clipboard protocol, and a read asks you first unless you already allowed it."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "Transfers are off by default. Set `kitty_file_transfer = \"ask\"` under `[security]` to get a\nconfirmation prompt for every transfer; with `\"off\"` every transfer is refused. To let one trusted\nprogram skip the prompt, set `kitty_file_transfer_password` under `[security]` (stored in plain\ntext); `kitten transfer` cannot use it, so run it without `-p` and approve the prompt.\n\nFiles sent to your machine are written only inside your home directory, replace an existing file\nat that name, and never get the setuid or setgid bits. The prompt for reading files from your\nmachine lists every requested path in full and marks folders, which are read with everything inside\nthem. Folders, symbolic links, compression and rsync-style deltas all work; a delta that would copy\nfar more than the old file holds fails, and sending that file again without deltas works.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Programs can copy files to and from your machine with kitty's file-transfer protocol, such as `kitten transfer` over ssh, after you confirm."
     },
     {
       "advisories": [],
@@ -3659,6 +3717,17 @@
       "platforms": [],
       "prs": [],
       "summary": "A named pipe planted under a kitty graphics shared-memory name could freeze a pane, or be deleted if the user owned it."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "Text is drawn in a block of cells with a scale of 1 to 7, an explicit width, and a fraction with vertical and horizontal alignment, so headlines, subscripts and superscripts work. Writing over a block, the insert, delete and erase controls, scrolling and resizing handle blocks as the specification describes. Selecting a block copies its text once, and the cursor is drawn over the whole block when it sits on one. Text wider than its width is shrunk to fit, and a resize erases a block unless each of its rows keeps its columns.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Programs can draw larger, smaller and fractionally sized text with kitty's text sizing protocol (OSC 66)."
     },
     {
       "advisories": [],
@@ -3695,6 +3764,17 @@
     },
     {
       "advisories": [],
+      "area": "rendering",
+      "details": "When the interface laid a frame out twice, only the changes seen in the second layout were redrawn, so a change seen in the first could stay off screen until something else redrew that area or the window lost focus.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A change on screen is no longer left undrawn when the interface lays out a frame twice."
+    },
+    {
+      "advisories": [],
       "area": "ui",
       "details": "Paste, broadcast and close confirmations used to be able to share the screen. They now queue, and\nasking to close a pane, tab or window shows its confirmation at once.\n",
       "issues": [],
@@ -3728,6 +3808,42 @@
     },
     {
       "advisories": [],
+      "area": "clipboard",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "OSC 52 now honours PRIMARY and the other selections it names, clears on empty data, keeps binary data intact, and no longer drops all-digit payloads."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "The program running in the pane is now hung up when the pane closes, as a hardware terminal\nhangs up its line, and a shell that ignores the hangup is ended after five seconds.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "prs": [],
+      "summary": "Closing a pane, tab or window no longer runs a command that was typed but not entered."
+    },
+    {
+      "advisories": [],
+      "area": "rendering",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The padlock at a password prompt no longer leaves stale icons behind when the cursor trail animates, and no longer stays put while the view scrolls."
+    },
+    {
+      "advisories": [],
       "area": "terminal",
       "details": "Programs running in the terminal can send content inside escape sequences: clipboard writes,\ndesktop notifications, window titles, hyperlinks, working directories, images and file\ntransfers. With debug or trace logging turned on, parts of that content could end up in the log\nfile, including whenever a later, unrelated sequence failed to parse. Logs now record which kind\nof sequence arrived, its length and why it was rejected, never what it carried. Pasted and typed\ntext and toast text are kept out of the logs as well.\n",
       "issues": [],
@@ -3758,6 +3874,17 @@
       "platforms": [],
       "prs": [],
       "summary": "`CSI ? 1048 h` and `l` no longer save or restore the cursor while `?1046` forbids the alternate screen, as in xterm."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "It used to wrap at the right margin. After the wrap, text continues from the left margin.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "With left and right margins set, text printed two or more columns right of the right margin now runs to the screen edge before wrapping, as in xterm."
     }
   ]
 }
