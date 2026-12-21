@@ -471,11 +471,53 @@
           ]
         },
         {
+          "default": "\"ask\"",
+          "deprecated": false,
+          "description": "Whether applications may read the system clipboard through the kitty\nclipboard protocol (OSC 5522). Independent of `allow_clipboard_read`,\nwhich governs OSC 52 only.\n\n- `\"ask\"` -- prompt before each read that is not already authorized\n  (default)\n- `\"off\"` -- refuse every read\n\nA read is authorized without a prompt by an \"allow for this session\"\ngrant (given for a password and a clipboard or selection) or by the\none-time password of a paste event. Listing the available data types\nnever prompts.",
+          "key": "kitty_clipboard_read",
+          "type": "string",
+          "values": [
+            {
+              "description": "Ask the user before each read that is not already authorized. Default.",
+              "value": "ask"
+            },
+            {
+              "description": "Refuse every read. The application is told the read was denied.",
+              "value": "off"
+            }
+          ]
+        },
+        {
           "default": "false",
           "deprecated": false,
-          "description": "Allow applications to make the terminal read local files and shared\nmemory objects via the kitty graphics protocol (`t=f`, `t=t`, `t=s`).\n\nDefault: `false` (such transmissions are refused with the same reply as\nan unreadable file, and nothing is opened, read or deleted).\nWhen `true`, any program writing to the terminal -- including a remote\nhost over `ssh` or untrusted `cat` output -- can make the terminal read\n(and, for `t=t` temporary files and `t=s` shared memory, remove) a path\nof its choosing, and can probe the reply to learn whether it succeeded.\nDirect transmission (`t=d`) is unaffected.",
+          "description": "Allow applications to make the terminal read local files and shared\nmemory objects via the kitty graphics protocol (`t=f`, `t=t`, `t=s`).\n\nDefault: `false` (such transmissions are refused with the same reply as\nan unreadable file, and nothing is opened, read or deleted).\nWhen `true`, any program writing to the terminal -- including a remote\nhost over `ssh` or untrusted `cat` output -- can make the terminal read\n(and, for `t=t` temporary files and `t=s` shared memory, remove) a path\nof its choosing, and can probe the reply to learn whether it succeeded.\nDirect transmission (`t=d`) is unaffected. On OpenBSD, `t=s` is always\nrefused.",
           "key": "allow_kitty_file_transfer",
           "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "\"off\"",
+          "deprecated": false,
+          "description": "Whether programs may copy files to or from this machine with the kitty\nfile-transfer protocol (OSC 5113).  This is separate from\n`allow_kitty_file_transfer`, which only governs the graphics protocol's\nfile and shared-memory image transmission.\n\n- `\"off\"` -- refuse every transfer without asking (default)\n- `\"ask\"` -- ask before each transfer and perform it only if you agree\n\nA transfer reads or writes files chosen by whatever is writing to the\nterminal, including a remote host over `ssh`, which is why the default\nrefuses.",
+          "key": "kitty_file_transfer",
+          "type": "string",
+          "values": [
+            {
+              "description": "Refuse every file transfer, without asking.  Default.",
+              "value": "off"
+            },
+            {
+              "description": "Ask before each file transfer, and perform it only if the user agrees.",
+              "value": "ask"
+            }
+          ]
+        },
+        {
+          "default": null,
+          "deprecated": false,
+          "description": "A password that lets a file transfer skip the confirmation prompt when\nthe program supplies the same password.\n\nDefault: unset (no transfer skips the prompt); an empty string also\nmeans unset.  It has an effect only when `kitty_file_transfer` is\n`\"ask\"`; with `\"off\"` every transfer is refused regardless.  The\npassword is stored in plain text in this file, so keep the file private\nand do not reuse a password that matters elsewhere.",
+          "key": "kitty_file_transfer_password",
+          "type": "string",
           "values": []
         },
         {

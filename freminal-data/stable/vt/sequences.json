@@ -77,7 +77,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "With DECLRMM on, the shift is confined to the right margin. While the cursor is\noutside the left and right margins nothing shifts and new text overwrites, as\nin xterm.\n",
     "example": null,
     "family": "ansi-mode",
     "gap": null,
@@ -91,6 +91,12 @@
         "page": null,
         "section": "7.2.10",
         "source": "ecma-48"
+      },
+      {
+        "anchor": null,
+        "page": "IRM.html",
+        "section": null,
+        "source": "vt510"
       }
     ],
     "status": "done",
@@ -1477,7 +1483,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Vacated cells, including the right edge the shift leaves behind, take only\nthe current background colour (BCE); with DECLRMM on, the shift is\nconfined to the right margin.\n",
+    "description": "Vacated cells, including the right edge the shift leaves behind, take only\nthe current background colour (BCE); with DECLRMM on, the shift is\nconfined to the right margin, and nothing happens while the cursor is outside\nthe left and right margins. A wide character the right margin would cut in two\nis blanked whole, including its half outside the margin, and so is one the\nleft margin cuts, including its half left of the margin.\n",
     "example": "printf \"\\e[2P\"",
     "family": "csi",
     "gap": null,
@@ -1491,6 +1497,12 @@
         "page": null,
         "section": "8.3.26",
         "source": "ecma-48"
+      },
+      {
+        "anchor": null,
+        "page": "DCH.html",
+        "section": null,
+        "source": "vt510"
       },
       {
         "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Ps-P.1C90",
@@ -1799,7 +1811,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "`Ps` 0 (or omitted) restores the configured cursor style, matching kitty,\nGhostty and WezTerm; `Ps` 1 is a blinking block. The SP intermediate is\nrequired: a bare `CSI Ps q` (DECLL) and `CSI Ps \" q` (DECSCA) are\nrecognised and ignored, not accepted as DECSCUSR.\n",
+    "description": "`Ps` 0 (or omitted) restores the configured cursor style, matching kitty,\nGhostty and WezTerm; `Ps` 1 is a blinking block. The SP intermediate is\nrequired: a bare `CSI Ps q` (DECLL) and `CSI Ps \" q` (DECSCA) are\nrecognised and ignored, not accepted as DECSCUSR. Extra cursors set with the\nkitty multiple-cursors shape 29 follow the style this sets.\n",
     "example": "printf \"\\e[2 q\"",
     "family": "csi",
     "gap": null,
@@ -1851,7 +1863,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Gated by DECLRMM (`?69`); parameters are 1-based. Confines ECH, ICH, DCH,\nIL, DL, SU, SD, margin-triggered IND/RI/LF/NEL, wrap, and cursor motion to\nthe margins. A resize revalidates the margins: full-width margins follow\nthe new width, margins that no longer fit reset to full width, and a\nstill-valid pair is kept. The plain `CSI s` form is ambiguous with SCOSC\n(Save Cursor Position) and is disambiguated by parameter count and by\nwhether DECLRMM is enabled; see `csi-scosc.toml`.\n",
+    "description": "Gated by DECLRMM (`?69`); parameters are 1-based. Confines ICH, DCH, IL, DL,\nSU, SD, margin-triggered IND/RI/LF/NEL, wrap, and cursor motion to the\nmargins. ECH ignores them and erases towards the screen edge. ICH, DCH, IL and\nDL do nothing while the cursor is outside the left and right margins, and IL\nand DL move the cursor to the left margin. Text printed with the cursor two or\nmore columns right of the right margin runs to the screen edge, then wraps to\nthe left margin, as in xterm. The column just after the right margin is also\nwhere a pending wrap waits, so text printed there still wraps at the margin. A\nresize revalidates the margins: full-width margins follow the new width,\nmargins that no longer fit reset to full width, and a still-valid pair is\nkept. The plain `CSI s` form is ambiguous with SCOSC (Save Cursor Position)\nand is disambiguated by parameter count and by whether DECLRMM is enabled; see\n`csi-scosc.toml`.\n",
     "example": "printf \"\\e[?69h\\e[5;75s\"",
     "family": "csi",
     "gap": null,
@@ -1908,6 +1920,35 @@
     "status": "missing",
     "summary": "Not supported; freminal does not recognise this sequence and has no margin bell to set a volume for.",
     "syntax": "CSI Ps SP u"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Only a single parameter of 5 is accepted (leading zeros are allowed); any other\nparameter list is ignored. The tab stops are shared by the primary and\nalternate screens, so the reset applies to both.\n",
+    "example": "printf \"\\e[?5W\"",
+    "family": "csi",
+    "gap": null,
+    "id": "csi-decst8c",
+    "mnemonic": "DECST8C",
+    "name": "Set Tab at Every 8 Columns",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": "DECST8C.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
+        "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-?-5-W.1C75",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      }
+    ],
+    "status": "done",
+    "summary": "Resets the tab stops to one every 8 columns, starting at column 9.",
+    "syntax": "CSI ? 5 W"
   },
   {
     "codes": null,
@@ -1970,7 +2011,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "New whole-row blanks use default attributes (not BCE, matching kitty).\nWith DECLRMM on, the column-confined fill takes only the current\nbackground.\n",
+    "description": "New whole-row blanks use default attributes (not BCE, matching kitty).\nWith DECLRMM on, the column-confined fill takes only the current\nbackground. With DECLRMM on, nothing happens while the cursor is outside the\nleft and right margins. Otherwise the cursor moves to the left margin (the\nfirst column when no margins are set).\n",
     "example": "printf \"\\e[2M\"",
     "family": "csi",
     "gap": null,
@@ -1984,6 +2025,12 @@
         "page": null,
         "section": "8.3.32",
         "source": "ecma-48"
+      },
+      {
+        "anchor": null,
+        "page": "DL.html",
+        "section": null,
+        "source": "vt510"
       },
       {
         "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Ps-M.1C8D",
@@ -2028,7 +2075,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Erased cells take only the current background colour (BCE).\n",
+    "description": "Erased cells take only the current background colour (BCE). The left and right\nmargins do not matter: with DECLRMM on, the erase still runs from the cursor\ntowards the screen edge, wherever the cursor is. The count is clamped at the\nscreen edge.\n",
     "example": "printf \"\\e[2X\"",
     "family": "csi",
     "gap": null,
@@ -2044,6 +2091,12 @@
         "source": "ecma-48"
       },
       {
+        "anchor": null,
+        "page": "ECH.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
         "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Ps-X.1C98",
         "page": null,
         "section": null,
@@ -2057,7 +2110,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Erased cells take only the current background colour (BCE).\n",
+    "description": "Erased cells take only the current background colour (BCE).\n\n`CSI 22 J` is a kitty extension that first moves the screen into the scrollback; see [move screen to scrollback](/docs/vt/csi-move-to-scrollback/).\n",
     "example": "printf \"\\e[2J\"",
     "family": "csi",
     "gap": null,
@@ -2080,7 +2133,7 @@
       }
     ],
     "status": "done",
-    "summary": "Erases part of the display: 0 to the end, 1 from the start, 2 the whole screen, or 3 the screen plus scrollback.",
+    "summary": "Erases part of the display: 0 to the end, 1 from the start, 2 the whole screen, or 3 the screen plus scrollback, or 22 moves the screen into scrollback.",
     "syntax": "CSI Ps J"
   },
   {
@@ -2173,7 +2226,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Inserted blanks take only the current background colour (BCE); with\nDECLRMM on, the shift is confined to the right margin.\n",
+    "description": "Inserted blanks take only the current background colour (BCE); with\nDECLRMM on, the shift is confined to the right margin, and nothing happens\nwhile the cursor is outside the left and right margins. A wide character the\nright margin would cut in two is blanked whole, including its half outside\nthe margin, and so is one the left margin cuts, including its half left of\nthe margin.\n",
     "example": "printf \"\\e[2@\"",
     "family": "csi",
     "gap": null,
@@ -2189,6 +2242,12 @@
         "source": "ecma-48"
       },
       {
+        "anchor": null,
+        "page": "ICH.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
         "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Ps-@.1C80",
         "page": null,
         "section": null,
@@ -2202,7 +2261,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "New whole-row blanks use default attributes (not BCE, matching kitty).\nWith DECLRMM on, the column-confined fill takes only the current\nbackground.\n",
+    "description": "New whole-row blanks use default attributes (not BCE, matching kitty).\nWith DECLRMM on, the column-confined fill takes only the current\nbackground. With DECLRMM on, nothing happens while the cursor is outside the\nleft and right margins. Otherwise the cursor moves to the left margin (the\nfirst column when no margins are set).\n",
     "example": "printf \"\\e[2L\"",
     "family": "csi",
     "gap": null,
@@ -2216,6 +2275,12 @@
         "page": null,
         "section": "8.3.67",
         "source": "ecma-48"
+      },
+      {
+        "anchor": null,
+        "page": "IL.html",
+        "section": null,
+        "source": "vt510"
       },
       {
         "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Ps-L.1C8C",
@@ -2335,18 +2400,21 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "In xterm, this reports that the pointer has left the terminal surface, under SGR-pixel mouse encoding.",
+    "description": "This is a kitty extension. It is a motion report whose first number has bit 256 set, so it is `288` (256 plus the motion bit 32) plus the modifier bits for Shift (4), Alt (8) and Ctrl (16). No button bits are set; `x` and `y` are the pane's last pointer position in pixels, written as any SGR-pixel motion report writes them, and the final byte is `M`. Programs should ignore everything but the leave bit.\n\nThe report is sent to a pane whose program enabled SGR-pixel encoding (`?1016`), whichever mouse tracking mode it uses, when:\n\n- the pointer leaves the freminal window; or\n- the pointer moves from that pane to another pane, or to something that is not a pane, such as the tab bar or a split border.\n\nThe pane's own line-marker gutter and scrollbar count as part of the pane. Nothing is sent when the window merely loses keyboard focus, while a mouse button is held down (a drag), when the pointer enters a pane, or under any other mouse encoding. A pane that stops being shown while the pointer is over it (a tab switch, zooming another pane, moving the pane to another window) gets no leave report. Leave reports follow the pointer's position, so they are sent even while a dialog such as Settings or search is open over the panes.\n",
     "example": null,
     "family": "csi",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.3"
-    },
+    "gap": null,
     "id": "csi-mouse-leave",
     "mnemonic": null,
     "name": "Mouse Leave Report (SGR-pixel)",
     "number": null,
     "references": [
+      {
+        "anchor": "reporting-when-the-mouse-leaves-the-window",
+        "page": null,
+        "section": null,
+        "source": "kitty-misc-protocol"
+      },
       {
         "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-?-Pm-h:Ps-=-1-0-1-6.1F7F",
         "page": null,
@@ -2354,20 +2422,17 @@
         "source": "xterm-ctlseqs"
       }
     ],
-    "status": "missing",
-    "summary": "Not supported; freminal never emits this report, regardless of mouse mode.",
+    "status": "done",
+    "summary": "Tells a program using SGR-pixel mouse reporting (`?1016`) that the pointer left its pane or the window.",
     "syntax": "CSI < 288 ; x ; y M"
   },
   {
     "codes": null,
     "concepts": [],
-    "description": "This is a kitty extension of ED (Erase in Display, `CSI Ps J`) that, in the\nspecification, moves the whole screen, text and images, into the\nscrollback, then erases the screen as `CSI 2 J` would, preserving the\nscreen's prior content in scrollback instead of discarding it.\n",
-    "example": null,
+    "description": "This is a kitty extension of ED (Erase in Display, `CSI Ps J`). On the primary screen the whole visible screen is pushed into the scrollback, as if the lines had scrolled off the top, whatever the top and bottom or left and right margins are. Command blocks on those lines move with them, and so do images wholly on the screen; an image that reaches below the last line of the screen is dropped, as `CSI 2 J` drops it. The oldest scrollback lines are dropped if the scrollback is full. The screen is then blank, with the current background colour, and the cursor stays where it was.\n\nThe alternate screen has no scrollback, so there `CSI 22 J` is exactly `CSI 2 J`. The scroll position of the view is not changed. On either screen it also removes every extra cursor set with the multiple-cursors protocol, as `CSI 2 J` does.\n",
+    "example": "printf \"\\e[22J\"",
     "family": "csi",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.3"
-    },
+    "gap": null,
     "id": "csi-move-to-scrollback",
     "mnemonic": null,
     "name": "Move Screen to Scrollback",
@@ -2380,20 +2445,17 @@
         "source": "kitty-misc-protocol"
       }
     ],
-    "status": "missing",
-    "summary": "Not supported; freminal rejects `Ps = 22` as an invalid ED parameter rather than moving the screen into scrollback.",
+    "status": "done",
+    "summary": "Moves everything on the screen, text and images, into the scrollback, then leaves the screen blank as `CSI 2 J` would.",
     "syntax": "CSI 22 J"
   },
   {
     "codes": null,
     "concepts": [],
-    "description": "This is a kitty extension (the `>` private-marker prefix with an SP\nintermediate and the `q` final byte) that, in the specification, lets a\nterminal program ask the terminal to draw extra cursors at specific cell or\nrectangle locations, in addition to the main cursor, for editors that\nsupport multi-cursor editing.\n",
-    "example": null,
+    "description": "A kitty extension. `Ps` is the cursor shape: 1 block, 2 beam, 3 underline,\n29 follow the main cursor's shape (live, so a later DECSCUSR changes these\ncursors too), or 0 to remove cursors. Each following parameter is one place:\ntype 0 is the main cursor's current cell (captured when the sequence is\nprocessed, so the extra stays put when the main cursor moves), `2:row:col`\nis one cell, and `4:top:left:bottom:right` is a rectangle (with no numbers,\nthe whole screen). Coordinates start at 1,1 at the top-left of the screen,\nwhatever the origin mode and the margins are. Cells outside the screen are\nignored and a rectangle is clipped to the screen. Several places may follow\none shape, and `CSI > 0;4 SP q` removes every extra cursor.\n\n`Ps` 40 sets the extra cursors' colour and 30 the colour of the text under\nthem, as `0` (unset: the main cursor's colours), `1` (reverse video),\n`2:r:g:b` or `5:index`. A colour component above 255 is masked to 8 bits. The\ncolour of the text is applied under a solid block extra only.\n\nThree queries reply to the program: `CSI > SP q` answers\n`CSI > 1;2;3;29;30;40;100;101 SP q`; `CSI > 100 SP q` lists the extra cursors\nas `shape:4:top:left:bottom:right` groups (horizontal runs, row by row, with\nshape 29 reported as 29); `CSI > 101 SP q` answers\n`CSI > 101;30:colour;40:colour SP q`.\n\nThe extra cursors blink and take the main cursor's look together with it,\nincluding the hollow outline of an inactive pane. Hiding the main cursor with\nDECTCEM does not hide them. They are not drawn while the pane is scrolled\nback, and a resize drops those outside the new screen. They do not move when\nthe screen scrolls. ED 2, ED 3, ED 22, a screen switch, RIS and DECSTR remove them,\nand RIS and DECSTR also return both colours to unset.\n",
+    "example": "printf \"\\e[>1;2:3:4 q\"",
     "family": "csi",
-    "gap": {
-      "importance": "medium",
-      "planned": "v0.13.3"
-    },
+    "gap": null,
     "id": "csi-multiple-cursors",
     "mnemonic": null,
     "name": "Multiple Cursors",
@@ -2406,8 +2468,8 @@
         "source": "kitty-multiple-cursors"
       }
     ],
-    "status": "missing",
-    "summary": "Not supported; freminal does not recognise this sequence, so only the main cursor is ever drawn.",
+    "status": "done",
+    "summary": "Draws extra cursors at cells or rectangles you choose, in addition to the main cursor, for multi-cursor editors.",
     "syntax": "CSI > Ps ; Pt : Pc ... SP q"
   },
   {
@@ -2865,13 +2927,10 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "In xterm, this restores the listed DEC private modes from their previously saved values; the bare `CSI ? r` form, with no parameters, is included.",
-    "example": null,
+    "description": "`CSI ? Pm r` puts back what `CSI ? Pm s` saved, mode by mode, by setting or resetting each listed mode exactly as the program would have. Every side effect of setting the mode runs again: restoring `?6` homes the cursor, restoring `?3` resizes the screen, restoring `?2048` sends a size report and restoring `?1048` restores the cursor as DECRC does (only while `?1046` allows the alternate screen).\n\nA mode that was never saved is restored differently by the two forms. With a list, it is restored to its reset value, as in xterm. With no modes listed, it is restored to its power-on default, as in kitty: a bare `CSI ? r` with no earlier save leaves the cursor visible, autowrap on, key auto-repeat on and every other mode in the set off. A full reset (RIS) or soft reset (DECSTR) returns the bare set to those defaults, so a bare restore after a reset does not bring back an older save. The same codes are honoured and ignored as for [XTSAVE](/docs/vt/csi-xtsave/), and with no modes listed kitty's set of side-effect-free modes is restored. Restoring an alternate screen code switches screens without clearing, as `?47` does.\n",
+    "example": "printf \"\\e[?s\\e[?25l\"; sleep 1; printf \"\\e[?r\"",
     "family": "csi",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.3"
-    },
+    "gap": null,
     "id": "csi-xtrestore",
     "mnemonic": "XTRESTORE",
     "name": "Restore DEC Private Mode Values",
@@ -2882,10 +2941,16 @@
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "simple-save-restore-of-all-terminal-modes",
+        "page": null,
+        "section": null,
+        "source": "kitty-misc-protocol"
       }
     ],
-    "status": "missing",
-    "summary": "Not supported; freminal does not recognise this sequence, so no saved mode values are ever restored.",
+    "status": "done",
+    "summary": "Restores the listed modes to the values XTSAVE stored, or kitty's set of side-effect-free modes when none are listed.",
     "syntax": "CSI ? Pm r"
   },
   {
@@ -2917,13 +2982,10 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "In xterm, this saves the listed DEC private modes' current values for later restoring; the bare `CSI ? s` form, with no parameters, is included.",
-    "example": null,
+    "description": "With a list of DEC private modes, `CSI ? Pm s` saves each listed mode's value, following xterm. There is one saved value per mode, shared by every screen, and a later save of the same mode replaces it.\n\n- Codes that share one value in xterm share it here: the mouse tracking codes (`?9`, `?1000`, `?1002`, `?1003`), the mouse encoding codes (`?1005`, `?1006`, `?1016`) and the alternate screen codes (`?47`, `?1047`, `?1049`) each save one value between them.\n- `?1048` saves the cursor, as DECSC does, but only while `?1046` allows the alternate screen.\n- `?3` is saved only while 80/132 column switching is allowed (`?40`).\n- Codes freminal does not implement, `?2` and `?8` (which xterm ignores), and modes outside xterm's and kitty's sets (`?2026`, `?2027`, `?7727`) are ignored.\n- `?2004` keeps one saved value, where xterm keeps a stack of them.\n\nWith no modes listed, kitty's extension saves every mode that has no side effects: LNM, IRM, DECARM, bracketed paste (`?2004`), focus reporting (`?1004`), colour-scheme reports (`?2031`), paste events (`?5522`), in-band resize reports (`?2048`), DECCKM, DECTCEM, DECAWM, the mouse tracking level, the mouse encoding and DECSCNM. DECOM and DECCOLM are left out because restoring them moves the cursor or resizes the screen.\n\nA full reset (RIS) or soft reset (DECSTR) returns the modes in the bare set to their defaults as far as XTRESTORE is concerned, as in kitty, which keeps one saved set for both forms; that includes a mode in the bare set that a list saved. Saved values for any other mode survive both resets, as in xterm.\n",
+    "example": "printf \"\\e[?s\\e[?25l\"; sleep 1; printf \"\\e[?r\"",
     "family": "csi",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.3"
-    },
+    "gap": null,
     "id": "csi-xtsave",
     "mnemonic": "XTSAVE",
     "name": "Save DEC Private Mode Values",
@@ -2934,10 +2996,16 @@
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "simple-save-restore-of-all-terminal-modes",
+        "page": null,
+        "section": null,
+        "source": "kitty-misc-protocol"
       }
     ],
-    "status": "missing",
-    "summary": "Not supported; freminal does not recognise this sequence, so no mode values are ever saved for later restoring.",
+    "status": "done",
+    "summary": "Saves the current values of the listed modes, or of kitty's set of side-effect-free modes when none are listed, for XTRESTORE.",
     "syntax": "CSI ? Pm s"
   },
   {
@@ -3603,7 +3671,7 @@
       }
     ],
     "status": "done",
-    "summary": "Saves or restores the cursor position and attributes.",
+    "summary": "Saves or restores the cursor position and attributes, while `?1046` allows the alternate screen.",
     "syntax": "CSI ? 1048 h"
   },
   {
@@ -4004,6 +4072,35 @@
     "status": "done",
     "summary": "Swaps the default foreground and background colours for the whole screen.",
     "syntax": "CSI ? 5 h"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "`CSI ? 5522 h` turns paste events on and `CSI ? 5522 l` turns them off; the mode is off by default and a full or soft reset turns it off. DECRQM answers `1` while it is on and `2` while it is off, so a program that asks with `CSI ? 5522 $ p` finds the protocol (an answer of `0` or `4` would mean the terminal does not have it).\n\nSetting the mode is how a program asks to be told about a paste instead of receiving the pasted text. While it is on, every paste action (the paste key, the menu, the context menu, a middle click that pastes the PRIMARY selection) sends the program three unsolicited packets and no text: `OSC 5522 ; type=read:status=OK` (with `:loc=primary` for a PRIMARY paste), then one `DATA` packet with `mime=Lg==` carrying the list of types the selection holds, then `DONE`, none with an `id`. Each packet carries `pw=`, a one-time password of 16 random bytes in base64. The program reads the types it wants with `type=read`, that password and a `name`, and is served without a prompt, once.\n\nA paste event is sent even when the selection is empty or cannot be listed; the list is then empty, a single `DATA` packet with no payload. The password is only good for the selection it was issued for, for 60 seconds, and for one read, and a newer paste for the same selection replaces it; a read with a wrong, used, expired or other-selection password is an ordinary read that asks the user, and the listing never uses the password up. A password without a `name` counts as no password. The password does not override `[security] kitty_clipboard_read = \"off\"`; while that is set, a paste is an ordinary text paste even with the mode on, since the program could never read the data. No bracketed-paste markers are sent while the mode is on, and the smart paste guard does not run, since no text is sent. In a tab with broadcast input, each pane decides by its own mode: a pane with the mode off is sent the text as usual. The password reads the selection as it is when the read happens, not as it was when the paste was reported. A paste that arrives while a read reply is still being sent waits until that reply has ended, so the two never interleave (only the newest waiting paste is kept); likewise a read answer that is ready while a paste event is being sent waits for the event to end, and statuses that come due then are sent after it. Turning the mode off with `CSI ? 5522 l`, and a full or soft reset, forgets any outstanding password and any waiting paste. XTSAVE and XTRESTORE keep the setting.\n",
+    "example": null,
+    "family": "dec-mode",
+    "gap": null,
+    "id": "dec-mode-5522",
+    "mnemonic": null,
+    "name": "Paste Events",
+    "number": 5522,
+    "references": [
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Detection and Enabling",
+        "source": "kitty-paste-events"
+      },
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Allowing terminal applications to respond to paste events",
+        "source": "kitty-clipboard"
+      }
+    ],
+    "status": "done",
+    "summary": "Turns paste events on or off and reports the setting; while it is on, a paste is reported to the program as a clipboard listing with a one-time password instead of being typed.",
+    "syntax": "CSI ? 5522 h"
   },
   {
     "codes": null,
@@ -4838,7 +4935,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Restores the column count only if DECCOLM had changed it. Also resets IRM,\nDECNRCM, the sixel shared palette, every dynamic colour override, both\nkitty keyboard stacks, any in-flight kitty or iTerm2 file transfer, and\nreturns the cursor style to the configured style. Kept across the reset:\nthe OSC 7 working directory, already-queued window and command events, and\na partially received escape sequence or split UTF-8 character that follows\nthe RIS in the same read.\n",
+    "description": "Restores the column count only if DECCOLM had changed it. Also resets IRM,\nDECNRCM, the sixel shared palette, every dynamic colour override, both\nkitty keyboard stacks, any in-flight kitty graphics or iTerm2 image\ntransfer, and returns the cursor style to the configured style. Kitty\nfile-transfer sessions (OSC 5113) are kept. It also returns to the\nprimary screen and discards the contents of the alternate screen. Kept\nacross the reset: the working directory reported by OSC 7 or OSC 9;9,\nalready-queued window and command events, and a partially received escape\nsequence or split UTF-8 character that follows the RIS in the same read.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -5565,7 +5662,7 @@
       "osc-parsing",
       "osc-133-freminal"
     ],
-    "description": "Freminal extends the FinalTerm/semantic-prompts `A` marker with its own\n`freminal=1 ; fid=<id>` parameters; a marker without `freminal=1` is\nsilently dropped so that another shell integration running at the same\ntime (WezTerm, Starship, iTerm2, Kitty) does not create duplicate command\nblocks. See the freminal shell-integration scripts for how `fid` is\ngenerated.\n",
+    "description": "Freminal extends the FinalTerm/semantic-prompts `A` marker with its own\n`freminal=1 ; fid=<id>` parameters; a marker without `freminal=1` is\nsilently dropped so that another shell integration running at the same\ntime (WezTerm, Starship, iTerm2, Kitty) does not create duplicate command\nblocks. See the freminal shell-integration scripts for how `fid` is\ngenerated.\n\nThe one exception to that rule: any `OSC 133 ; A`, tagged or not, also tells\nthe program-status feature that a new prompt has started, which removes\n`working` and `blocked` program-status records (see `OSC 7501`). It creates no\ncommand block and changes nothing else.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6131,13 +6228,10 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Kitty's protocol for sending and receiving files (including binary-delta\ntransfers) over the TTY. Chunks are currently warn-logged by the\nunknown-OSC path.\n",
+    "description": "Follows kitty's file-transfer protocol: sending files to this machine and\nreading files from it, with directories, symbolic links and hard links,\n`zip=zlib` compression, rsync-style binary deltas, quiet levels and `cancel`.\n`kitten transfer` is the usual client.\n\nTransfers are off by default. With `[security] kitty_file_transfer = \"ask\"` a\nconfirmation prompt appears for every session, and nothing moves until you\napprove it. While the setting is `\"off\"` every session is refused with\n`EPERM:File transfer is disabled`, with no prompt. A program can skip the\nprompt only by presenting the password in\n`[security] kitty_file_transfer_password`, as the `sha256:` bypass scheme of the\nspecification describes. kitty's own public-key scheme is not implemented, so\n`kitten transfer -p` stops with an error; without `-p` it gets the prompt.\n\nFiles sent to this machine are written only inside the home directory (never\nunder `/proc`, `/sys` or `/dev`). Each file goes to a temporary file beside its\ndestination and is moved into place when the transfer finishes, replacing an\nexisting file, symbolic link or hard link at that name instead of writing\nthrough it. Only the read, write and execute bits and the sticky bit are kept\nfrom the permissions a program asks for; setuid and setgid are never set. A\ndelta that would copy far more from the old file than the old file holds fails\nthat one file; send it again without deltas. At most 10 sessions per direction\nrun at once, and one that sits idle for 10 minutes is dropped.\n\nReading files from this machine is not limited to the home directory, so the\nprompt lists every requested path in full and says what each one is: a folder\nis read \"and everything inside it\", a symbolic link is sent as a link and never\nfollowed.\n\nReplies are plain status codes (`EPERM`, `ENOENT`, `EINVAL`, `EIO`, `EBUSY`, `EISDIR`)\nwith fixed texts that never contain a path or an operating-system message.\nWindows never offers rsync and maps permissions as the specification says.\n",
     "example": null,
     "family": "osc",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.3"
-    },
+    "gap": null,
     "id": "osc-5113",
     "mnemonic": null,
     "name": "Kitty File Transfer",
@@ -6148,18 +6242,24 @@
         "page": null,
         "section": null,
         "source": "kitty-file-transfer"
+      },
+      {
+        "anchor": null,
+        "page": null,
+        "section": "File transfer (OSC 5113)",
+        "source": "freminal-kitty-reference"
       }
     ],
-    "status": "missing",
-    "summary": "Not implemented: transferring files between the terminal and the host it runs on has no effect.",
-    "syntax": "OSC 5113 ; metadata ; payload ST"
+    "status": "done",
+    "summary": "Copies files and folders between the terminal's host and the program in the terminal, in both directions, after you confirm.",
+    "syntax": "OSC 5113 ; key=value ; key=value ... ST"
   },
   {
     "codes": null,
     "concepts": [
       "osc-parsing"
     ],
-    "description": "`Pc` names which selection (clipboard, primary, or a cut-buffer); `Pd` is the\nbase64 payload, or `?` to query it back.\n\nA write is governed by `[security] allow_clipboard_write` (`active_pane` by\ndefault — only the focused window's active pane may set the clipboard;\n`all`; or `off`) and is capped at 1 MiB, both as decoded bytes and as text\nafter UTF-8 conversion; a write over the cap is dropped whole, never\ntruncated, and shows no error. A query is answered only when\n`[security] allow_clipboard_read` is enabled (off by default); a denied query\ngets an empty reply. The reply text itself is cut at 100 KiB.\n",
+    "description": "`Pc` names where to write or read; `Pd` is the base64 payload, or `?` to query\nit back. Each `Pc` character is read on its own, as kitty does: `c` and `s` are\nthe clipboard and `p` is the PRIMARY selection (X11 and Wayland). An empty `Pc`\nis the clipboard. A write goes to every distinct location named; a query is\nanswered once per distinct location, in the order named, each reply carrying\n`c` or `p`. `q` (secondary selection), the cut buffers `0` to `7` and any other\ncharacter are recognised and dropped, because freminal has none of them (xterm\nhas); when nothing supported remains, the sequence does nothing. A location\nthe platform lacks (PRIMARY on macOS and Windows) ignores a write and answers a\nquery with an empty payload.\n\nData is stored as the decoded bytes, unchanged, as `text/plain`, and data that\ndecodes to nothing clears the location. A selection that can only carry text\nignores a write whose bytes are not valid UTF-8, since they cannot be stored\nunchanged. A payload that is not valid base64 (a bad character, misplaced\npadding or a dangling single character) discards the write; trailing padding is\noptional. Queries read text.\n\nA write is governed by `[security] allow_clipboard_write` (`active_pane` by\ndefault — only the focused window's active pane may set the clipboard;\n`all`; or `off`) and is capped at 1 MiB of decoded bytes; a write over the cap\nis dropped whole, never truncated, and shows no error. A query is answered only\nwhen `[security] allow_clipboard_read` is enabled (off by default); a denied\nquery gets an empty reply per location. The reply text itself is cut at\n100 KiB.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6184,13 +6284,10 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Kitty's protocol for writing and reading several MIME types to/from the\nsystem clipboard in one request. Payloads are currently warn-logged by\nthe unknown-OSC path.\n",
+    "description": "Kitty's protocol for writing and reading several MIME types to and from the clipboard in one exchange. The metadata is a list of `key=value` items separated by `:`; the payload is base64.\n\n**Writing.** `type=write` opens a write (`loc=primary` for the PRIMARY selection). Each type then follows as `type=wdata:mime=<base64 name>` packets of strictly padded base64 data (a packet may end anywhere in the stream; the data must end on a complete padded group, with nothing after a closing `=`, or the write is `EINVAL`), and an empty `wdata` packet ends the write; `type=walias` names alternative spellings of a type (a strictly padded, whitespace-separated list). The write is applied when it ends and answered `type=write:status=DONE`, or with an error status: `EINVAL` (invalid data; everything sent is discarded), `EFBIG` (more than 64 MiB in total, or more than 64 types), `EIO` (the clipboard cannot hold that type), `ENOSYS` (no PRIMARY selection here), `EPERM` (`[security] allow_clipboard_write` refuses the pane) or `EBUSY` (a previous write is still being applied). A new `type=write` replaces one still arriving, silently.\n\n**Reading.** `type=read` with a whitespace-separated list of MIME types, as strictly padded base64, asks for those types (`loc=primary` for PRIMARY); an unpadded payload is ignored. Programs ask for the list of types the clipboard holds with the payload `Lg==` (the base64 of `.`); the list needs no prompt, and an empty clipboard is still one empty `DATA` packet. Reading the contents asks the user each time, unless the user has allowed that program for the session (for the clipboard or selection the prompt named, not the other one) or the read carries the password of a paste event; neither the listing nor those two reads show a prompt. The types of a read are fetched one after another, so a clipboard that serves only a few reads at once still returns every type. The reply is `type=read:status=OK`, then `DATA` packets of at most 4096 bytes for one type after another, then `DONE`. Types that are not on the clipboard are left out, and so are a type that would take the answer past 64 MiB and every type after it; a type the clipboard could not be read for right now (a timeout, a busy clipboard) is not treated as missing: the whole read gets `EBUSY` and no data. A read is refused with `EPERM` (the user said no, or `[security] kitty_clipboard_read` is `off`), `EBUSY` (another read is in flight, the prompt could not be shown right now, or the clipboard could not be listed or read) or `ENOSYS` (no PRIMARY selection here). A read gets no other status. Statuses are queued and written one at a time, in order: one that comes due while a read reply or paste event is being sent is sent after it, unless 17 are waiting, when those waiting are written at once, taking turns with it (a later one waits again). A status is written before a following DA1 reply except while a read reply or paste event is being sent, or while the program is not reading its replies. A status is only dropped (and counted with the other dropped replies) when 4,096 are already waiting, which only a program that has stopped reading can cause.\n\nA program can detect the protocol with `CSI ? 5522 $ p` and ask to be told about pastes with `CSI ? 5522 h`; see [DEC mode 5522](/docs/vt/dec-mode-5522/). `id` is echoed in every reply, with characters outside `a-z A-Z 0-9 - _ + .` removed and cut at 256 characters.\n\nWhat the clipboard can carry depends on the platform. Wayland (freminal's own client), X11 and macOS carry any type. Windows carries any type, with HTML read back as a complete CF_HTML document. Where freminal can only reach a text clipboard (Wayland compositors without the data-control protocol), a write of any other type fails with `EIO` and non-text types are left out of reads. macOS and Windows have no PRIMARY selection.\n",
     "example": null,
     "family": "osc",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.3"
-    },
+    "gap": null,
     "id": "osc-5522",
     "mnemonic": null,
     "name": "Kitty Clipboard",
@@ -6203,8 +6300,8 @@
         "source": "kitty-clipboard"
       }
     ],
-    "status": "missing",
-    "summary": "Not implemented: copying arbitrary data types (not just text) to the clipboard has no effect.",
+    "status": "done",
+    "summary": "Reads and writes the clipboard (or PRIMARY selection) in any data type, not just text; a read of the contents asks the user first unless it is already authorized.",
     "syntax": "OSC 5522 ; metadata ; payload ST"
   },
   {
@@ -6213,13 +6310,10 @@
       "osc-parsing",
       "text-and-width"
     ],
-    "description": "Kitty's protocol for drawing text at a different cell size (multi-cell\nglyphs, sub/superscript, scaled text). Freminal does not implement it: the\nsequence is recognised, a warning is logged, and the whole payload, including\nthe text it carries, is discarded, so nothing is drawn. This is not the same sequence as Contour's\ncolor-scheme notification, which uses `CSI ? 996 n` / DEC private mode\n`?2031` instead.\n",
-    "example": null,
+    "description": "Kitty's text sizing protocol. `meta` is a colon-separated list of `key=value`\npairs and `text` is the text to draw, at most 4096 bytes. The keys are `s`\n(scale, 1 to 7), `w` (width in cells, 0 to 7; 0 lets the terminal work the\nwidth out as it does for ordinary text), `n` and `d` (a fractional scale,\nnumerator and denominator, each 0 to 15, with `d` greater than `n`), and `v`\nand `h` (vertical and horizontal alignment of a fractionally scaled area, 0 to\n2). The text fills a block `s*w` cells wide and `s` cells tall; with `w=0` each\ncharacter gets its own block, `s` cells tall and `s` times its natural width\nwide (a wide character's block is `2s` by `s`). The cursor ends up on the row\nwhere the block starts, `s*w` cells to the right when `w` is non-zero; with\n`w=0` it advances by the sum of the generated blocks' widths (`s=2:w=0` with\n`AB` advances four columns).\n\nA block that does not fit on the line wraps to the next one, or with autowrap\noff backs up to fit; a block larger than the screen is discarded. Writing over\na block follows kitty's rules: a combining character joins the block,\noverwriting the top-left cell erases it, overwriting another cell of its top\nrow turns it into spaces, and text meeting a lower row skips past the block.\nInsert, delete and erase controls (ICH, DCH, ECH, EL, ED, IL, DL) and scrolling\ninside margins erase the blocks they would split. Copying a selection copies a\nblock's text once, and a search finds it once. A window resize keeps a block\nonly if every row of it keeps its columns.\n\nText wider than its `w` cells is shrunk to fit and centred vertically. When the cursor is on any cell\nof a block, it is drawn over the whole block. Freminal does not reply to this\nsequence: a program detects support by asking for the cursor position before\nand after drawing a test string.\n\nDifferences from kitty: `v` or `h` above 2 is treated as 2; text over 4096\nbytes, or with C1 controls or ill-formed UTF-8, is ignored whole; text wider\nthan `w` is shrunk where kitty clips it; a block pushed off the bottom by IL,\nSD or RI is erased at once; a resize erases a block unless every row keeps it\nin the same columns, where kitty moves it; the large cursor shows on every\ncell of a block, where kitty shows it on the top-left cell only; and a scaled\nblock on a double-width line is ignored. Freminal follows the version 0.51.1\nspecification, not kitty's unreleased 1.0 additions such as partial draw.\n",
+    "example": "printf \"\\e]66;s=2;Big\\a\\n\\n\"",
     "family": "osc",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.3"
-    },
+    "gap": null,
     "id": "osc-66",
     "mnemonic": null,
     "name": "Kitty Text Sizing",
@@ -6230,10 +6324,16 @@
         "page": null,
         "section": null,
         "source": "kitty-text-sizing"
+      },
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Text sizing (OSC 66)",
+        "source": "freminal-kitty-reference"
       }
     ],
-    "status": "stub",
-    "summary": "Not implemented: the whole sequence, including the text it carries, is consumed and dropped, so nothing is shown.",
+    "status": "done",
+    "summary": "Draws text in a block of cells at a larger or fractional size, or with an explicit width.",
     "syntax": "OSC 66 ; meta ; text ST"
   },
   {
@@ -6294,6 +6394,43 @@
     "concepts": [
       "osc-parsing"
     ],
+    "description": "Follows revision 0.4 of the Program Status Protocol, which kitty also\nsupports. A program reports with colon-separated `key=value` pairs: `state`\n(required: `idle`, `working`, `blocked`, `done`, `error` or `clear`), and\noptionally `kind` (`permission`, `question` or `auth`, with `blocked`),\n`progress` (0 to 100, with `working` or `blocked`), `app`, `id`, and the\nbase64 text values `title` and `msg`. `OSC 7501 ; ? ST` asks whether the\nterminal supports the protocol and is answered with `OSC 7501 ; ? ST`; the\nreply never carries anything a program reported.\n\nEach report replaces the record with the same `id` completely (no `id` is the\nroot record), and `/` in an `id` makes a record the child of the one before\nthe slash. `clear` removes a record and its children, or every record when it\nnames no `id`. A report that breaks a limit, carries bad base64 or has a\ncontrol character in `title` or `msg` is discarded whole. At most 256 records\nare kept; the least recently updated one is dropped to make room.\n\n`working` and `blocked` records are dropped when the shell process exits and\nwhen a new shell prompt starts (any `OSC 133 ; A`, whether or not it comes from\nfreminal's own shell integration). `idle`, `done` and `error` records are kept.\nA full reset removes every record; a soft reset and switching between the\nprimary and alternate screen leave them alone.\n\nThe most urgent record of each tab's active pane is shown as a badge on the tab\n(error, then blocked, then working, then done), with a tooltip holding the app,\ntitle and message as plain text. A `done` or `error` badge goes away when you\nswitch to the tab, move focus to that pane, or type in it. Nothing is shown outside the freminal\nwindow, and the separate `OSC 9 ; 4` progress bar is unaffected.\n",
+    "example": null,
+    "family": "osc",
+    "gap": null,
+    "id": "osc-7501",
+    "mnemonic": null,
+    "name": "Program Status",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Syntax",
+        "source": "program-status"
+      },
+      {
+        "anchor": "reporting-the-status-of-a-program",
+        "page": null,
+        "section": null,
+        "source": "kitty-misc-protocol"
+      },
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Program status (OSC 7501)",
+        "source": "freminal-kitty-reference"
+      }
+    ],
+    "status": "done",
+    "summary": "Lets a program report whether it is idle, working, blocked on the user, done or failed, and shows it on the tab.",
+    "syntax": "OSC 7501 ; key=value : key=value ... ST"
+  },
+  {
+    "codes": null,
+    "concepts": [
+      "osc-parsing"
+    ],
     "description": "OSC 777 is rxvt-unicode's way of passing a command to one of its Perl\nextensions, named by the first parameter. Freminal implements the one prefix\nthat other terminals have adopted, `notify`: `OSC 777 ; notify ; title ; body\nST` shows a notification with the given title and body. The body is everything\nafter the second semicolon, so it may itself contain semicolons; with no body\nthe notification has only a title. A sequence with no text at all is ignored.\n\nFreminal does not run rxvt-unicode extensions, so any other prefix is not\ntreated as a command for an extension: the whole text after `OSC 777 ;`,\nprefix included, is shown as the body of a notification with no title, where a\nterminal without that extension would ignore it. The text must be valid\nUTF-8, or the sequence is ignored.\n\nNotifications are opt-in. They are shown only when `[notifications] enabled`\nand `osc_777` are on (both are needed; `osc_777` defaults to on and `enabled`\nto off), and `routing_osc_text` chooses where they appear.\n",
     "example": null,
     "family": "osc",
@@ -6347,7 +6484,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "The whole body is the notification text; there is no separate title. Routed\nthrough the `[notifications]` config (the `osc_9` toggle) to the same\nper-platform backend as OSC 777 and OSC 99.\n",
+    "description": "The whole body is the notification text; there is no separate title. Routed\nthrough the `[notifications]` config (the `osc_9` toggle) to the same\nper-platform backend as OSC 777 and OSC 99.\n\nA body that starts with a ConEmu sub-command number from 1 to 12 (without a\nleading zero) followed by `;` or the end of the body is never shown as a\nnotification. `9;4` reports progress (see `OSC 9 ; 4`) and `9;9`\nreports the working directory (see `OSC 9 ; 9`); the other\nsub-commands are ignored. Text such as `12ab` or `0;x` is still a notification.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6361,6 +6498,12 @@
         "page": null,
         "section": "Post a notification",
         "source": "iterm2-escape-codes"
+      },
+      {
+        "anchor": "ConEmu_specific_OSC",
+        "page": null,
+        "section": null,
+        "source": "conemu-ansi-escape-codes"
       }
     ],
     "status": "done",
@@ -6372,7 +6515,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "`state` is `0` (clear), `1` (in progress), `2` (error), `3` (indeterminate) or\n`4` (paused); `progress` is a percentage. States `2`-`4` keep the previous\npercentage when it is omitted. The indeterminate state is shown as a static\nband rather than an animation. A bar that goes 15 seconds without an update\nis hidden automatically, and it is cleared on a full reset.\n",
+    "description": "`state` is `0` (clear), `1` (in progress), `2` (error), `3` (indeterminate) or\n`4` (paused); `progress` is a percentage. States `2`-`4` keep the previous\npercentage when it is omitted. The indeterminate state is shown as a static\nband rather than an animation. A bar that goes 15 seconds without an update\nis hidden automatically, and it is cleared on a full reset. A malformed\nprogress report is discarded; it is never shown as a notification.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6391,6 +6534,31 @@
     "status": "done",
     "summary": "Shows a progress bar across the top of the pane.",
     "syntax": "OSC 9 ; 4 ; state ; progress ST"
+  },
+  {
+    "codes": null,
+    "concepts": [
+      "osc-parsing"
+    ],
+    "description": "The path may be wrapped in one pair of double quotes, which are removed. It is\nused as written, with no percent-decoding, and must be non-empty, free of\ncontrol characters and absolute: a POSIX path starting with `/`, or on Windows\na local drive path such as `C:\\x` or `C:/x`. UNC, device and relative paths are\nrefused. A report that fails these checks clears the stored directory instead\nof setting it, as OSC 7 does.\n\nNew tabs, splits and saved layouts use this directory only when it still\nexists on disk.\n",
+    "example": "printf '\\e]9;9;\"%s\"\\e\\\\' \"$PWD\"",
+    "family": "osc",
+    "gap": null,
+    "id": "osc-9-9",
+    "mnemonic": null,
+    "name": "Report Current Working Directory (ConEmu)",
+    "number": null,
+    "references": [
+      {
+        "anchor": "ConEmu_specific_OSC",
+        "page": null,
+        "section": null,
+        "source": "conemu-ansi-escape-codes"
+      }
+    ],
+    "status": "done",
+    "summary": "Tells freminal the shell's current working directory, the ConEmu way.",
+    "syntax": "OSC 9 ; 9 ; path ST"
   },
   {
     "codes": null,

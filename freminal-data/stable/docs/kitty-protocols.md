@@ -17,12 +17,13 @@ Each section links to the generated reference for the sequence, which lists the 
 | Desktop notifications (OSC 99)     | Works with limits |
 | Underline styles and colours       | Works             |
 | Pointer shapes (OSC 22)            | Works             |
+| Program status (OSC 7501)          | Works             |
 | Miscellaneous extensions           | Works with limits |
-| Text sizing (OSC 66)               | Not supported     |
-| File transfer (OSC 5113)           | Not supported     |
-| Clipboard (OSC 5522)               | Not supported     |
+| Text sizing (OSC 66)               | Works             |
+| File transfer (OSC 5113)           | Works with limits |
+| Clipboard (OSC 5522)               | Works with limits |
 | Colour control (OSC 21)            | Not supported     |
-| Multiple cursors                   | Not supported     |
+| Multiple cursors                   | Works             |
 | Unscroll                           | Not supported     |
 | DECCARA                            | Not supported     |
 | Drag and drop (OSC 72)             | Not supported     |
@@ -38,7 +39,7 @@ Inline images work. Programs such as `kitten icat` can transmit, place, delete, 
 kitten icat picture.png
 ```
 
-Freminal supports the PNG format and raw 24-bit and 32-bit pixel data, relative placements, Unicode placeholders, layering above and below text, and images that scroll with their text. A placement follows its text through scrolling and window resizes. Details are on the [kitty graphics](/docs/vt/apc-kitty-graphics/) reference page, and the [APC string limits](vt/concepts/dcs-apc-limits.md) apply.
+Freminal supports the PNG format and raw 24-bit and 32-bit pixel data, relative placements, Unicode placeholders, layering above and below text, and images that scroll with their text. A placement follows its text through scrolling and window resizes. Details are on the [kitty graphics](/docs/vt/apc-kitty-graphics/) reference page, and the [APC string limits](vt/concepts/dcs-apc-limits.md) apply. When a program replaces an image by sending it in pieces, freminal usually waits for the last piece before redrawing, and only for a moment, so images a program updates many times a second do not flicker.
 
 Reading an image from a file or shared memory on your machine is off by default, because a program, including one on a remote host, could otherwise make the terminal read paths of its choosing. Images sent directly through the terminal always work, so `kitten icat --transfer-mode=stream` is unaffected. To let programs ask the terminal to read local files, set this in your config:
 
@@ -47,7 +48,7 @@ Reading an image from a file or shared memory on your machine is off by default,
 allow_kitty_file_transfer = true
 ```
 
-While it is off, a program that asks for a file read gets a generic failure reply and nothing is read, deleted or probed. See [configuration](configuration.md) for how config files work, and the [config reference](/docs/config/) for the option.
+While it is off, a program that asks for a file read gets a generic failure reply and nothing is read, deleted or probed. On OpenBSD, reading from shared memory is always refused, even with this setting on, because the system's shared-memory call can be made to hang the terminal; send images directly or as files there. See [configuration](configuration.md) for how config files work, and the [config reference](/docs/config/) for the option.
 
 ## Keyboard
 
@@ -106,45 +107,194 @@ printf '\e]22;pointer\e\\'
 
 Each screen keeps a stack of up to 16 shapes. The shape applies only over terminal content: hovering a link, a command-block gutter or a fold marker shows freminal's own pointer instead. See [OSC 22](/docs/vt/osc-22/).
 
+## Program status
+
+A program can tell the terminal what it is doing with OSC 7501, kitty's [program-status protocol](https://sw.kovidgoyal.net/kitty/misc-protocol/#reporting-the-status-of-a-program). The state is `idle`, `working`, `blocked`, `done` or `error`, and a report can add a progress percentage, a program name, a title and a one-line message (both base64-encoded). For example, a script can mark itself as working and then finished:
+
+```sh
+printf '\e]7501;state=working:app=backup:progress=40\e\\'
+printf '\e]7501;state=done:app=backup:msg=%s\e\\' "$(printf 'Backup finished' | base64)"
+```
+
+Each tab shows a badge for the most urgent status reported in its active pane: an error first, then blocked, working and done. A working badge shows its percentage when the program gave one. Hover the badge to see the program name, title and message as plain text. The badge appears on every tab, including background tabs, so you can see which of them needs you.
+
+A `done` or `error` badge goes away when you switch to that tab, move focus to that pane, or type in it. A `working` or `blocked` status goes away when the shell exits or a new shell prompt starts, which needs [shell integration](shell-integration.md) or another tool that marks prompts with OSC 133. Freminal does not show desktop notifications for status changes, and the separate `OSC 9;4` progress bar is unaffected by this protocol.
+
+A program can ask whether freminal supports the protocol with `OSC 7501 ; ? ST`, and freminal answers with the same sequence. The reply never contains anything a program reported, and a program cannot read its records back. A report that is too long, has invalid base64 or has control characters in its text is ignored whole. Freminal keeps up to 256 records per pane. The identifier limit is the specification's 128 bytes; kitty accepts longer ones. See [OSC 7501](/docs/vt/osc-7501/).
+
+## File transfer
+
+Programs can copy files to and from the machine freminal runs on, over the terminal connection, with kitty's file-transfer protocol. This works through `ssh` too, which is the main use: `kitten transfer` copies between the remote host and your local machine without a separate `scp`. Folders, symbolic links, hard links, compression and rsync-style deltas that send only the changed parts of a file all work.
+
+Transfers are off by default. Because the program on the other end, which may be a remote host, chooses the files, freminal asks you first. Turn the prompt on in your config:
+
+```toml
+[security]
+kitty_file_transfer = "ask"
+```
+
+With `"off"`, the default, every transfer is refused with a generic error and no prompt appears. With `"ask"`, a prompt appears for every transfer and nothing moves until you approve it. This is separate from `allow_kitty_file_transfer`, which only controls whether the graphics protocol may read image files. See the [config reference](/docs/config/).
+
+Run `kitten transfer` in a freminal pane, usually in an `ssh` session, to use it. The first command copies a file from the host the command runs on into a folder on your local machine, and the second copies a folder from your local machine to the host the command runs on:
+
+```sh
+kitten transfer report.pdf \~/Downloads/
+kitten transfer -d upload \~/project/ ./project/
+```
+
+Type the tilde as `\~` in these commands: the remote shell would otherwise expand a bare `~` to its own home directory, and freminal would be sent that path instead of yours. In a download the last path, where the files land, is on your local machine. In an upload the paths you copy from are on your local machine. `--transmit-deltas` (`-x`) sends only the changed parts of a file that already exists at the destination.
+
+### Where files may be written
+
+Files sent to your machine are written only inside your home directory. A destination outside it, or under `/proc`, `/sys` or `/dev`, is refused. A destination may be written as `~/name` or as a path relative to your home directory. Folders on the way that are symbolic links are followed only when they lead to somewhere else inside your home directory.
+
+Approving a transfer to your machine lets the program replace any file in your home directory. If a file already exists at the destination, it is replaced. The new content is written to a temporary file beside it first and moved into place when the transfer finishes, so an interrupted transfer leaves the old file alone and a program cannot write through a symbolic link or into a file that has other hard links. If you do not want that file replaced, deny the prompt.
+
+Of the permissions a program asks for, freminal keeps the read, write and execute bits and the sticky bit. It never sets the setuid or setgid bits, so a file arriving from another machine cannot become a program that runs as you. When the program names no permissions, a replaced file keeps its own, and a new file is readable and writable by you only. A folder that already exists keeps its permissions and times, whatever the program asks for; only folders the transfer creates get the permissions and times the program names.
+
+Deltas are used only for existing files of at least 64 KiB; a smaller file is replaced by sending the new one whole. An rsync-style delta that would copy far more from the existing file than the file holds fails for that one file; this only happens with a pathologically repetitive file sent with `--transmit-deltas`. Send it again without deltas and it works.
+
+### The prompt
+
+For a transfer to your machine, the prompt says that a program in a named tab and pane wants to send files to this computer. It cannot list the names, because the program has not sent them yet.
+
+For a transfer from your machine, the prompt lists every path the program asked for, written out in full: `~` is expanded to your home directory, and unusual characters such as right-to-left marks are shown as visible escapes such as `\u{202E}`, so a path cannot pretend to be another. Each path is marked: a folder is read "and everything inside it", a symbolic link is sent as a link and never followed, and a path that is missing or not allowed is skipped. Reading is not limited to your home directory, so read the list before you approve. If what a path turns out to be differs from what the prompt showed, that path is refused.
+
+### Skipping the prompt with a password
+
+To let a trusted program skip the prompt, set a password in your config:
+
+```toml
+[security]
+kitty_file_transfer = "ask"
+kitty_file_transfer_password = "choose-something-long"
+```
+
+The password is stored in plain text, so keep the file private and do not reuse a password that matters elsewhere. A program uses it by sending, as `pw`, the base64 of `sha256:` followed by the SHA-256 digest (in hex) of its session id, a semicolon and the password. A program that sends a wrong password is refused without a prompt, but after three wrong passwords every later one, even a correct one, gets the prompt until you close the pane. A session id can skip the prompt only once, so a program must choose a fresh id for each transfer. A program that sends a password when none is set, or a scheme freminal does not know, gets the prompt. The `kitten transfer` password option (`-p`) relies on kitty's own public-key scheme, which freminal does not implement: with `-p` the kitten stops with an error, so run it without `-p` and approve the prompt.
+
+### Other differences from kitty
+
+- Error replies carry fixed texts and never a path or an operating-system message.
+- A reset of the terminal does not stop a transfer in progress; closing the pane, a cancel from the program, or turning the setting off does.
+- Setting `kitty_file_transfer` to `"off"` ends sessions that are already running.
+- A listing of more than 100,000 entries, or a program that sends more than 10,000 files in one transfer, is cut off with an error.
+- Rsync deltas are never offered on Windows, and permissions map to the read-only attribute as the specification says.
+
+See [OSC 5113](/docs/vt/osc-5113/) for the sequence reference.
+
+## Multiple cursors
+
+Editors that support several cursors can ask freminal to draw extra ones, in addition to the main cursor. This block-cursor example places one at row 3, column 4:
+
+```sh
+printf '\e[>1;2:3:4 q'
+```
+
+Extra cursors can be blocks, beams, underlines, or follow whatever shape the main cursor has (including later changes). A program places them on single cells or rectangles, sets their colour and the colour of the text under them, and can ask which are set. They blink and look the same as the main cursor, including the hollow outline in a pane that is not active. Hiding the main cursor does not hide them.
+
+Extra cursors stay on their cells when the screen scrolls, and are not drawn while you are scrolled back in history. Clearing the screen (`CSI 2 J`, `CSI 3 J` or `CSI 22 J`), switching between the main and alternate screens, and resetting the terminal remove them, and shrinking the window removes any that fall outside it. The colour of the text under an extra cursor applies only to a solid block. See [multiple cursors](/docs/vt/csi-multiple-cursors/) and [set cursor style](/docs/vt/csi-decscusr/).
+
+## Text sizing
+
+Programs can draw text larger or smaller than the rest of the screen with OSC 66. The text is drawn in a block of cells, and the cursor moves past the whole block. This prints a word at double size and one at half size:
+
+```sh
+printf '\e]66;s=2;Big\a\n\n'
+printf '\e]66;n=1:d=2:w=1;Ha\a\e]66;n=1:d=2:w=1;lf\a\n'
+```
+
+The scale `s` goes from 1 to 7, the width `w` fixes how many cells the text takes, and the fraction `n` and `d` with the alignments `v` and `h` give sub- and superscripts and other fractional sizes. Sizes follow the font size you configure, so changing it resizes the blocks too. Text that is wider than its `w` cells is shrunk to fit.
+
+Blocks follow the kitty specification when the screen is edited. Writing over a block's top row removes it, while text written on one of its lower rows is placed after it. Inserting, deleting or erasing characters or lines through a block, and scrolling inside margins that cut across it, remove it. Selecting any part of a block selects all of it and copies its text once: text sent with an explicit width is a single character to the terminal, so it cannot be selected in part (a program that wants each letter selectable sends one sequence per character, as the specification recommends), and search and link detection see it once. The exception is a block whose top row has scrolled out of the history: what remains of it copies nothing. When the cursor sits on a block, it is drawn over the whole block. Resizing the window keeps a block only when each of its rows stays in the same columns; otherwise the block is erased, and a block larger than the window is discarded.
+
+Programs detect support the way kitty describes: they print a test string and ask for the cursor position before and after. Freminal answers the position request, and the cursor moves by the block width, so the probe finds support. Freminal follows the version 0.51.1 specification and none of kitty's later additions, such as partial draw. It differs from kitty in a few places you might notice:
+
+- Text wider than its `w` cells is shrunk to fit, where kitty clips it.
+- A block that is erased by a resize, or pushed off the bottom of the screen by an insert-line, scroll-down or reverse-index control, is removed at once. Kitty moves a block on resize and leaves a pushed block drawn until the next line arrives.
+- The large cursor shows on every cell of a block, where kitty shows it only on the top-left cell, and the unfocused outline covers the whole block.
+- Alignment values above 2 count as 2, and a scaled block on a double-width line is ignored.
+- Text with C1 control characters or invalid UTF-8 is ignored whole, where kitty draws what is left. Text over 4096 bytes, the limit the specification sets, is ignored too; kitty has no such limit, but keeps only the first 24 characters of text with a width.
+- A terminal session has a fixed amount of room for the text of large blocks, and it is never freed. A program that keeps redrawing a block with changing text, such as a clock drawn with an explicit width that updates every second, can use it up after a few hours. After that, new long blocks are not drawn until you open a new tab or window. Short texts, and blocks already on screen, are not affected.
+
+Freminal also splits all ordinary text into cells using the algorithm from kitty's text sizing specification, so wide characters, emoji and combining marks line up the way kitty lays them out. The [text and width](vt/concepts/text-and-width.md) page has the details, and the sequence is on the [OSC 66](/docs/vt/osc-66/) reference page.
+
 ## Miscellaneous extensions
 
-Kitty groups a few small extensions together. Freminal supports one of them:
+Kitty groups a few small extensions together. Freminal supports these:
 
 - Independent bold-off and faint-off (`CSI 221 m` and `CSI 222 m`) work. See [bold off](/docs/vt/sgr-221/) and [faint off](/docs/vt/sgr-222/).
+- Saving and restoring modes works. `CSI ? Pm s` and `CSI ? Pm r` save and restore the modes you list, as xterm does. With no list, `CSI ? s` and `CSI ? r` save and restore the modes that have no side effects: line feed and insert modes, key auto-repeat, bracketed paste, focus, colour-scheme and resize reports, cursor keys, cursor visibility, autowrap, mouse tracking and encoding, and reverse video. A program can save them, change them for a while and put them back:
+
+  ```sh
+  printf '\e[?s'
+  printf '\e[?1000h\e[?25l'
+  printf '\e[?r'
+  ```
+
+  Restoring a mode that was never saved sets it to its power-on default with a bare `CSI ? r` (cursor visible, autowrap and key auto-repeat on, the rest off) and to its reset value when the mode is listed. A reset of the terminal returns the bare set to those defaults, and leaves saved values for other modes alone. Freminal keeps a single saved value for bracketed paste, where xterm keeps a stack. See [XTSAVE](/docs/vt/csi-xtsave/) and [XTRESTORE](/docs/vt/csi-xtrestore/).
+- Moving the screen into scrollback works. `CSI 22 J` pushes everything on the screen, text and images, into the scrollback and leaves a blank screen (an image reaching below the last line of the screen is dropped, as `CSI 2 J` drops it), so a program can clear the screen without losing what was on it. On the alternate screen, which has no scrollback, it is the same as `CSI 2 J`. See [move screen to scrollback](/docs/vt/csi-move-to-scrollback/).
+- The mouse-leave report works. A program that asked for SGR-pixel mouse reporting (`?1016`) is told when the pointer leaves its pane, either by leaving the window or by moving to another pane or to the tab bar. It is not sent when the window only loses focus, or while a mouse button is held. It is sent even while a dialog such as Settings is open over the panes, and not when a pane stops being shown (a tab switch, for example). See [mouse leave](/docs/vt/csi-mouse-leave/).
 
 Freminal does not support the others:
 
-- Moving the screen into scrollback with `CSI 22 J`. The sequence is rejected as an invalid erase. See [move screen to scrollback](/docs/vt/csi-move-to-scrollback/).
-- Saving and restoring DEC private modes (`CSI ? Pm s` and `CSI ? Pm r`), including the bare form kitty uses with no mode list. See [XTSAVE](/docs/vt/csi-xtsave/) and [XTRESTORE](/docs/vt/csi-xtrestore/).
-- The mouse-leave report for SGR-pixel mouse reporting. Programs are not told when the mouse pointer leaves the window, whatever mouse mode they enable. See [mouse leave](/docs/vt/csi-mouse-leave/).
 - Kitty's private DCS wrapper for remote control (`kitten @`) and related kitten plumbing such as `kitten ssh`. The wrapper is consumed silently. See [kitten transport](/docs/vt/dcs-kitty-kitten/).
-- The [program-status protocol](https://sw.kovidgoyal.net/kitty/misc-protocol/#reporting-the-status-of-a-program) (OSC 7501). It has no reference entry; freminal's OSC handling does not recognise number 7501, so the sequence is dropped like any other unknown OSC.
+
+## Clipboard
+
+Programs can read and write the clipboard in any data type, not only text, with kitty's clipboard protocol (`OSC 5522`), for example `kitten clipboard`. A program can copy text, an image and an HTML version of the same selection in one go, and another program can ask what the clipboard holds and read the type it wants. Where the system has a PRIMARY selection (Linux), a program can use it instead of the clipboard. A program detects the protocol by asking whether private mode 5522 exists; see [OSC 5522](/docs/vt/osc-5522/) and [mode 5522](/docs/vt/dec-mode-5522/).
+
+Plain-text copy and paste through `OSC 52` works as well, and handles every selection it names: `c` and `s` are the clipboard, `p` is the PRIMARY selection, and data that is not text is stored unchanged where the system's clipboard can hold it. See [OSC 52](/docs/vt/osc-52/).
+
+### Who may read and write
+
+Three options in `[security]` decide this. They are independent:
+
+| Option                  | Governs                           | Values                      | Default       |
+| ----------------------- | --------------------------------- | --------------------------- | ------------- |
+| `allow_clipboard_write` | Writes by `OSC 52` and `OSC 5522` | `active_pane`, `all`, `off` | `active_pane` |
+| `allow_clipboard_read`  | Reads by `OSC 52` only            | `true`, `false`             | `false`       |
+| `kitty_clipboard_read`  | Reads by `OSC 5522` only          | `ask`, `off`                | `ask`         |
+
+```toml
+[security]
+allow_clipboard_write = "active_pane"
+allow_clipboard_read = false
+kitty_clipboard_read = "ask"
+```
+
+Writes are not prompted: they follow `allow_clipboard_write`, and a write from a pane that policy does not allow gets a permission-denied reply.
+
+Reads through `OSC 5522` prompt unless they are already authorized: by an "Allow for this session" grant, or by a paste event's one-time password (below). A program may always ask what types the clipboard holds, because that reveals no content and needs no prompt, but reading the content opens a prompt that names the tab and pane that asked, and you allow or deny it. The program can also give a name, which the prompt shows on a separate line marked as claimed by the program and not checked. When the program supplies a password and a name, the prompt also offers "Allow for this session": later reads from that pane that present the same password for the same clipboard or selection are answered without a prompt until the pane closes (the same password asked for the other one prompts again). Freminal keeps only a digest of the password, in memory, and forgets it when the pane closes. Set `kitty_clipboard_read = "off"` to refuse every read, including the list of types. If a prompt cannot be shown right now, because another is already open, or the clipboard could not be read right now (for example it did not answer in time), the program is told the terminal is busy and can try again; a type that is simply not on the clipboard is left out of the answer.
+
+Reads through `OSC 52` are separate: they are answered only when `allow_clipboard_read` is `true`, with no prompt.
+
+### Paste events
+
+A program can ask to be told about pastes instead of receiving the pasted text (private mode 5522). While it has done so, pasting in that pane, by key, menu or middle click, sends the program the list of types on the clipboard and a one-time password instead of any text, and the program then reads what it wants. That read goes ahead without a prompt, once, within a minute, and only for the clipboard or selection that was pasted. The password reads what the clipboard holds at the moment the program reads, which can differ from what was pasted if you copied something else in between. If a program is still being sent an earlier read's answer when you paste, the paste notice waits until that answer is complete, and a read answer that is ready while a paste notice is being sent waits for it in the same way. When the program turns the mode off, its outstanding passwords stop working. No bracketed-paste markers are sent and the paste guard does not run for that pane, because no text is sent. In a tab with broadcast input, a pane that did not ask still gets the text. If `kitty_clipboard_read` is `off`, a paste is an ordinary text paste, because the program could never read the data.
+
+### What each platform carries
+
+| Platform                                                          | Data types                           | PRIMARY selection |
+| ----------------------------------------------------------------- | ------------------------------------ | ----------------- |
+| Linux, Wayland                                                    | Any                                  | Yes               |
+| Linux, Wayland, when freminal's own clipboard client cannot start | Text only                            | Yes               |
+| Linux, X11                                                        | Any                                  | Yes               |
+| macOS                                                             | Common types, any name               | No                |
+| Windows                                                           | Any, HTML as a full CF_HTML document | No                |
+
+Where only text can be reached, a program that writes another type is told the clipboard cannot hold it, and a read leaves non-text types out. A program that asks for the PRIMARY selection where there is none is told it is not supported. The macOS and Windows backends have not been run on those systems by the freminal developers yet; if something does not behave as described, please [open an issue](https://github.com/fredsystems/freminal/issues).
 
 ## Not supported
 
 For each protocol below, freminal does not act on the sequence: it is consumed, and nothing is shown or replied.
 
-### Text sizing (OSC 66)
-
-Freminal does not draw text at other sizes, so scaled, sub- and superscript text and multi-cell glyphs do not appear. The text carried inside an OSC 66 sequence is dropped rather than shown at normal size. Kitty's way to detect support is to draw a test string and ask for the cursor position before and after; freminal answers the position request, but the cursor does not move, so a program that probes this way concludes the terminal does not support the protocol and should fall back to plain text. See [OSC 66](/docs/vt/osc-66/).
-
-Separately, freminal splits all ordinary text into cells using the algorithm from kitty's text sizing specification, so wide characters, emoji and combining marks line up the way kitty lays them out. The [text and width](vt/concepts/text-and-width.md) page has the details.
-
-### File transfer (OSC 5113)
-
-Sending files to or from the machine freminal runs on over the terminal connection has no effect. See [OSC 5113](/docs/vt/osc-5113/).
-
-### Clipboard (OSC 5522)
-
-Kitty's clipboard protocol for several data types at once has no effect. Plain-text copy and paste through OSC 52 does work, controlled by the `allow_clipboard_read` and `allow_clipboard_write` options in `[security]`. See [OSC 5522](/docs/vt/osc-5522/) and [OSC 52](/docs/vt/osc-52/).
-
 ### Colour control (OSC 21) and the colour stack
 
 Setting or querying named colours with OSC 21 has no effect, and neither does kitty's colour stack ([OSC 30001](/docs/vt/osc-30001/), [OSC 30101](/docs/vt/osc-30101/) and [XTPUSHCOLORS](/docs/vt/csi-xtpushcolors/)). The ordinary xterm colour sequences, such as [OSC 4](/docs/vt/osc-4/) and [OSC 10](/docs/vt/osc-10/), work. See [OSC 21](/docs/vt/osc-21/).
 
-### Multiple cursors, unscroll and DECCARA
+### Unscroll and DECCARA
 
-None of these is recognised, so only the main cursor is drawn, scrolling down does not bring back lines from scrollback, and rectangular attribute changes do nothing. See [multiple cursors](/docs/vt/csi-multiple-cursors/), [unscroll](/docs/vt/csi-unscroll/) and [DECCARA](/docs/vt/csi-deccara/).
+Neither is recognised, so scrolling down does not bring back lines from scrollback, and rectangular attribute changes do nothing. See [unscroll](/docs/vt/csi-unscroll/) and [DECCARA](/docs/vt/csi-deccara/).
 
 ### Drag and drop (OSC 72)
 
@@ -156,4 +306,4 @@ Freminal does not implement kitty's shell integration protocol. The prompt marke
 
 ## How the status of each protocol was decided
 
-The status in the summary table comes from the generated sequence reference, which records one status per sequence, adjusted where what works depends on the platform or route. Desktop notifications are the example: the reference marks OSC 99 as complete, but the table says "Works with limits" because the system notification route on macOS and Windows cannot show buttons, report activation or closing, update in place or expire (see [Desktop notifications](#desktop-notifications)). Where kitty's protocol has no entry of its own, such as the program-status protocol, the status comes from whether freminal's parser has any handler for it: it does not, so it is listed as unsupported. Use the [escape sequence reference](/docs/vt/) to look up any single sequence, or [all sequences](/docs/vt/all/) to scan them.
+The status in the summary table comes from the generated sequence reference, which records one status per sequence, adjusted where what works depends on the platform or route. Desktop notifications are the example: the reference marks OSC 99 as complete, but the table says "Works with limits" because the system notification route on macOS and Windows cannot show buttons, report activation or closing, update in place or expire (see [Desktop notifications](#desktop-notifications)). Use the [escape sequence reference](/docs/vt/) to look up any single sequence, or [all sequences](/docs/vt/all/) to scan them.

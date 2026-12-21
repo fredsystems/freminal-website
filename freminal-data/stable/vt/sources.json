@@ -78,6 +78,12 @@
     "url": "https://sw.kovidgoyal.net/kitty/clipboard/"
   },
   {
+    "id": "kitty-paste-events",
+    "kind": "de-facto",
+    "title": "Private Mode for Automatic Paste Notifications (mode 5522)",
+    "url": "https://rockorager.dev/misc/bracketed-paste-mime/"
+  },
+  {
     "id": "kitty-color-stack",
     "kind": "de-facto",
     "title": "Kitty: Color Control, and the Color-Stack Extension (OSC 21, XTPUSHCOLORS/XTPOPCOLORS)",
@@ -126,6 +132,12 @@
     "url": "https://sw.kovidgoyal.net/kitty/dnd-protocol/"
   },
   {
+    "id": "program-status",
+    "kind": "de-facto",
+    "title": "Program Status Protocol (OSC 7501), revision 0.4",
+    "url": "https://www.superlogical.com/rex/docs/build/program-status"
+  },
+  {
     "id": "iterm2-escape-codes",
     "kind": "de-facto",
     "title": "iTerm2: Proprietary Escape Codes",
@@ -166,6 +178,12 @@
     "kind": "de-facto",
     "title": "Ghostty: ConEmu Extensions (OSC 9;n)",
     "url": "https://ghostty.org/docs/vt/osc/conemu"
+  },
+  {
+    "id": "conemu-ansi-escape-codes",
+    "kind": "de-facto",
+    "title": "ConEmu: ANSI X3.64 and Xterm 256 colors (escape codes)",
+    "url": "https://conemu.github.io/en/AnsiEscapeCodes.html"
   },
   {
     "id": "semantic-prompts",
