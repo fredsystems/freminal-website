@@ -61,15 +61,21 @@ nightly at `/nightly/docs/…`.
 `siteData`; every data page imports it. The logic is in
 `src/utils/site-data/`, unit-tested:
 
-| File          | Does                                                              |
-| ------------- | ----------------------------------------------------------------- |
-| `schemas.ts`  | Zod schemas mirroring freminal's output types, `schema_version` 1 |
-| `load.ts`     | Reads and validates a channel; the `FREMINAL_DATA_DIR` override   |
-| `channels.ts` | Which channels get pages, and their URL prefixes                  |
+| File          | Does                                                                    |
+| ------------- | ----------------------------------------------------------------------- |
+| `schemas.ts`  | Zod schemas mirroring freminal's output types, `schema_version` 1 and 2 |
+| `load.ts`     | Reads and validates a channel; the `FREMINAL_DATA_DIR` override         |
+| `channels.ts` | Which channels get pages, and their URL prefixes                        |
 
 The schemas mirror `xtask/src/site_data/output.rs` in freminal field for
 field. Every object is strict, so a field the site does not know fails the
-build, and nullable fields are `null`, never absent. Beyond the schemas, the
+build, and nullable fields are `null`, never absent. Version 2 differs from 1
+only in `config.json`, which adds each option's first release (`since`), its
+places in the Settings window and its Home Manager path; the manifest's
+`schema_version` picks which `config.json` schema applies. Both are read,
+because a channel keeps the version it was synced with until the next sync.
+The configuration reference shows the version 2 fields when the data has
+them, and nothing in their place for version 1 data. Beyond the schemas, the
 loader checks what freminal's own checks guarantee (unique ids, every VT
 reference names a known source, every linked concept has a page, the docs
 front matter), so a damaged bundle fails here rather than rendering badly.

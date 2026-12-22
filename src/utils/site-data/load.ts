@@ -26,7 +26,7 @@ import {
   type ConfigFile,
   changelogSchema,
   cliSchema,
-  configFileSchema,
+  configFileSchemaFor,
   docFrontMatterSchema,
   type Keybinding,
   keybindingsSchema,
@@ -384,7 +384,7 @@ export function loadChannel(root: string, channel: Channel): ChannelData | null 
   return {
     channel,
     manifest,
-    config: readJson(at("config.json"), configFileSchema),
+    config: readJson(at("config.json"), configFileSchemaFor(manifest.schema_version)),
     cli: readJson(at("cli.json"), cliSchema),
     themes,
     keybindings: readJson(at("keybindings.json"), keybindingsSchema),

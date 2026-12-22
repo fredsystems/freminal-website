@@ -1,0 +1,113 @@
+{
+  "about": "A terminal emulator written in Rust",
+  "args": [
+    {
+      "default": null,
+      "help": "Shell to run (overrides config file and default shell)",
+      "long": "shell",
+      "possible_values": [],
+      "short": null,
+      "value_name": "SHELL"
+    },
+    {
+      "default": null,
+      "help": "Show all debug output (disables default log filtering)",
+      "long": "show-all-debug",
+      "possible_values": [],
+      "short": null,
+      "value_name": null
+    },
+    {
+      "default": null,
+      "help": "**Deprecated and ignored.** Kept so existing command lines still work.\n\nFreminal always writes a log file, so this flag changes nothing (the value, `true` or `false`, is accepted and ignored, and freminal logs a warning when it is given). Log files go to the platform log directory: `$XDG_STATE_HOME/freminal/` on Linux and BSD (usually `~/.local/state/freminal/`), `~/Library/Logs/Freminal/` on macOS and `%LOCALAPPDATA%\\Freminal\\logs\\` on Windows. They rotate daily (`freminal.YYYY-MM-DD.log`) and the seven most recent are kept. If no log directory is available or the file cannot be created, logs go to the console only. The file's log level is `level` in the `[logging]` section of the config file (default `info`).",
+      "long": "write-logs-to-file",
+      "possible_values": [
+        "true",
+        "false"
+      ],
+      "short": null,
+      "value_name": "BOOL"
+    },
+    {
+      "default": null,
+      "help": "Path to a TOML configuration file (overrides default config locations)",
+      "long": "config",
+      "possible_values": [],
+      "short": null,
+      "value_name": "CONFIG"
+    },
+    {
+      "default": null,
+      "help": "Hide the menu bar at the top of the window (overrides config file)",
+      "long": "hide-menu-bar",
+      "possible_values": [],
+      "short": null,
+      "value_name": null
+    },
+    {
+      "default": null,
+      "help": "Directory the first tab starts in.\n\nWithout this flag the first tab starts in the directory freminal was launched from when a command is given (so `freminal nvim notes.md` opens `notes.md` relative to where you ran it), and in your home directory otherwise. Skips restoring the last session, like a command does. A startup layout (`--layout` or `startup.layout`) still applies, and every layout pane without its own `directory` starts here.",
+      "long": "working-directory",
+      "possible_values": [],
+      "short": null,
+      "value_name": "DIR"
+    },
+    {
+      "default": null,
+      "help": "Application id of every terminal window (default: `freminal`).\n\nSets the Wayland `app_id` and the X11 `WM_CLASS`, which compositors use for window rules and taskbars use for grouping. Launchers that follow xdg-terminal-exec pass it so each TUI application gets its own window class. Has no effect on macOS or Windows.",
+      "long": "app-id",
+      "possible_values": [],
+      "short": null,
+      "value_name": "ID"
+    },
+    {
+      "default": null,
+      "help": "Keep the first pane open after its program exits.\n\nThe pane keeps its final output and shows a dim `[process exited with status N]` line (or the signal that ended the program); any key or paste then closes it. No shell is started in its place. Applies to the first pane only: new tabs, splits and windows close when their program exits. Launchers that follow xdg-terminal-exec pass it for desktop entries that ask to keep the terminal open.",
+      "long": "hold",
+      "possible_values": [],
+      "short": null,
+      "value_name": null
+    },
+    {
+      "default": null,
+      "help": "Path to write a FREC v2 recording file.\n\nWhen specified, all PTY I/O, keyboard/mouse input, and topology events are recorded to the given file. The file is finalized on clean exit.\n\nWARNING: a recording contains everything typed and all program output. Typed input is redacted only while the terminal reports echo off with canonical mode on (`!ECHO && ICANON`, e.g. sudo or ssh password prompts); raw-mode prompts (e.g. pinentry-curses, or readline-based prompts that mute themselves) are not detected, and redaction is Unix-only (Windows recordings are never redacted). Redacted events keep their timing, which reveals password length and inter-key timing. The file is created owner-only (mode 0600) on Unix.",
+      "long": "recording-path",
+      "possible_values": [],
+      "short": null,
+      "value_name": "RECORDING_PATH"
+    },
+    {
+      "default": null,
+      "help": "Layout to load on startup.\n\nCan be a bare name (e.g. `dev`) to load `~/.config/freminal/layouts/dev.toml`, or a full path to a `.toml` file.  Overrides `startup.layout` in the config file.\n\nPositional arguments after `--layout` are passed to the layout as `$1`, `$2`, etc.; they are not a command, and every pane runs its own shell or the layout's `command`.  Use `--var` to pass named variables.  Cannot be combined with `-e`, since a layout has no single command pane.\n\nExample: freminal --layout dev ~/projects/myapp",
+      "long": "layout",
+      "possible_values": [],
+      "short": null,
+      "value_name": "LAYOUT"
+    },
+    {
+      "default": null,
+      "help": "Override a named variable in the layout.\n\nFormat: `NAME=VALUE`.  Can be repeated for multiple variables.\n\nExample: `freminal --layout dev --var project_dir=~/myapp --var branch=main`",
+      "long": "var",
+      "possible_values": [],
+      "short": null,
+      "value_name": "NAME=VALUE"
+    },
+    {
+      "default": null,
+      "help": "Program to run instead of the default shell.\n\nEverything after `--` (or the first non-option argument) is treated as a command and its arguments. When specified, freminal launches this program in the first pane and that pane closes when it terminates (`--hold` keeps it open). New tabs, splits and windows open your shell, not this program. With `--layout`, these trailing arguments are the layout's `$1`, `$2` instead.\n\nExamples:\n\n`freminal yazi`\n\n`freminal -- nvim -u NONE file.txt`\n\n`freminal htop`",
+      "long": null,
+      "possible_values": [],
+      "short": null,
+      "value_name": "COMMAND"
+    },
+    {
+      "default": null,
+      "help": "Program to run, given with `-e` (same effect as a positional command).\n\n`-e` takes everything after it as the command and its arguments, which is the convention application launchers, `$TERMINAL` users and `x-terminal-emulator` callers rely on when opening `Terminal=true` desktop entries.\n\nExample: freminal -e nvim -u NONE file.txt",
+      "long": null,
+      "possible_values": [],
+      "short": "e",
+      "value_name": "COMMAND"
+    }
+  ],
+  "name": "freminal"
+}

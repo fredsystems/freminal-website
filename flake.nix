@@ -40,8 +40,9 @@
             "^freminal-data/(stable|nightly)/"
             "^freminal-data/[^/]+\\.lock\\.json$"
             # The test fixture is real `cargo xtask site-data` output, kept
-            # byte for byte for the same reason.
-            "^test/fixtures/site-data/"
+            # byte for byte for the same reason, as are the variants built
+            # from it (site-data-nightly-only, site-data-v2).
+            "^test/fixtures/site-data(-[a-z0-9-]+)?/"
           ];
 
           check_javascript = true;

@@ -10,9 +10,10 @@ export const PORT = 4321;
 export const BASE_URL = `http://localhost:${PORT}`;
 
 /**
- * The builds the suite serves. `dist` is the full fixture bundle; the others
+ * The builds the suite serves. `dist` is the full fixture bundle; two others
  * are built from data with channels missing, to pin what the site shows
- * before the first stable bundle and before any data at all. `dataDir` is
+ * before the first stable bundle and before any data at all, and one from
+ * data in both bundle schema versions. `dataDir` is
  * the `FREMINAL_DATA_DIR` each is built with (relative to the project root).
  */
 export const SITES = [
@@ -31,6 +32,15 @@ export const SITES = [
     // Deliberately absent: the state before the first data sync.
     dataDir: "test/fixtures/no-site-data",
     offset: 2,
+  },
+  {
+    name: "schema-v2",
+    dir: "dist-schema-v2",
+    // A real schema_version 2 nightly beside the v1 stable fixture (a
+    // symlink): both formats on one site, as between the first v2 nightly
+    // and the first v2 release.
+    dataDir: "test/fixtures/site-data-v2",
+    offset: 3,
   },
 ] as const;
 

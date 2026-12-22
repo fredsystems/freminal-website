@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { siteUrl } from "./server.ts";
 
 const fixture = (path: string): unknown =>
   JSON.parse(readFileSync(`test/fixtures/site-data/${path}`, "utf8"));
@@ -131,5 +133,100 @@ test.describe("command line", () => {
     await expect(page.locator("#arg-write-logs-to-file").locator("xpath=..")).toContainText(
       "Accepts: true, false",
     );
+  });
+});
+
+test.describe("configuration reference provenance", () => {
+  test("is not shown for schema_version 1 data, which does not carry it", async ({ page }) => {
+    for (const route of ["/docs/config", "/nightly/docs/config"]) {
+      await page.goto(route);
+      await expect(page.locator("article.option").first()).toBeVisible();
+      await expect(page.locator(".option__provenance, .section__home-manager"), route).toHaveCount(
+        0,
+      );
+      await expect(page.locator("main"), route).not.toContainText("Config file only");
+    }
+  });
+
+  test.describe("with a schema_version 2 nightly", () => {
+    test.use({ baseURL: siteUrl("schema-v2") });
+
+    const config = JSON.parse(
+      readFileSync("test/fixtures/site-data-v2/nightly/config.json", "utf8"),
+    ) as { sections: Array<{ key: string; home_manager: string; options: unknown[] }> };
+
+    const option = (page: Page, anchor: string): Locator =>
+      page.locator("article.option", { has: page.locator(`#${anchor}`) });
+
+    test("shows every option's release, Settings places and Home Manager path", async ({
+      page,
+    }) => {
+      await page.goto("/nightly/docs/config");
+
+      await expect(page.locator(".option__provenance")).toHaveCount(
+        config.sections.reduce((n, section) => n + section.options.length, 0),
+      );
+      await expect(page.locator(".section__home-manager code")).toHaveText(
+        config.sections.map((section) => section.home_manager),
+      );
+
+      // Two places in the Settings window, one without a group.
+      const bell = option(page, "bell-on_command_finished");
+      await expect(bell.locator(".option__provenance li")).toHaveText([
+        "Since 0.9.0",
+        "Settings › Bell",
+        "Settings › Notifications › Bell",
+        "Home Manager: programs.freminal.settings.bell.on_command_finished",
+      ]);
+      // The separators are drawn, not read out.
+      await expect(bell.locator('.option__provenance [aria-hidden="true"]')).toHaveText([
+        "›",
+        "›",
+        "›",
+      ]);
+
+      // No Settings control and no Home Manager path.
+      await expect(
+        option(page, "logging-write_to_file").locator(".option__provenance li"),
+      ).toHaveText(["Since 0.1.0", "Config file only"]);
+
+      // Every since in this bundle has been released.
+      await expect(page.locator("main")).not.toContainText("unreleased");
+    });
+
+    test("leaves the version 1 stable page beside it unchanged", async ({ page }) => {
+      await page.goto("/docs/config");
+      await expect(page.locator("article.option").first()).toBeVisible();
+      await expect(page.locator(".option__provenance, .section__home-manager")).toHaveCount(0);
+    });
+
+    test("shows the same with JavaScript off", async ({ browser }) => {
+      const context = await browser.newContext({
+        baseURL: siteUrl("schema-v2"),
+        javaScriptEnabled: false,
+      });
+      const page = await context.newPage();
+      await page.goto("/nightly/docs/config");
+      await expect(option(page, "font-family").locator(".option__provenance li")).toHaveText([
+        "Since 0.1.0",
+        "Settings › Font",
+        "Home Manager: programs.freminal.settings.font.family",
+      ]);
+      await context.close();
+    });
+
+    for (const theme of ["dark", "light"] as const) {
+      test(`passes axe in the ${theme} theme`, async ({ page }) => {
+        await page.addInitScript((choice) => localStorage.setItem("freminal-theme", choice), theme);
+        for (const route of ["/nightly/docs/config", "/docs/config"]) {
+          await page.goto(route);
+          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+          const results = await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+            .analyze();
+          expect(results.violations.map((v) => `${route} ${v.id}: ${v.help}`)).toEqual([]);
+        }
+      });
+    }
   });
 });

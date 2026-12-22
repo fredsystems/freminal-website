@@ -2,7 +2,9 @@
  * Zod schemas for every file in freminal's `site-data` bundle.
  *
  * They mirror the producer's output types (`xtask/src/site_data/output.rs` in
- * the freminal repository) field for field, for bundle `schema_version` 1.
+ * the freminal repository) field for field, for bundle `schema_version` 1
+ * and 2. Version 2 adds provenance to `config.json` (`configFileSchemaV2`)
+ * and changes nothing else; the manifest's version picks the config schema.
  * Every object is strict: a field the site does not know is an error, not a
  * silently ignored value, so a change to the bundle's shape fails this
  * site's build (and therefore its image build) instead of rendering a page
@@ -16,8 +18,13 @@
 
 import { z } from "astro/zod";
 
-/** The only bundle format this site understands. */
-export const SCHEMA_VERSION = 1;
+/**
+ * The bundle formats this site understands. Version 1 is still what older
+ * releases published (and what a channel holds until its next sync), so both
+ * stay readable.
+ */
+export const SCHEMA_VERSIONS = [1, 2] as const;
+export type SchemaVersion = (typeof SCHEMA_VERSIONS)[number];
 
 /** The two release channels, and the directory each one lives in. */
 export const CHANNELS = ["stable", "nightly"] as const;
@@ -32,7 +39,7 @@ const text = z.string().min(1);
 // ── manifest.json ─────────────────────────────────────────────────────────────
 
 export const manifestSchema = z.strictObject({
-  schema_version: z.literal(SCHEMA_VERSION),
+  schema_version: z.literal(SCHEMA_VERSIONS),
   channel: z.enum(CHANNELS),
   version: text,
   tag: text.nullable(),
@@ -57,19 +64,66 @@ export const configOptionSchema = z.strictObject({
   values: z.array(configValueSchema),
   deprecated: z.boolean(),
 });
-export type ConfigOption = z.infer<typeof configOptionSchema>;
+export type ConfigOptionV1 = z.infer<typeof configOptionSchema>;
 
 export const configSectionSchema = z.strictObject({
   key: text,
   description: z.string(),
   options: z.array(configOptionSchema),
 });
-export type ConfigSection = z.infer<typeof configSectionSchema>;
+export type ConfigSectionV1 = z.infer<typeof configSectionSchema>;
 
+/** `config.json` in a `schema_version` 1 bundle. */
 export const configFileSchema = z.strictObject({
   sections: z.array(configSectionSchema),
 });
-export type ConfigFile = z.infer<typeof configFileSchema>;
+export type ConfigFileV1 = z.infer<typeof configFileSchema>;
+
+/** Where an option is set in freminal's Settings window: a tab, and a group within it. */
+export const configSettingsPlaceSchema = z.strictObject({
+  tab: text,
+  group: text.nullable(),
+});
+export type ConfigSettingsPlace = z.infer<typeof configSettingsPlaceSchema>;
+
+/** A release version as `config.json` writes it: `0.13.3`, no `v`, no suffix. */
+const releaseVersion = z.string().regex(/^\d+\.\d+\.\d+$/, "expected a version X.Y.Z");
+
+export const configOptionSchemaV2 = z.strictObject({
+  ...configOptionSchema.shape,
+  // Every place in the Settings window that sets the option; empty when
+  // only the config file can.
+  settings: z.array(configSettingsPlaceSchema),
+  // The option's path in freminal's Home Manager module, or null when the
+  // module has none.
+  home_manager: text.nullable(),
+  // The first release with the option.
+  since: releaseVersion,
+});
+export type ConfigOptionV2 = z.infer<typeof configOptionSchemaV2>;
+
+export const configSectionSchemaV2 = z.strictObject({
+  ...configSectionSchema.shape,
+  home_manager: text.nullable(),
+  options: z.array(configOptionSchemaV2),
+});
+export type ConfigSectionV2 = z.infer<typeof configSectionSchemaV2>;
+
+/** `config.json` in a `schema_version` 2 bundle. */
+export const configFileSchemaV2 = z.strictObject({
+  sections: z.array(configSectionSchemaV2),
+});
+export type ConfigFileV2 = z.infer<typeof configFileSchemaV2>;
+
+/** `config.json` in either format. */
+export type ConfigFile = ConfigFileV1 | ConfigFileV2;
+export type ConfigSection = ConfigSectionV1 | ConfigSectionV2;
+export type ConfigOption = ConfigOptionV1 | ConfigOptionV2;
+
+/** The `config.json` schema for a bundle of `version`. */
+export function configFileSchemaFor(version: SchemaVersion): z.ZodType<ConfigFile> {
+  return version === 1 ? configFileSchema : configFileSchemaV2;
+}
 
 // ── cli.json ──────────────────────────────────────────────────────────────────
 
