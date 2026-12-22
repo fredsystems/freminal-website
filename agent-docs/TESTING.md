@@ -77,14 +77,14 @@ or Playwright reports "Executable doesn't exist". The `playwright-core`
 override in `package.json` moves with it. Renovate leaves both for review.
 
 The suite builds the site four times (see `SITES` in `e2e/server.ts`): from
-the full fixture into `dist/`, with channels missing into
-`dist-nightly-only/` (from `test/fixtures/site-data-nightly-only/`, symlinks to
-the fixture's nightly files except `assets.json`, so it also covers a bundle
-without a file list) and `dist-empty/` (from a path that does
-not exist), and with both bundle schema versions into `dist-schema-v2/` (from
-`test/fixtures/site-data-v2/`). `e2e/build-variants.ts` makes the extra three. It serves each build
-on its own port with `e2e/static-server.ts`, a
-foreground server that mirrors nginx's routing and sends nginx.conf's real
+the full fixture into `dist/`, with channels missing into `dist-nightly-only/`
+(from `test/fixtures/site-data-nightly-only/`, symlinks to the fixture's
+nightly files except `assets.json`, so it also covers a bundle without a file
+list) and `dist-empty/` (from a path that does not exist), and with both
+bundle schema versions into `dist-schema-v2/` (from
+`test/fixtures/site-data-v2/`). `e2e/build-variants.ts` makes the extra three.
+It serves each build on its own port with `e2e/static-server.ts`, a foreground
+server that mirrors nginx's routing and sends nginx.conf's real
 Content-Security-Policy. Playwright owns its lifecycle; `astro preview` is not
 used because it daemonises on some machines and not others.
 

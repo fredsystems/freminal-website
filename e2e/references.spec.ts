@@ -153,7 +153,7 @@ test.describe("configuration reference provenance", () => {
 
     const config = JSON.parse(
       readFileSync("test/fixtures/site-data-v2/nightly/config.json", "utf8"),
-    ) as { sections: Array<{ key: string; home_manager: string; options: unknown[] }> };
+    ) as { sections: Array<{ key: string; home_manager: string | null; options: unknown[] }> };
 
     const option = (page: Page, anchor: string): Locator =>
       page.locator("article.option", { has: page.locator(`#${anchor}`) });
@@ -167,23 +167,30 @@ test.describe("configuration reference provenance", () => {
         config.sections.reduce((n, section) => n + section.options.length, 0),
       );
       await expect(page.locator(".section__home-manager code")).toHaveText(
-        config.sections.map((section) => section.home_manager),
+        config.sections.flatMap((section) =>
+          section.home_manager === null ? [] : [section.home_manager],
+        ),
       );
 
       // Two places in the Settings window, one without a group.
+      // The text includes each step's visually hidden comma (see below).
       const bell = option(page, "bell-on_command_finished");
       await expect(bell.locator(".option__provenance li")).toHaveText([
         "Since 0.9.0",
-        "Settings › Bell",
-        "Settings › Notifications › Bell",
+        "Settings, › Bell",
+        "Settings, › Notifications, › Bell",
         "Home Manager: programs.freminal.settings.bell.on_command_finished",
       ]);
-      // The separators are drawn, not read out.
+      // The separators are drawn, not read out; a screen reader hears a
+      // comma between the steps instead, and the comma is not drawn.
       await expect(bell.locator('.option__provenance [aria-hidden="true"]')).toHaveText([
         "›",
         "›",
         "›",
       ]);
+      const commas = bell.locator(".option__provenance .visually-hidden");
+      await expect(commas).toHaveText([",", ",", ","]);
+      await expect(commas.first()).toHaveCSS("position", "absolute");
 
       // No Settings control and no Home Manager path.
       await expect(
@@ -209,10 +216,20 @@ test.describe("configuration reference provenance", () => {
       await page.goto("/nightly/docs/config");
       await expect(option(page, "font-family").locator(".option__provenance li")).toHaveText([
         "Since 0.1.0",
-        "Settings › Font",
+        "Settings, › Font",
         "Home Manager: programs.freminal.settings.font.family",
       ]);
       await context.close();
+    });
+
+    test("does not scroll horizontally at 320px", async ({ page }) => {
+      // The Home Manager paths are long unbroken words.
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto("/nightly/docs/config");
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
     });
 
     for (const theme of ["dark", "light"] as const) {

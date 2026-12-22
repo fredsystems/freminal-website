@@ -135,8 +135,10 @@ const sections = await Promise.all(
                       {trail.map((step, index) => (
                         <>
                           {index > 0 && (
+                            // The arrow is drawn, not read; a screen
+                            // reader hears a comma between the steps.
                             <>
-                              {" "}
+                              <span class="visually-hidden">,</span>{" "}
                               <span aria-hidden="true">›</span>{" "}
                             </>
                           )}

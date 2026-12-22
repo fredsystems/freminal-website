@@ -17,7 +17,10 @@ import type { Channel } from "./inputs.ts";
  * `SCHEMA_VERSIONS` of `src/utils/site-data/schemas.ts`, which a test keeps
  * in step). The sync stays free of Astro imports, so the list is repeated.
  */
-export const SCHEMA_VERSIONS: readonly number[] = [1, 2];
+export const SCHEMA_VERSIONS = [1, 2] as const;
+
+/** `SCHEMA_VERSIONS` widened, so any number can be looked up in it. */
+const READABLE_VERSIONS: readonly number[] = SCHEMA_VERSIONS;
 
 const COMMIT = /^[0-9a-f]{40}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
@@ -55,7 +58,7 @@ export function checkManifest(dir: string, channel: Channel, tag: string): { com
     throw new SyncError("the bundle's manifest.json is not an object");
   }
   const schemaVersion = "schema_version" in manifest ? manifest.schema_version : undefined;
-  if (typeof schemaVersion !== "number" || !SCHEMA_VERSIONS.includes(schemaVersion)) {
+  if (typeof schemaVersion !== "number" || !READABLE_VERSIONS.includes(schemaVersion)) {
     throw new SyncError(
       `the bundle's manifest has schema_version ${JSON.stringify(schemaVersion)}; the site reads ${SCHEMA_VERSIONS.join(" and ")}`,
     );
