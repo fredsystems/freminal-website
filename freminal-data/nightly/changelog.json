@@ -1,6 +1,389 @@
 {
   "released": [
     {
+      "date": "2026-12-21",
+      "entries": [
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "`CSI ? 5 W` (DECST8C) resets the tab stops to every 8 columns."
+        },
+        {
+          "advisories": [],
+          "area": "clipboard",
+          "details": "Programs write several data types at once (text, images, any MIME type) and read them back with `OSC 5522`, from the clipboard or the PRIMARY selection where the platform has one. Listing the types the clipboard holds needs no prompt; reading their contents asks, unless that read is already authorized (an \"allow for this session\" grant, or a paste event's one-time password), and the prompt names the tab and pane that asked. A program that gives a password and a name can be allowed for the rest of the pane's life, and the next request with that password is answered without a prompt; the password is never stored, only a digest. Set `[security] kitty_clipboard_read = \"off\"` to refuse every read, the listing included. Writes follow `[security] allow_clipboard_write`. A program can also turn on paste events (`CSI ? 5522 h`): when you paste, it is told what the clipboard holds and given a one-time password instead of being sent text, so no bracketed paste is sent and the paste guard does not run; the program's own read then goes ahead without a prompt, once, within a minute, or asks you as usual. Data types other than text work on Linux (Wayland and X11), macOS and Windows; where freminal can only reach a text clipboard, other types are refused, and macOS and Windows have no PRIMARY selection.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Programs can read and write the clipboard in any data type with kitty's clipboard protocol, and a read asks you first unless you already allowed it."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "Transfers are off by default. Set `kitty_file_transfer = \"ask\"` under `[security]` to get a\nconfirmation prompt for every transfer; with `\"off\"` every transfer is refused. To let one trusted\nprogram skip the prompt, set `kitty_file_transfer_password` under `[security]` (stored in plain\ntext); `kitten transfer` cannot use it, so run it without `-p` and approve the prompt.\n\nFiles sent to your machine are written only inside your home directory, replace an existing file\nat that name, and never get the setuid or setgid bits. The prompt for reading files from your\nmachine lists every requested path in full and marks folders, which are read with everything inside\nthem. Folders, symbolic links, compression and rsync-style deltas all work; a delta that would copy\nfar more than the old file holds fails, and sending that file again without deltas works.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Programs can copy files to and from your machine with kitty's file-transfer protocol, such as `kitten transfer` over ssh, after you confirm."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "Programs place block, beam or underline cursors on cells or rectangles with `CSI > Ps ; ... SP q`, set their color and the text color under them, and can query what is set. Extra cursors blink and look like the main cursor, are not hidden when the main cursor is, and are removed when the screen is cleared with `CSI 2 J`, `CSI 3 J` or `CSI 22 J`, when switching screens or when the terminal is reset.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Multi-cursor editors can now draw extra cursors with kitty's multiple-cursors protocol."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "Text is drawn in a block of cells with a scale of 1 to 7, an explicit width, and a fraction with vertical and horizontal alignment, so headlines, subscripts and superscripts work. Writing over a block, the insert, delete and erase controls, scrolling and resizing handle blocks as the specification describes. Selecting a block copies its text once, and the cursor is drawn over the whole block when it sits on one. Text wider than its width is shrunk to fit, and a resize erases a block unless each of its rows keeps its columns.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Programs can draw larger, smaller and fractionally sized text with kitty's text sizing protocol (OSC 66)."
+        },
+        {
+          "advisories": [],
+          "area": "layouts",
+          "details": "The picker lists the same layouts as the Layouts menu. Type to filter by name, use Up and Down\nto move the highlight, and press Enter or click to load a layout; Escape closes it. The action\nhas no default key, so bind it under `[keybindings]` in `config.toml`.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "The `load_layout` key binding now opens a filterable layout picker, which works even when the menu bar is hidden."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "`CSI ? s` and `CSI ? r` save and restore the modes that have no side effects, and\n`CSI ? Pm s` and `CSI ? Pm r` save and restore the modes you list, as xterm does. `CSI 22 J` pushes\nthe screen, including images, into the scrollback and leaves it blank. A program using SGR-pixel\nmouse reporting (`?1016`) now receives a leave report when the pointer leaves its pane or the window.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Programs can save and restore terminal modes, move the screen into scrollback, and learn when the mouse leaves a pane."
+        },
+        {
+          "advisories": [],
+          "area": "shell-integration",
+          "details": "The path is validated the same way as an OSC 7 report: it must be absolute, valid UTF-8 and free\nof control characters.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Programs can report the working directory with `OSC 9 ; 9 ; path`."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": "A tab shows a badge for the most urgent status its active pane's programs have reported, with a\ntooltip holding the program name, title and message. A finished or failed badge goes away when you\nswitch to the tab, move focus to that pane or type in it, and a working or blocked one goes away when the shell\nexits or starts a new prompt. Nothing is shown outside the freminal window, and the separate\n`OSC 9;4` progress bar is unchanged.\n",
+          "issues": [],
+          "kind": "added",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Programs can report their status (working, blocked, done, failed) with kitty's program-status protocol, and each tab shows it."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": "Paste, broadcast and close confirmations used to be able to share the screen. They now queue, and\nasking to close a pane, tab or window shows its confirmation at once.\n",
+          "issues": [],
+          "kind": "changed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Confirmation prompts now appear one at a time, and a close confirmation appears in front of any other prompt."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "With margins set (`?69`), scrolling the region by many lines at once (SU, SD, IL and DL) moved the\nlines one at a time, so the cost grew with the square of the screen height. On a 300x120 screen a\n120-line scroll dropped from about 58 ms to about 0.4 ms.\n",
+          "issues": [],
+          "kind": "performance",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Scrolling, inserting lines and deleting lines with left and right margins set no longer slow down as the line count grows."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "The command-block gutter color and duration label update when a command finishes or scrolls away, instead of staying stale until the pane is redrawn."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "With left and right margins set (`?69`), ECH stopped at the right margin, and erased a single cell\nwhen the cursor was right of it. It now erases the requested number of cells from the cursor, up\nto the screen edge, wherever the cursor is.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Erase characters (ECH) ignores the left and right margins and erases towards the screen edge, as xterm does."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": "freminal redraws only what changed when the driver allows it. A frame that failed to reach the screen was still counted as shown, so a later partial redraw could leave stale pixels. If the driver keeps failing, freminal retries less and less often rather than redrawing at full speed.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "After the graphics driver fails to show a frame, the next frame is redrawn in full, so parts of the window can no longer keep old content."
+        },
+        {
+          "advisories": [],
+          "area": "graphics",
+          "details": "A program that re-sent an image in pieces many times a second could show a frame without the\nimage while the new copy arrived. freminal now briefly waits for the last piece before redrawing.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Images that a program updates rapidly no longer flicker."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "With left and right margins set (`?69`), ICH, DCH, IL and DL previously changed the line even when\nthe cursor was left of the left margin. They now have no effect there, as the VT510 manual and\nxterm specify. IL and DL, when they act, now also move the cursor to the left margin (the first\ncolumn when no margins are set), as xterm does. Text and text-sizing blocks written in insert mode\noutside the margins overwrite instead of shifting, as in xterm.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "ICH, DCH, IL and DL do nothing with the cursor outside the left and right margins, and IL and DL move the cursor to the left margin."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "With `?69` set, ICH and DCH could leave half of a wide character behind, so the rest of the\nline was drawn one column away from where it was stored and selection, copy and search\ndisagreed with the screen. A wide character is now deleted or moved whole, and one that either\nmargin would cut in two is blanked, the half outside the margin included.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Inserting or deleting characters with left and right margins set no longer splits wide characters or shifts the text after them."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": "This affected new tabs, splits and layout panes with no usable starting directory, including a\nlayout pane whose directory could not be checked in time on a heavily loaded system.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "A pane opens in the root directory when its home directory does not exist, instead of failing to start."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": "When the interface laid a frame out twice, only the changes seen in the second layout were redrawn, so a change seen in the first could stay off screen until something else redrew that area or the window lost focus.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "A change on screen is no longer left undrawn when the interface lays out a frame twice."
+        },
+        {
+          "advisories": [],
+          "area": "notifications",
+          "details": "A malformed progress report is discarded instead of being shown as notification text.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "ConEmu OSC 9 sub-commands, such as progress reports, no longer show up as notifications."
+        },
+        {
+          "advisories": [],
+          "area": "clipboard",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "OSC 52 now honors PRIMARY and the other selections it names, clears on empty data, keeps binary data intact, and no longer drops all-digit payloads."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": "The program running in the pane is now hung up when the pane closes, as a hardware terminal\nhangs up its line, and a shell that ignores the hangup is ended after five seconds.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [
+            "linux",
+            "macos"
+          ],
+          "prs": [],
+          "summary": "Closing a pane, tab or window no longer runs a command that was typed but not entered."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "The padlock at a password prompt no longer leaves stale icons behind when the cursor trail animates, and no longer stays put while the view scrolls."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": null,
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "`CSI ? 1048 h` and `l` no longer save or restore the cursor while `?1046` forbids the alternate screen, as in xterm."
+        },
+        {
+          "advisories": [],
+          "area": "rendering",
+          "details": "A page with many large or varied characters at once can use up the space freminal keeps for drawn glyphs. Characters that did not fit were left blank and were never tried again, so they stayed missing until their own line changed. They are now drawn once there is room again.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Characters that were missing from a screen full of many different glyphs now appear as soon as there is room, instead of staying blank until their line changes."
+        },
+        {
+          "advisories": [],
+          "area": "ui",
+          "details": "The startup error panel, the new tab, split and window messages, and the layout error panel all show it.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "When a shell or command cannot be started, the error now names the program and the reason."
+        },
+        {
+          "advisories": [],
+          "area": "tabs-and-panes",
+          "details": "This affected a program that cannot be run even though its file exists, such as a script whose\ninterpreter is missing.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [
+            "linux",
+            "macos"
+          ],
+          "prs": [],
+          "summary": "When the shell or program to start cannot be executed, freminal now reports the failure instead of opening a pane whose program silently exited."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "It used to wrap at the right margin. After the wrap, text continues from the left margin.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "With left and right margins set, text printed two or more columns right of the right margin now runs to the screen edge before wrapping, as in xterm."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "The system and user `PATH` entries from the registry are added after it, without duplicates, so a\n`PATH` set by a dev shell, a script or a parent terminal is no longer lost in new panes.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [
+            "windows"
+          ],
+          "prs": [],
+          "summary": "On Windows, panes now keep the `PATH` freminal was started with instead of having it replaced."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "A name like `grunt` now finds `grunt.cmd` instead of an extensionless script beside it, `pip3.12`\nfinds `pip3.12.exe`, and a directory with a matching name is no longer picked.\n",
+          "issues": [],
+          "kind": "fixed",
+          "migration": null,
+          "platforms": [
+            "windows"
+          ],
+          "prs": [],
+          "summary": "On Windows, starting a program by name no longer crashes when `PATHEXT` has an empty entry, and finds the right file."
+        },
+        {
+          "advisories": [],
+          "area": "config",
+          "details": "A config file that is a symbolic link, such as one managed by a Nix home-manager module, is left\nas it is, and a mode that cannot be changed never stops the settings from being saved.\n",
+          "issues": [],
+          "kind": "security",
+          "migration": null,
+          "platforms": [
+            "linux",
+            "macos"
+          ],
+          "prs": [],
+          "summary": "Saving settings creates the config file readable by you alone, and makes an existing one so when it holds a file-transfer password."
+        },
+        {
+          "advisories": [],
+          "area": "graphics",
+          "details": "Only affected setups with `[security] allow_kitty_file_transfer = true`. Shared-memory images\nare now opened without waiting, and anything that is not a shared-memory object is refused and\nleft in place. On OpenBSD, shared-memory transmission is now always refused: the system's\nshared-memory call cannot be made safe against this, so send images directly or as files\ninstead.\n",
+          "issues": [],
+          "kind": "security",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "A named pipe planted under a kitty graphics shared-memory name can no longer freeze a pane, or be deleted if you own it."
+        },
+        {
+          "advisories": [],
+          "area": "terminal",
+          "details": "Programs running in the terminal can send content inside escape sequences: clipboard writes,\ndesktop notifications, window titles, hyperlinks, working directories, images and file\ntransfers. With debug or trace logging turned on, parts of that content could end up in the log\nfile, including whenever a later, unrelated sequence failed to parse. Logs now record which kind\nof sequence arrived, its length and why it was rejected, never what it carried. Pasted and typed\ntext and toast text are kept out of the logs as well.\n",
+          "issues": [],
+          "kind": "security",
+          "migration": null,
+          "platforms": [],
+          "prs": [],
+          "summary": "Debug and trace logs no longer record clipboard data, notification text, titles, links, file paths or other content sent by programs."
+        }
+      ],
+      "highlights": "freminal now supports kitty's newest protocols: programs can draw larger, smaller and\nfractionally sized text (OSC 66), copy files to and from your machine, such as with\n`kitten transfer` over ssh, once you turn it on and confirm (OSC 5113), read and write the\nclipboard in any data type after asking you (OSC 5522), draw the extra cursors of multi-cursor\neditors, and show their status on the tab. A new layout picker loads a saved layout from a key\nbinding, confirmation prompts now appear one at a time, and programs can save and restore modes\nand push the screen into scrollback. This release also brings editing with left and right\nmargins in line with xterm, names the program and reason when a shell cannot start, no longer\nruns a typed but unentered command when its pane closes, and keeps program content out of debug\nlogs.\n",
+      "version": "0.13.3"
+    },
+    {
       "date": "2026-12-15",
       "entries": [
         {
@@ -3629,262 +4012,14 @@
   "unreleased": [
     {
       "advisories": [],
-      "area": "rendering",
-      "details": null,
-      "issues": [],
-      "kind": "fixed",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "The command-block gutter colour and duration label update when a command finishes or scrolls away, instead of staying stale until the pane is redrawn."
-    },
-    {
-      "advisories": [],
-      "area": "config",
-      "details": "A config file that is a symbolic link, such as one managed by a Nix home-manager module, is left\nas it is, and a mode that cannot be changed never stops the settings from being saved.\n",
-      "issues": [],
-      "kind": "security",
-      "migration": null,
-      "platforms": [
-        "linux",
-        "macos"
-      ],
-      "prs": [],
-      "summary": "Saving settings creates the config file readable by you alone, and makes an existing one so when it holds a file-transfer password."
-    },
-    {
-      "advisories": [],
       "area": "terminal",
-      "details": null,
-      "issues": [],
-      "kind": "added",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "`CSI ? 5 W` (DECST8C) resets the tab stops to every 8 columns."
-    },
-    {
-      "advisories": [],
-      "area": "rendering",
-      "details": "Freminal redraws only what changed when the driver allows it. A frame that failed to reach the screen was still counted as shown, so a later partial redraw could leave stale pixels. If the driver keeps failing, freminal retries less and less often rather than redrawing at full speed.\n",
+      "details": "A wide character such as `中` that follows an insert (ICH or insert mode) was drawn one column to the\nright of the cell it was stored in, so selecting and copying it picked up the wrong text. Wide\ncharacters now keep both of their columns, and what is on screen matches what is stored.\n\nWriting a wide character so that its second column lands on the first column of another wide\ncharacter no longer leaves half of the old character behind: the old character is cleared whole.\n\nErasing characters (ECH), erasing in a line (EL) and erasing in the display (ED) now clear a wide\ncharacter whole when the erase starts on its second column or ends on its first, as xterm does.\nBefore, one half could stay behind.\n\nInserting blanks (ICH) inside a wide character now clears that character and inserts exactly the\nrequested number of columns at the cursor, as xterm does. Before, the character was split in two,\nor moved along with the text. A wide character that an insert pushes against the right edge, with\nonly its first column left on the line, is cleared rather than left half drawn.\n\nDeleting characters (DCH) inside a wide character now clears that character and removes exactly the\nrequested number of columns from the cursor, as xterm does. Before, deleting one column on a wide\ncharacter removed both of its columns, which left the rest of the line a column away from where the\nprogram expected it.\n\nWith left and right margins set, scrolling, inserting lines and deleting lines no longer split a\nwide character that crosses a margin. The character is cleared whole, including the half outside the\nmargins, instead of leaving half of it behind.\n",
       "issues": [],
       "kind": "fixed",
       "migration": null,
       "platforms": [],
       "prs": [],
-      "summary": "After the graphics driver fails to show a frame, the next frame is redrawn in full, so parts of the window can no longer keep old content."
-    },
-    {
-      "advisories": [],
-      "area": "clipboard",
-      "details": "Programs write several data types at once (text, images, any MIME type) and read them back with `OSC 5522`, from the clipboard or the PRIMARY selection where the platform has one. Listing the types the clipboard holds needs no prompt; reading their contents asks, unless that read is already authorized (an \"allow for this session\" grant, or a paste event's one-time password), and the prompt names the tab and pane that asked. A program that gives a password and a name can be allowed for the rest of the pane's life, and the next request with that password is answered without a prompt; the password is never stored, only a digest. Set `[security] kitty_clipboard_read = \"off\"` to refuse every read, the listing included. Writes follow `[security] allow_clipboard_write`. A program can also turn on paste events (`CSI ? 5522 h`): when you paste, it is told what the clipboard holds and given a one-time password instead of being sent text, so no bracketed paste is sent and the paste guard does not run; the program's own read then goes ahead without a prompt, once, within a minute, or asks you as usual. Data types other than text work on Linux (Wayland and X11), macOS and Windows; where freminal can only reach a text clipboard, other types are refused, and macOS and Windows have no PRIMARY selection.\n",
-      "issues": [],
-      "kind": "added",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "Programs can read and write the clipboard in any data type with kitty's clipboard protocol, and a read asks you first unless you already allowed it."
-    },
-    {
-      "advisories": [],
-      "area": "terminal",
-      "details": "Transfers are off by default. Set `kitty_file_transfer = \"ask\"` under `[security]` to get a\nconfirmation prompt for every transfer; with `\"off\"` every transfer is refused. To let one trusted\nprogram skip the prompt, set `kitty_file_transfer_password` under `[security]` (stored in plain\ntext); `kitten transfer` cannot use it, so run it without `-p` and approve the prompt.\n\nFiles sent to your machine are written only inside your home directory, replace an existing file\nat that name, and never get the setuid or setgid bits. The prompt for reading files from your\nmachine lists every requested path in full and marks folders, which are read with everything inside\nthem. Folders, symbolic links, compression and rsync-style deltas all work; a delta that would copy\nfar more than the old file holds fails, and sending that file again without deltas works.\n",
-      "issues": [],
-      "kind": "added",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "Programs can copy files to and from your machine with kitty's file-transfer protocol, such as `kitten transfer` over ssh, after you confirm."
-    },
-    {
-      "advisories": [],
-      "area": "terminal",
-      "details": "Programs place block, beam or underline cursors on cells or rectangles with `CSI > Ps ; ... SP q`, set their colour and the text colour under them, and can query what is set. Extra cursors blink and look like the main cursor, are not hidden when the main cursor is, and are removed when the screen is cleared with `CSI 2 J`, `CSI 3 J` or `CSI 22 J`, when switching screens or when the terminal is reset.\n",
-      "issues": [],
-      "kind": "added",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "Multi-cursor editors can now draw extra cursors with kitty's multiple-cursors protocol."
-    },
-    {
-      "advisories": [],
-      "area": "graphics",
-      "details": "Only affected setups with `[security] allow_kitty_file_transfer = true`. Shared-memory images\nare now opened without waiting, and anything that is not a shared-memory object is refused and\nleft in place. On OpenBSD, shared-memory transmission is now always refused: the system's\nshared-memory call cannot be made safe against this, so send images directly or as files\ninstead.\n",
-      "issues": [],
-      "kind": "security",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "A named pipe planted under a kitty graphics shared-memory name could freeze a pane, or be deleted if the user owned it."
-    },
-    {
-      "advisories": [],
-      "area": "terminal",
-      "details": "Text is drawn in a block of cells with a scale of 1 to 7, an explicit width, and a fraction with vertical and horizontal alignment, so headlines, subscripts and superscripts work. Writing over a block, the insert, delete and erase controls, scrolling and resizing handle blocks as the specification describes. Selecting a block copies its text once, and the cursor is drawn over the whole block when it sits on one. Text wider than its width is shrunk to fit, and a resize erases a block unless each of its rows keeps its columns.\n",
-      "issues": [],
-      "kind": "added",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "Programs can draw larger, smaller and fractionally sized text with kitty's text sizing protocol (OSC 66)."
-    },
-    {
-      "advisories": [],
-      "area": "layouts",
-      "details": "The picker lists the same layouts as the Layouts menu. Type to filter by name, use Up and Down\nto move the highlight, and press Enter or click to load a layout; Escape closes it. The action\nhas no default key, so bind it under `[keybindings]` in `config.toml`.\n",
-      "issues": [],
-      "kind": "added",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "The `load_layout` key binding now opens a filterable layout picker, which works even when the menu bar is hidden."
-    },
-    {
-      "advisories": [],
-      "area": "terminal",
-      "details": "`CSI ? s` and `CSI ? r` save and restore the modes that have no side effects, and\n`CSI ? Pm s` and `CSI ? Pm r` save and restore the modes you list, as xterm does. `CSI 22 J` pushes\nthe screen, including images, into the scrollback and leaves it blank. A program using SGR-pixel\nmouse reporting (`?1016`) now receives a leave report when the pointer leaves its pane or the window.\n",
-      "issues": [],
-      "kind": "added",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "Programs can save and restore terminal modes, move the screen into scrollback, and learn when the mouse leaves a pane."
-    },
-    {
-      "advisories": [],
-      "area": "tabs-and-panes",
-      "details": "This affected new tabs, splits and layout panes with no usable starting directory, including a\nlayout pane whose directory could not be checked in time on a heavily loaded system.\n",
-      "issues": [],
-      "kind": "fixed",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "A pane opens in the root directory when its home directory does not exist, instead of failing to start."
-    },
-    {
-      "advisories": [],
-      "area": "rendering",
-      "details": "When the interface laid a frame out twice, only the changes seen in the second layout were redrawn, so a change seen in the first could stay off screen until something else redrew that area or the window lost focus.\n",
-      "issues": [],
-      "kind": "fixed",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "A change on screen is no longer left undrawn when the interface lays out a frame twice."
-    },
-    {
-      "advisories": [],
-      "area": "ui",
-      "details": "Paste, broadcast and close confirmations used to be able to share the screen. They now queue, and\nasking to close a pane, tab or window shows its confirmation at once.\n",
-      "issues": [],
-      "kind": "changed",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "Confirmation prompts now appear one at a time, and a close confirmation appears in front of any other prompt."
-    },
-    {
-      "advisories": [],
-      "area": "notifications",
-      "details": "A malformed progress report is discarded instead of being shown as notification text.\n",
-      "issues": [],
-      "kind": "fixed",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "ConEmu OSC 9 sub-commands, such as progress reports, no longer show up as notifications."
-    },
-    {
-      "advisories": [],
-      "area": "shell-integration",
-      "details": "The path is validated the same way as an OSC 7 report: it must be absolute, valid UTF-8 and free\nof control characters.\n",
-      "issues": [],
-      "kind": "added",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "Programs can report the working directory with `OSC 9 ; 9 ; path`."
-    },
-    {
-      "advisories": [],
-      "area": "clipboard",
-      "details": null,
-      "issues": [],
-      "kind": "fixed",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "OSC 52 now honours PRIMARY and the other selections it names, clears on empty data, keeps binary data intact, and no longer drops all-digit payloads."
-    },
-    {
-      "advisories": [],
-      "area": "tabs-and-panes",
-      "details": "The program running in the pane is now hung up when the pane closes, as a hardware terminal\nhangs up its line, and a shell that ignores the hangup is ended after five seconds.\n",
-      "issues": [],
-      "kind": "fixed",
-      "migration": null,
-      "platforms": [
-        "linux",
-        "macos"
-      ],
-      "prs": [],
-      "summary": "Closing a pane, tab or window no longer runs a command that was typed but not entered."
-    },
-    {
-      "advisories": [],
-      "area": "rendering",
-      "details": null,
-      "issues": [],
-      "kind": "fixed",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "The padlock at a password prompt no longer leaves stale icons behind when the cursor trail animates, and no longer stays put while the view scrolls."
-    },
-    {
-      "advisories": [],
-      "area": "terminal",
-      "details": "Programs running in the terminal can send content inside escape sequences: clipboard writes,\ndesktop notifications, window titles, hyperlinks, working directories, images and file\ntransfers. With debug or trace logging turned on, parts of that content could end up in the log\nfile, including whenever a later, unrelated sequence failed to parse. Logs now record which kind\nof sequence arrived, its length and why it was rejected, never what it carried. Pasted and typed\ntext and toast text are kept out of the logs as well.\n",
-      "issues": [],
-      "kind": "security",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "Debug and trace logs no longer record clipboard data, notification text, titles, links, file paths or other content sent by programs."
-    },
-    {
-      "advisories": [],
-      "area": "tabs-and-panes",
-      "details": "A tab shows a badge for the most urgent status its active pane's programs have reported, with a\ntooltip holding the program name, title and message. A finished or failed badge goes away when you\nswitch to the tab, move focus to that pane or type in it, and a working or blocked one goes away when the shell\nexits or starts a new prompt. Nothing is shown outside the freminal window, and the separate\n`OSC 9;4` progress bar is unchanged.\n",
-      "issues": [],
-      "kind": "added",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "Programs can report their status (working, blocked, done, failed) with kitty's program-status protocol, and each tab shows it."
-    },
-    {
-      "advisories": [],
-      "area": "terminal",
-      "details": null,
-      "issues": [],
-      "kind": "fixed",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "`CSI ? 1048 h` and `l` no longer save or restore the cursor while `?1046` forbids the alternate screen, as in xterm."
-    },
-    {
-      "advisories": [],
-      "area": "terminal",
-      "details": "It used to wrap at the right margin. After the wrap, text continues from the left margin.\n",
-      "issues": [],
-      "kind": "fixed",
-      "migration": null,
-      "platforms": [],
-      "prs": [],
-      "summary": "With left and right margins set, text printed two or more columns right of the right margin now runs to the screen edge before wrapping, as in xterm."
+      "summary": "Wide characters written in insert mode or after an insert are no longer drawn a column away from where they are stored."
     }
   ]
 }

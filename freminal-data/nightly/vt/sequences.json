@@ -77,7 +77,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "With DECLRMM on, the shift is confined to the right margin. While the cursor is\noutside the left and right margins nothing shifts and new text overwrites, as\nin xterm.\n",
     "example": null,
     "family": "ansi-mode",
     "gap": null,
@@ -91,6 +91,12 @@
         "page": null,
         "section": "7.2.10",
         "source": "ecma-48"
+      },
+      {
+        "anchor": null,
+        "page": "IRM.html",
+        "section": null,
+        "source": "vt510"
       }
     ],
     "status": "done",
@@ -781,7 +787,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling, as xterm's `CursorIndex` does. The 8-bit form (`0x84`)\nacts only when S8C1T is active, in ANSI mode, and at a UTF-8 character\nboundary; VT52 mode has no 8-bit C1 forms.",
+    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling, as xterm's `CursorIndex` does. When the cursor is on the\nbottom margin and left and right margins are set, the scroll clears a wide\ncharacter crossing a margin, both halves, on every line it touches. The 8-bit\nform (`0x84`) acts only when S8C1T is active, in ANSI mode, and at a UTF-8\ncharacter boundary; VT52 mode has no 8-bit C1 forms.",
     "example": null,
     "family": "c1",
     "gap": null,
@@ -804,7 +810,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling (the same rule as Index). The 8-bit form (`0x85`) acts\nonly when S8C1T is active, in ANSI mode, and at a UTF-8 character\nboundary.",
+    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling (the same rule as Index), and a scroll at the bottom margin\nwith left and right margins set clears a wide character crossing a margin, both\nhalves, on every line it touches. The 8-bit form (`0x85`) acts only when S8C1T\nis active, in ANSI mode, and at a UTF-8 character boundary.",
     "example": null,
     "family": "c1",
     "gap": null,
@@ -894,7 +900,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "The 8-bit form (`0x8D`) acts only when S8C1T is active, in\nANSI mode, and at a UTF-8 character boundary.",
+    "description": "When the cursor is on the top margin and left and right margins\nare set, the scroll clears a wide character crossing a margin, both halves, on\nevery line it touches. The 8-bit form (`0x8D`) acts only when S8C1T is active, in\nANSI mode, and at a UTF-8 character boundary.",
     "example": null,
     "family": "c1",
     "gap": null,
@@ -1477,7 +1483,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Vacated cells, including the right edge the shift leaves behind, take only\nthe current background colour (BCE); with DECLRMM on, the shift is\nconfined to the right margin.\n",
+    "description": "Vacated cells, including the right edge the shift leaves behind, take only\nthe current background colour (BCE); with DECLRMM on, the shift is\nconfined to the right margin, and nothing happens while the cursor is outside\nthe left and right margins. Exactly Ps columns are removed from the cursor. The\nwide character the cursor is inside, and one the deleted range ends inside, are\ncleared whole rather than left half drawn; a wide character the right margin\nwould cut in two is cleared too, including its half outside the margin, and so\nis one the left margin cuts when the cursor is on its continuation, including\nits half left of the margin (a cursor further right leaves that character\nalone).\n",
     "example": "printf \"\\e[2P\"",
     "family": "csi",
     "gap": null,
@@ -1491,6 +1497,12 @@
         "page": null,
         "section": "8.3.26",
         "source": "ecma-48"
+      },
+      {
+        "anchor": null,
+        "page": "DCH.html",
+        "section": null,
+        "source": "vt510"
       },
       {
         "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Ps-P.1C90",
@@ -1851,7 +1863,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Gated by DECLRMM (`?69`); parameters are 1-based. Confines ECH, ICH, DCH,\nIL, DL, SU, SD, margin-triggered IND/RI/LF/NEL, wrap, and cursor motion to\nthe margins. Text printed with the cursor two or more columns right of the\nright margin runs to the screen edge, then wraps to the left margin, as in\nxterm. The column just after the right margin is also where a pending wrap\nwaits, so text printed there still wraps at the margin. A resize revalidates\nthe margins: full-width margins follow the new width, margins that no\nlonger fit reset to full width, and a still-valid pair is kept. The plain `CSI s` form is ambiguous with SCOSC\n(Save Cursor Position) and is disambiguated by parameter count and by\nwhether DECLRMM is enabled; see `csi-scosc.toml`.\n",
+    "description": "Gated by DECLRMM (`?69`); parameters are 1-based. Confines ICH, DCH, IL, DL,\nSU, SD, margin-triggered IND/RI/LF/NEL, wrap, and cursor motion to the\nmargins. ECH ignores them and erases towards the screen edge. ICH, DCH, IL and\nDL do nothing while the cursor is outside the left and right margins, and IL\nand DL move the cursor to the left margin. Text printed with the cursor two or\nmore columns right of the right margin runs to the screen edge, then wraps to\nthe left margin, as in xterm. The column just after the right margin is also\nwhere a pending wrap waits, so text printed there still wraps at the margin. A\nresize revalidates the margins: full-width margins follow the new width,\nmargins that no longer fit reset to full width, and a still-valid pair is\nkept. The plain `CSI s` form is ambiguous with SCOSC (Save Cursor Position)\nand is disambiguated by parameter count and by whether DECLRMM is enabled; see\n`csi-scosc.toml`.\n",
     "example": "printf \"\\e[?69h\\e[5;75s\"",
     "family": "csi",
     "gap": null,
@@ -1999,7 +2011,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "New whole-row blanks use default attributes (not BCE, matching kitty).\nWith DECLRMM on, the column-confined fill takes only the current\nbackground.\n",
+    "description": "New whole-row blanks use default attributes (not BCE, matching kitty).\nWith DECLRMM on, the column-confined fill takes only the current\nbackground. With DECLRMM on, nothing happens while the cursor is outside the\nleft and right margins. Otherwise the cursor moves to the left margin (the\nfirst column when no margins are set). When left and right margins are set, a\nwide character crossing a margin is cleared, both halves, on every line the\ndelete touches.\n",
     "example": "printf \"\\e[2M\"",
     "family": "csi",
     "gap": null,
@@ -2013,6 +2025,12 @@
         "page": null,
         "section": "8.3.32",
         "source": "ecma-48"
+      },
+      {
+        "anchor": null,
+        "page": "DL.html",
+        "section": null,
+        "source": "vt510"
       },
       {
         "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Ps-M.1C8D",
@@ -2057,7 +2075,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Erased cells take only the current background colour (BCE).\n",
+    "description": "Erased cells take only the current background colour (BCE). The left and right\nmargins do not matter: with DECLRMM on, the erase still runs from the cursor\ntowards the screen edge, wherever the cursor is. The count is clamped at the\nscreen edge. An erase that starts or ends inside a wide character clears the\nwhole character, with the erase background colour.\n",
     "example": "printf \"\\e[2X\"",
     "family": "csi",
     "gap": null,
@@ -2073,6 +2091,12 @@
         "source": "ecma-48"
       },
       {
+        "anchor": null,
+        "page": "ECH.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
         "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Ps-X.1C98",
         "page": null,
         "section": null,
@@ -2086,7 +2110,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Erased cells take only the current background colour (BCE).\n\n`CSI 22 J` is a kitty extension that first moves the screen into the scrollback; see [move screen to scrollback](/docs/vt/csi-move-to-scrollback/).\n",
+    "description": "Erased cells take only the current background colour (BCE). An erase that\nstarts or ends inside a wide character clears the whole character.\n\n`CSI 22 J` is a kitty extension that first moves the screen into the scrollback; see [move screen to scrollback](/docs/vt/csi-move-to-scrollback/).\n",
     "example": "printf \"\\e[2J\"",
     "family": "csi",
     "gap": null,
@@ -2115,7 +2139,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Erased cells take only the current background colour (BCE).\n",
+    "description": "Erased cells take only the current background colour (BCE). An erase that\nstarts or ends inside a wide character clears the whole character.\n",
     "example": "printf \"\\e[2K\"",
     "family": "csi",
     "gap": null,
@@ -2202,7 +2226,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Inserted blanks take only the current background colour (BCE); with\nDECLRMM on, the shift is confined to the right margin.\n",
+    "description": "Inserted blanks take only the current background colour (BCE); with\nDECLRMM on, the shift is confined to the right margin, and nothing happens\nwhile the cursor is outside the left and right margins. A cursor inside a wide\ncharacter clears that character first, then exactly Ps columns open at the\ncursor. A wide character the shift pushes past the right edge (or the right\nmargin) with only its first half left is cleared. With DECLRMM on, a wide\ncharacter the right margin cuts in two (head on the right margin, continuation\njust outside) is cleared whole before the shift, including its half outside the\nmargin, and so is one the left margin cuts when the cursor is on its\ncontinuation, including its half left of the margin (a cursor further right\nleaves that character alone).\n",
     "example": "printf \"\\e[2@\"",
     "family": "csi",
     "gap": null,
@@ -2218,6 +2242,12 @@
         "source": "ecma-48"
       },
       {
+        "anchor": null,
+        "page": "ICH.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
         "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Ps-@.1C80",
         "page": null,
         "section": null,
@@ -2231,7 +2261,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "New whole-row blanks use default attributes (not BCE, matching kitty).\nWith DECLRMM on, the column-confined fill takes only the current\nbackground.\n",
+    "description": "New whole-row blanks use default attributes (not BCE, matching kitty).\nWith DECLRMM on, the column-confined fill takes only the current\nbackground. With DECLRMM on, nothing happens while the cursor is outside the\nleft and right margins. Otherwise the cursor moves to the left margin (the\nfirst column when no margins are set). When left and right margins are set, a\nwide character crossing a margin is cleared, both halves, on every line the\ninsert touches.\n",
     "example": "printf \"\\e[2L\"",
     "family": "csi",
     "gap": null,
@@ -2245,6 +2275,12 @@
         "page": null,
         "section": "8.3.67",
         "source": "ecma-48"
+      },
+      {
+        "anchor": null,
+        "page": "IL.html",
+        "section": null,
+        "source": "vt510"
       },
       {
         "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Ps-L.1C8C",
@@ -2549,7 +2585,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Confined to the DECSTBM top/bottom scroll region, and to the DECSLRM\nleft/right margins when DECLRMM is active (mirroring IL/DL). Vacated whole\nrows take default attributes (no BCE, matching kitty); the DECLRMM\ncolumn-confined fill takes only the current background.\n",
+    "description": "Confined to the DECSTBM top/bottom scroll region, and to the DECSLRM\nleft/right margins when DECLRMM is active (mirroring IL/DL). Vacated whole\nrows take default attributes (no BCE, matching kitty); the DECLRMM\ncolumn-confined fill takes only the current background. When left and right\nmargins are set, a wide character crossing a margin is cleared, both halves,\non every line the scroll touches.\n",
     "example": "printf \"\\e[2T\"",
     "family": "csi",
     "gap": null,
@@ -2633,7 +2669,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Confined to the DECSTBM top/bottom scroll region, and to the DECSLRM\nleft/right margins when DECLRMM is active (mirroring IL/DL). Vacated whole\nrows take default attributes (no BCE, matching kitty); the DECLRMM\ncolumn-confined fill takes only the current background.\n",
+    "description": "Confined to the DECSTBM top/bottom scroll region, and to the DECSLRM\nleft/right margins when DECLRMM is active (mirroring IL/DL). Vacated whole\nrows take default attributes (no BCE, matching kitty); the DECLRMM\ncolumn-confined fill takes only the current background. When left and right\nmargins are set, a wide character crossing a margin is cleared, both halves,\non every line the scroll touches.\n",
     "example": "printf \"\\e[2S\"",
     "family": "csi",
     "gap": null,
