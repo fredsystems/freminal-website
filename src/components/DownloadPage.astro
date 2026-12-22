@@ -1,0 +1,74 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { installDocsHref } from "../utils/downloads";
+import type { ChannelData } from "../utils/site-data/load";
+import CommandBlock from "./CommandBlock.astro";
+import DownloadView from "./DownloadView.astro";
+import NoData from "./NoData.astro";
+
+// The download page for one channel: `/download` and `/download/nightly`
+// differ only in which channel `data` is. How to install each package (and
+// Nix) is freminal's documentation, not this page's: it links to the install
+// guide of the channel on show.
+
+interface Props {
+  /** The channel on show, or `null` when the site has no data. */
+  data: ChannelData | null;
+  channels: ChannelData[];
+}
+
+const { data, channels } = Astro.props;
+const install = data === null ? null : installDocsHref(data);
+// Generic advice about the downloaded files, not a fact about freminal.
+const verifyCommand = "sha256sum --check --ignore-missing SHA256SUMS";
+const title = data?.channel === "nightly" && channels.length > 1 ? "Download nightly" : "Download";
+---
+
+<BaseLayout
+  title={title}
+  description="Stable and nightly builds of freminal for Linux, macOS and Windows."
+>
+  <h1>Download</h1>
+
+  {
+    data === null ? (
+      <NoData />
+    ) : (
+      <>
+        <DownloadView data={data} channels={channels} />
+
+        {install !== null && (
+          <section class="section" aria-labelledby="install-title">
+            <h2 id="install-title">Installing</h2>
+            <p>
+              How to install each package, and how to run freminal with Nix, is in the{" "}
+              <a href={install.href}>{install.guide ? "installation guide" : "documentation"}</a>.
+            </p>
+          </section>
+        )}
+
+        <section class="section" aria-labelledby="verify-title">
+          <h2 id="verify-title">Verifying a download</h2>
+          <p>
+            Each release lists the SHA-256 of every file in its SHA256SUMS. With the file and
+            SHA256SUMS in the same directory:
+          </p>
+          <CommandBlock code={verifyCommand} />
+        </section>
+      </>
+    )
+  }
+</BaseLayout>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .section {
+    margin-block-start: $space-2xl;
+
+    p,
+    pre {
+      margin-block-start: $space-sm;
+    }
+  }
+</style>

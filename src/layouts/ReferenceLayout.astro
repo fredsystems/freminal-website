@@ -38,7 +38,7 @@ const crumb = parent ?? {
   </nav>
   <h1>{title}</h1>
   <p class="reference__lede">
-    <slot name="lede">{description}</slot>
+    <slot name="lede">{description}</slot>{" "}
     <span class="reference__version">Describes freminal {data.manifest.version}.</span>
   </p>
   <slot />

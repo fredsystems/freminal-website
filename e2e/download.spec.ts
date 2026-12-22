@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const fixture = (path: string): unknown =>
   JSON.parse(readFileSync(`test/fixtures/site-data/${path}`, "utf8"));
@@ -16,68 +16,113 @@ const assets = fixture("stable/assets.json") as Array<{
   url: string;
 }>;
 
+const PLATFORMS = [
+  "Linux (x86-64)",
+  "Linux (ARM64)",
+  "macOS (Apple silicon)",
+  "Windows (x86-64)",
+  "Other files",
+];
+
+/** The platform picker's radio group. */
+function platformGroup(page: Page) {
+  return page.getByRole("group", { name: "Platform" });
+}
+
+/**
+ * Chooses each platform in turn and checks that its files, and only its,
+ * show, until every file in `expected` has been seen.
+ */
+async function checkEveryFile(
+  page: Page,
+  expected: Array<{ name: string; sha256: string; url: string }>,
+): Promise<void> {
+  const choices = platformGroup(page).locator("label");
+  const seen = new Set<string>();
+  for (let index = 0; index < (await choices.count()); index += 1) {
+    await choices.nth(index).click();
+    const shown = page.locator(".platform:visible");
+    await expect(shown).toHaveCount(1);
+    for (const asset of expected) {
+      const link = shown.getByRole("link", { name: new RegExp(`^Download ${asset.name} `) });
+      if ((await link.count()) === 0) {
+        continue;
+      }
+      await expect(link).toHaveAttribute("href", asset.url);
+      await expect(shown.getByText(asset.sha256, { exact: true })).toBeVisible();
+      seen.add(asset.name);
+    }
+  }
+  expect([...seen].sort()).toEqual(expected.map((asset) => asset.name).sort());
+}
+
 test.describe("download page", () => {
-  test("lists stable, then nightly", async ({ page }) => {
+  test("opens on the stable release, with a tab to the nightly", async ({ page }) => {
     await page.goto("/download");
 
+    const tabs = page.getByRole("navigation", { name: "Release channels" });
+    await expect(tabs.getByRole("link", { name: /^Stable/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(tabs.getByRole("link", { name: /^Nightly/ })).toHaveAttribute(
+      "href",
+      "/download/nightly",
+    );
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([
-      "Stable release",
-      "Nightly build",
+      `freminal ${stable.version} Stable`,
       "Installing",
       "Verifying a download",
     ]);
   });
 
-  test("lists every platform of the stable release in a fixed order", async ({ page }) => {
+  test("lists every platform in a fixed order, the first one chosen", async ({ page }) => {
     await page.goto("/download");
 
-    await expect(page.locator("#stable h3")).toHaveText([
-      "Linux (x86-64)",
-      "Linux (ARM64)",
-      "macOS (Apple silicon)",
-      "Windows (x86-64)",
-      "Other files",
+    await expect(page.locator(".platform__title")).toHaveText(PLATFORMS);
+    await expect(platformGroup(page).getByRole("radio").first()).toBeChecked();
+    await expect(page.locator(".platform:visible .platform__title")).toHaveText([
+      PLATFORMS[0] ?? "",
     ]);
   });
 
-  test("shows each file with its link and SHA-256", async ({ page }) => {
+  test("shows each file with its link and SHA-256 under its platform", async ({ page }) => {
     await page.goto("/download");
+    await checkEveryFile(page, assets);
 
-    const stableSection = page.locator("#stable");
-    for (const asset of assets) {
-      const link = stableSection.getByRole("link", { name: new RegExp(`^${asset.name} `) });
-      await expect(link).toHaveAttribute("href", asset.url);
-      await expect(stableSection.getByText(asset.sha256, { exact: true })).toBeVisible();
-    }
-
-    await expect(stableSection.getByRole("link", { name: /^SHA256SUMS/ })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: /^SHA256SUMS/ })).toHaveAttribute(
       "href",
       `https://github.com/fredsystems/freminal/releases/download/${stable.tag}/SHA256SUMS`,
     );
-    await expect(stableSection.getByText(stable.version, { exact: true })).toBeVisible();
   });
 
-  test("lists the nightly build's files and its SHA256SUMS", async ({ page }) => {
-    await page.goto("/download");
+  test("lists the nightly build's files and its SHA256SUMS on its own page", async ({ page }) => {
+    await page.goto("/download/nightly");
 
-    const section = page.locator("#nightly");
-    await expect(section.locator("h3")).toHaveText([
-      "Linux (x86-64)",
-      "Linux (ARM64)",
-      "macOS (Apple silicon)",
-      "Windows (x86-64)",
-      "Other files",
-    ]);
-    for (const asset of nightlyAssets) {
-      await expect(
-        section.getByRole("link", { name: new RegExp(`^${asset.name} `) }),
-      ).toHaveAttribute("href", asset.url);
-      await expect(section.getByText(asset.sha256, { exact: true })).toBeVisible();
-    }
-    await expect(section.getByRole("link", { name: /^SHA256SUMS/ })).toHaveAttribute(
+    await expect(
+      page.getByRole("navigation", { name: "Release channels" }).getByRole("link", {
+        name: /^Nightly/,
+      }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(".platform__title")).toHaveText(PLATFORMS);
+    await checkEveryFile(page, nightlyAssets);
+    await expect(page.getByRole("link", { name: /^SHA256SUMS/ })).toHaveAttribute(
       "href",
       `https://github.com/fredsystems/freminal/releases/download/${nightly.tag}/SHA256SUMS`,
     );
+  });
+
+  test("switches platforms with JavaScript off", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/download");
+    // The picker needs no script: choosing still switches platforms.
+    await platformGroup(page).locator("label").nth(2).click();
+    await expect(platformGroup(page).getByRole("radio").nth(2)).toBeChecked();
+    await expect(page.locator(".platform:visible .platform__title")).toHaveText([
+      PLATFORMS[2] ?? "",
+    ]);
+    await context.close();
   });
 
   test("sends readers to the install guide for commands", async ({ page }) => {

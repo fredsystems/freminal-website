@@ -1,0 +1,17 @@
+---
+import DownloadPage from "../../components/DownloadPage.astro";
+import { siteData } from "../../data/site-data";
+import { presentChannels } from "../../utils/site-data/channels";
+
+// The nightly build's downloads, at /download/nightly (the only channel
+// this route builds). Built whenever there is a nightly, so links
+// to it never break; with no stable release it shows what `/download` does.
+
+export function getStaticPaths() {
+  return siteData.nightly === null ? [] : [{ params: { channel: "nightly" } }];
+}
+
+const channels = presentChannels(siteData);
+---
+
+<DownloadPage data={siteData.nightly} channels={channels} />

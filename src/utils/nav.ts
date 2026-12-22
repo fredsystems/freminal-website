@@ -13,7 +13,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: "Docs", href: "/docs" },
-  { label: "VT reference", href: "/docs/vt" },
+  { label: "VT Reference", href: "/docs/vt" },
   { label: "Download", href: "/download" },
   { label: "Changelog", href: "/changelog" },
   { label: "GitHub", href: "https://github.com/fredsystems/freminal" },

@@ -1,0 +1,150 @@
+---
+// Which part of the changelog is showing, and how to reach the rest: the
+// nightly's unreleased changes (when there is a nightly newer than the
+// release), the current release, and every older release in a menu. The menu
+// is a native popover (`popovertarget`), so it opens, closes on a click
+// outside or Escape, and needs no script. Where CSS anchor positioning is
+// supported it drops down under its button; elsewhere the browser shows it
+// in the middle of the window, which still works.
+
+interface Props {
+  /** `"nightly"`, or the version on show. */
+  current: string;
+  /** Released versions with their dates, newest first. */
+  releases: ReadonlyArray<{ version: string; date: string }>;
+  /** Whether the nightly has unreleased changes to show. */
+  hasNightly: boolean;
+}
+
+const { current, releases, hasNightly } = Astro.props;
+const [latest, ...older] = releases;
+const olderCurrent = older.some((release) => release.version === current);
+const here = (target: string) => (target === current ? "page" : undefined);
+---
+
+<nav class="tabs" aria-label="Changelog versions">
+  <ul role="list">
+    {
+      hasNightly && (
+        <li>
+          <a class="tab" href="/changelog/nightly" aria-current={here("nightly")}>
+            Nightly <span class="tab__note">unreleased</span>
+          </a>
+        </li>
+      )
+    }
+    {
+      latest !== undefined && (
+        <li>
+          <a class="tab" href="/changelog" aria-current={here(latest.version)}>
+            {latest.version} <span class="tab__note">current</span>
+          </a>
+        </li>
+      )
+    }
+    {
+      older.length > 0 && (
+        <li class="older">
+          <button
+            type="button"
+            class:list={["tab", "older__button", { "tab--current": olderCurrent }]}
+            popovertarget="older-releases"
+          >
+            {olderCurrent ? current : "Older releases"}
+            <span class="older__caret" aria-hidden="true" />
+          </button>
+          <div id="older-releases" class="older__list" popover>
+            <ul role="list">
+              {older.map((release) => (
+                <li>
+                  <a href={`/changelog/${release.version}`} aria-current={here(release.version)}>
+                    <span>{release.version}</span>
+                    <time datetime={release.date}>{release.date}</time>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </li>
+      )
+    }
+  </ul>
+</nav>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .older__button {
+    anchor-name: --older-releases;
+    font: inherit;
+    font-weight: 600;
+    background: none;
+  }
+
+  .older__caret {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-block-start: -0.25rem;
+    border-inline-end: 2px solid currentcolor;
+    border-block-end: 2px solid currentcolor;
+    transform: rotate(45deg);
+  }
+
+  .older:has(.older__list:popover-open) .older__caret {
+    margin-block-start: 0.25rem;
+    transform: rotate(-135deg);
+  }
+
+  .older__list {
+    min-inline-size: 14rem;
+    max-block-size: 60vh;
+    padding: $space-xs;
+    overflow-y: auto;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-md;
+    box-shadow: 0 8px 24px var(--color-shadow);
+
+    ul {
+      padding: 0;
+      margin: 0;
+    }
+
+    a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: $space-md;
+      min-height: $touch-target;
+      padding: 0 $space-sm;
+      color: var(--color-text);
+      text-decoration: none;
+      border-radius: $radius-sm;
+
+      &:hover {
+        background-color: var(--color-surface-hover);
+      }
+
+      &[aria-current="page"] {
+        font-weight: 600;
+        box-shadow: inset 3px 0 0 var(--color-primary);
+      }
+    }
+
+    time {
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+    }
+  }
+
+  // Under the button where the browser can anchor a popover to it.
+  @supports (anchor-name: --a) {
+    .older__list {
+      position-anchor: --older-releases;
+      position-area: block-end span-inline-end;
+      inset: auto;
+      margin: $space-xs 0 0;
+    }
+  }
+</style>

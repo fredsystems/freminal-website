@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  areaLabel,
   atomFeed,
   entryLinks,
   escapeXml,
@@ -58,6 +59,20 @@ describe("platformNote", () => {
     expect(platformNote(["macos"])).toBe("macOS only");
     expect(platformNote(["linux", "macos", "windows"])).toBe("Linux, macOS and Windows only");
     expect(platformNote(["bsd"])).toBe("bsd only");
+  });
+});
+
+describe("areaLabel", () => {
+  it("names the areas whose slug does not read as words", () => {
+    expect(areaLabel("cli")).toBe("CLI");
+    expect(areaLabel("ui")).toBe("UI");
+    expect(areaLabel("tabs-and-panes")).toBe("Tabs and panes");
+    expect(areaLabel("shell-integration")).toBe("Shell integration");
+  });
+
+  it("capitalises any other area, hyphens as spaces", () => {
+    expect(areaLabel("terminal")).toBe("Terminal");
+    expect(areaLabel("some-new-area")).toBe("Some new area");
   });
 });
 
@@ -134,6 +149,7 @@ describe("renderEntries and releaseHtml", () => {
     );
     expect(groups[0]?.entries[0]).toEqual({
       area: "terminal",
+      areaLabel: "Terminal",
       summary: "The <code>d=</code> key &#x3C;b>works&#x3C;/b>.",
       details: "<p>More <strong>detail</strong>.</p>",
       migration: "<p>Do this.</p>",

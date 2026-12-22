@@ -175,4 +175,43 @@
   @each $colour-name, $value in $f {
     --code-#{$colour-name}: #{contrast.ensure($value, $base)};
   }
+
+  // ── Changelog kinds ──────────────────────────────────────────────────────
+  // One colour per kind of change, so a reader can tell additions from fixes
+  // at a glance. They are used as text and as markers on `--color-surface`
+  // and `--color-page`, so each is moved to AA against the darker of the two
+  // in Mocha and the lighter in Latte, as the code colours are. The kinds
+  // are freminal's fixed list (`kind` in its changelog schema).
+  $kind-colours: (
+    "added": "green",
+    "changed": "mauve",
+    "performance": "peach",
+    "fixed": "blue",
+    "security": "red",
+    "deprecated": "yellow",
+    "removed": "maroon",
+  );
+  $page: map.get($f, "mantle");
+  @each $kind, $colour-name in $kind-colours {
+    $value: contrast.ensure(contrast.ensure(map.get($f, $colour-name), $base), $page);
+    --color-kind-#{$kind}: #{$value};
+  }
+
+  // ── Download platforms and channels ──────────────────────────────────────
+  // One colour per platform and per channel on the download page, used as
+  // text and markers in the same places as the kind colours, so moved to AA
+  // the same way. The platform ids are `PLATFORMS` in src/utils/downloads.ts,
+  // plus `other`.
+  $download-colours: (
+    "platform-linux": "peach",
+    "platform-macos": "mauve",
+    "platform-windows": "sapphire",
+    "platform-other": "teal",
+    "channel-stable": "green",
+    "channel-nightly": "pink",
+  );
+  @each $name, $colour-name in $download-colours {
+    $value: contrast.ensure(contrast.ensure(map.get($f, $colour-name), $base), $page);
+    --color-#{$name}: #{$value};
+  }
 }

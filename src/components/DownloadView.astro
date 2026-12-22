@@ -1,0 +1,401 @@
+---
+import type { ChannelData } from "../utils/site-data/load";
+import {
+  formatSize,
+  groupAssets,
+  platformParts,
+  releasePageUrl,
+  sha256SumsUrl,
+} from "../utils/downloads";
+import ExternalLink from "./ExternalLink.astro";
+
+// One channel's downloads: the channel tabs, the build, a platform picker and
+// that platform's files. The picker is a native radio group, and CSS shows
+// the chosen platform's files, so it needs no script; a browser without
+// `:has()` shows every platform. `/download` shows the stable release (the
+// nightly when there is no release yet), `/download/nightly` the nightly.
+
+interface Props {
+  data: ChannelData;
+  /** The channels built, stable first, for the tabs. */
+  channels: ChannelData[];
+}
+
+const { data, channels } = Astro.props;
+const { manifest } = data;
+const groups = data.assets === null ? null : groupAssets(data.assets);
+const built = manifest.commit_date.slice(0, 10);
+const channelHref = (channel: ChannelData) =>
+  channel.channel === "stable" || channels.length === 1 ? "/download" : "/download/nightly";
+const channelName = { stable: "Stable", nightly: "Nightly" } as const;
+const channelNote = (channel: ChannelData) =>
+  channel.channel === "stable"
+    ? channel.manifest.version
+    : channel.manifest.commit_date.slice(0, 10);
+---
+
+<nav class="tabs channel-tabs" aria-label="Release channels">
+  <ul role="list">
+    {
+      channels.map((channel) => (
+        <li>
+          <a
+            class={`tab tab--${channel.channel}`}
+            href={channelHref(channel)}
+            aria-current={channel.channel === data.channel ? "page" : undefined}
+          >
+            <span class={`dot dot--${channel.channel}`} aria-hidden="true" />
+            {channelName[channel.channel]}
+            <span class="tab__note">{channelNote(channel)}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<header class={`build build--${data.channel}`} id={data.channel}>
+  <h2 class="build__title">
+    freminal {manifest.version}{" "}
+    <span class="build__badge">{channelName[data.channel]}</span>
+  </h2>
+  <p class="build__meta">
+    <span>Built <time datetime={manifest.commit_date}>{built}</time></span>
+    {
+      manifest.tag !== null && (
+        <span class="build__links">
+          <ExternalLink class="button build__link" href={releasePageUrl(manifest.tag)}>
+            Release page
+          </ExternalLink>
+          <ExternalLink class="button build__link" href={sha256SumsUrl(manifest.tag)}>
+            SHA256SUMS
+          </ExternalLink>
+        </span>
+      )
+    }
+  </p>
+  {
+    data.channel === "nightly" && (
+      <p class="build__warning">
+        Built from the main branch. Nightly builds get new features first and have had the least
+        testing.
+      </p>
+    )
+  }
+</header>
+
+{
+  groups === null || groups.length === 0 ? (
+    <p class="no-files">This build's files are not listed here; they are on its release page.</p>
+  ) : (
+    <div class="picker">
+      <fieldset class="picker__choices">
+        <legend class="picker__legend">Platform</legend>
+        {groups.map((group, index) => {
+          const parts = platformParts(group);
+          return (
+            <label class={`choice family--${parts.family}`}>
+              <input
+                class="visually-hidden"
+                type="radio"
+                name="platform"
+                value={group.id}
+                checked={index === 0}
+              />
+              <span class="dot" aria-hidden="true" />
+              <span class="choice__name">{parts.name}</span>
+              {parts.detail !== null && <span class="choice__detail">{parts.detail}</span>}
+            </label>
+          );
+        })}
+      </fieldset>
+
+      {groups.map((group) => (
+        <section
+          class={`platform platform--${group.id} family--${platformParts(group).family}`}
+          aria-labelledby={`${data.channel}-${group.id}`}
+        >
+          <h3 class="platform__title" id={`${data.channel}-${group.id}`}>
+            {group.label}
+          </h3>
+          <ul class="files" role="list">
+            {group.files.map((file) => (
+              <li class="file">
+                <div class="file__what">
+                  <span class="file__kind">{file.kind}</span>
+                  <span class="file__name">{file.name}</span>
+                </div>
+                <span class="file__size">{formatSize(file.size)}</span>
+                <ExternalLink class="button button--primary file__download" href={file.url}>
+                  Download<span class="file__download-name"> {file.name}</span>
+                </ExternalLink>
+                <p class="file__hash">
+                  <span class="file__hash-label">SHA-256</span> <code>{file.sha256}</code>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  // ── Colours ──────────────────────────────────────────────────────────────
+  // `--accent` is the channel's or the platform family's colour: AA as text on
+  // the page and on cards in both themes (see _theme.scss).
+
+  .tab--stable,
+  .build--stable,
+  .dot--stable {
+    --accent: var(--color-channel-stable);
+    --tab-accent: var(--color-channel-stable);
+  }
+
+  .tab--nightly,
+  .build--nightly,
+  .dot--nightly {
+    --accent: var(--color-channel-nightly);
+    --tab-accent: var(--color-channel-nightly);
+  }
+
+  // The platform families; the ids are `PLATFORMS` in src/utils/downloads.ts.
+  @each $family in linux, macos, windows, other {
+    .family--#{$family} {
+      --accent: var(--color-platform-#{$family});
+    }
+  }
+
+  .channel-tabs {
+    margin-block-start: $space-lg;
+  }
+
+  .dot {
+    flex: none;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    background-color: var(--accent);
+    border-radius: 50%;
+  }
+
+  // ── The build ────────────────────────────────────────────────────────────
+
+  .build {
+    margin-block: $space-lg $space-lg;
+  }
+
+  .build__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-sm $space-md;
+    margin: 0;
+  }
+
+  .build__badge {
+    padding: 0 $space-sm;
+    font-size: 0.875rem;
+    line-height: 1.8;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: $radius-pill;
+  }
+
+  .build__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-sm $space-md;
+    margin-block-start: $space-sm;
+    color: var(--color-text-muted);
+  }
+
+  .build__links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: $space-sm;
+  }
+
+  .build__link {
+    font-size: 0.875rem;
+  }
+
+  .build__warning {
+    max-inline-size: $prose-max-width;
+    padding: $space-sm $space-md;
+    margin-block-start: $space-md;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-inline-start: 4px solid var(--accent);
+    border-radius: $radius-md;
+  }
+
+  .no-files {
+    margin-block-start: $space-md;
+  }
+
+  // ── The platform picker ──────────────────────────────────────────────────
+
+  .picker__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-sm;
+    padding: 0;
+    margin: 0;
+    border: 0;
+  }
+
+  .picker__legend {
+    float: inline-start;
+    inline-size: 100%;
+    margin-block-end: $space-xs;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-sm;
+    min-height: $touch-target;
+    padding: 0 $space-md;
+    font-weight: 600;
+    cursor: pointer;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-pill;
+
+    &:hover {
+      background-color: var(--color-surface-hover);
+    }
+
+    &:has(input:checked) {
+      color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--color-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  .choice__detail {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  // Only the chosen platform's files show. Without `:has()` every platform
+  // shows, one after the other, which still works.
+  @supports selector(:has(a)) {
+    .platform {
+      display: none;
+    }
+
+    @each $id in linux-amd64, linux-arm64, macos-arm64, windows-amd64, other {
+      .picker:has(input[value="#{$id}"]:checked) .platform--#{$id} {
+        display: block;
+      }
+    }
+  }
+
+  // ── A platform's files ───────────────────────────────────────────────────
+
+  .platform {
+    margin-block-start: $space-lg;
+  }
+
+  .platform__title {
+    padding-block-end: $space-xs;
+    margin: 0;
+    color: var(--accent);
+    border-block-end: 2px solid var(--accent);
+  }
+
+  .files {
+    display: grid;
+    gap: $space-sm;
+    padding: 0;
+    margin-block-start: $space-md;
+  }
+
+  .file {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: $space-xs $space-md;
+    align-items: center;
+    padding: $space-sm $space-md;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-inline-start: 4px solid var(--accent);
+    border-radius: $radius-md;
+  }
+
+  .file__what {
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .file__kind {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .file__name {
+    font-family: $font-mono;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .file__size {
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .file__hash {
+    grid-column: 1 / -1;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+
+    code {
+      overflow-wrap: anywhere;
+      word-break: break-all;
+    }
+  }
+
+  .file__hash-label {
+    font-weight: 600;
+  }
+
+  // The file's name, for screen readers only: "Download freminal-….deb".
+  // Not `.visually-hidden`, which every external link reserves for its
+  // "(opens in a new tab)" note.
+  .file__download-name {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 40rem) {
+    .file {
+      grid-template-columns: 1fr auto;
+    }
+
+    .file__download {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

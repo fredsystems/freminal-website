@@ -35,7 +35,17 @@ export default defineConfig({
   },
 
   integrations: [
-    sitemap({ filter: (page) => !(hasStable && new URL(page).pathname.startsWith("/nightly/")) }),
+    // The nightly's own changelog and download pages change with every
+    // nightly and are left out too.
+    sitemap({
+      filter: (page) => {
+        const path = new URL(page).pathname;
+        if (/^\/(changelog|download)\/nightly\/?$/.test(path)) {
+          return false;
+        }
+        return !(hasStable && path.startsWith("/nightly/"));
+      },
+    }),
   ],
 
   // No framework integrations and no islands. The site's scripts are the

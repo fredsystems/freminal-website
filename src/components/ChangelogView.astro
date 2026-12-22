@@ -1,0 +1,105 @@
+---
+import type { RenderedChangelog, RenderedRelease } from "../data/changelog";
+import type { RenderedGroup } from "../utils/changelog";
+import ChangelogTabs from "./ChangelogTabs.astro";
+import ReleaseNotes from "./ReleaseNotes.astro";
+
+// One view of the changelog: the version switcher, then either one release
+// or the nightly's unreleased changes. `/changelog` shows the current
+// release, `/changelog/nightly` the nightly, `/changelog/<version>` any
+// release.
+
+type Props =
+  | { changelog: RenderedChangelog; show: "nightly"; unreleased: RenderedGroup[] }
+  | { changelog: RenderedChangelog; show: "release"; rendered: RenderedRelease };
+
+const props = Astro.props;
+const { changelog } = props;
+const releases = changelog.released.map(({ release }) => release);
+const hasNightly = changelog.unreleased !== null && changelog.unreleased.length > 0;
+const current = props.show === "nightly" ? "nightly" : props.rendered.release.version;
+const isLatest = props.show === "release" && releases[0]?.version === current;
+---
+
+<ChangelogTabs current={current} releases={releases} hasNightly={hasNightly} />
+
+<header class="release-head">
+  {
+    props.show === "nightly" ? (
+      <>
+        <h1>Unreleased</h1>
+        <p class="release-head__intro">
+          On the main branch, in the <a href="/download/nightly">nightly builds</a>. These changes
+          are in the next release.
+        </p>
+      </>
+    ) : (
+      <>
+        <h1>freminal {props.rendered.release.version}</h1>
+        <p class="release-head__meta">
+          <span>
+            Released{" "}
+            <time datetime={props.rendered.release.date}>{props.rendered.release.date}</time>
+          </span>
+          {isLatest && <span class="release-head__badge">Current release</span>}
+        </p>
+      </>
+    )
+  }
+</header>
+
+{
+  props.show === "nightly" ? (
+    <ReleaseNotes highlights={null} groups={props.unreleased} level={2} />
+  ) : (
+    <ReleaseNotes highlights={props.rendered.highlights} groups={props.rendered.groups} level={2} />
+  )
+}
+
+<p class="feed">
+  Follow every release in a feed reader with the <a href="/changelog.xml">Atom feed</a>.
+</p>
+
+<style lang="scss">
+  @use "../styles/tokens" as *;
+
+  .release-head {
+    margin-block: $space-lg $space-md;
+
+    h1 {
+      margin: 0;
+    }
+  }
+
+  .release-head__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-sm $space-md;
+    margin-block-start: $space-xs;
+    color: var(--color-text-muted);
+  }
+
+  // Running text: not a flex row, or the link and the text around it
+  // become separate items and wrap apart.
+  .release-head__intro {
+    margin-block-start: $space-xs;
+    color: var(--color-text-muted);
+  }
+
+  .release-head__badge {
+    padding: 0 $space-sm;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.8;
+    color: var(--color-on-primary);
+    background-color: var(--color-primary);
+    border-radius: $radius-pill;
+  }
+
+  .feed {
+    margin-block-start: $space-2xl;
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+  }
+</style>

@@ -13,25 +13,54 @@ const nightly = JSON.parse(
 };
 
 test.describe("changelog", () => {
-  test("shows Unreleased from the nightly, then every release newest first", async ({ page }) => {
+  test("opens on the current release, with tabs to the nightly and older releases", async ({
+    page,
+  }) => {
+    const [latest, ...older] = stable.released;
     await page.goto("/changelog");
 
-    await expect(page.locator("main section.release > h2")).toHaveText([
-      "Unreleased",
-      ...stable.released.map((release) => release.version),
-    ]);
-    const unreleased = page.locator("section.release").first();
-    await expect(unreleased.locator(".entry")).toHaveCount(nightly.unreleased.length);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`freminal ${latest?.version}`);
+    const tabs = page.getByRole("navigation", { name: "Changelog versions" });
+    await expect(tabs.getByRole("link", { name: /^Nightly/ })).toHaveAttribute(
+      "href",
+      "/changelog/nightly",
+    );
+    await expect(
+      tabs.getByRole("link", { name: new RegExp(`^${latest?.version} `) }),
+    ).toHaveAttribute("aria-current", "page");
+    // Every older release is in the menu, newest first.
+    expect(
+      await tabs
+        .locator("#older-releases a")
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
+    ).toEqual(older.map((release) => `/changelog/${release.version}`));
+    await expect(page.locator(".change")).toHaveCount(latest?.entries.length ?? -1);
   });
 
-  test("links each release to its own page", async ({ page }) => {
-    const [latest] = stable.released;
+  test("opens an older release from the menu, which closes on a click outside", async ({
+    page,
+  }) => {
+    const older = stable.released[1];
     await page.goto("/changelog");
-    await page.getByRole("link", { name: latest?.version ?? "", exact: true }).click();
 
-    await expect(page).toHaveURL(new RegExp(`/changelog/${latest?.version}/?$`));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`freminal ${latest?.version}`);
-    await expect(page.locator(".entry")).toHaveCount(latest?.entries.length ?? -1);
+    const menu = page.locator("#older-releases");
+    await page.getByRole("button", { name: "Older releases" }).click();
+    await expect(menu).toBeVisible();
+    await page.mouse.click(5, 5);
+    await expect(menu).toBeHidden();
+
+    await page.getByRole("button", { name: "Older releases" }).click();
+    await menu.getByRole("link", { name: new RegExp(`^${older?.version} `) }).click();
+    await expect(page).toHaveURL(new RegExp(`/changelog/${older?.version}/?$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`freminal ${older?.version}`);
+    await expect(page.locator(".change")).toHaveCount(older?.entries.length ?? -1);
+  });
+
+  test("shows the nightly's unreleased changes on their own page", async ({ page }) => {
+    await page.goto("/changelog/nightly");
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Unreleased");
+    await expect(page.locator(".change")).toHaveCount(nightly.unreleased.length);
   });
 
   test("links entries to their pull requests", async ({ page }) => {

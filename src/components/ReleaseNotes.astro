@@ -3,9 +3,11 @@ import type { RenderedGroup } from "../utils/changelog";
 import ExternalLink from "./ExternalLink.astro";
 import Prose from "./Prose.astro";
 
-// One release's notes: its highlights, then its entries by kind. `level` is
-// the heading level of the kinds, so the notes nest under the page's own
-// headings.
+// One release's notes: its highlights, a row of counts by kind, then the
+// changes by kind. Each change is one bullet: its summary sentence and area,
+// with the longer text behind a native <details>, so the list stays short
+// and needs no script. `level` is the heading level of the kinds, so the
+// notes nest under the page's own headings.
 
 interface Props {
   highlights: string | null;
@@ -15,6 +17,8 @@ interface Props {
 
 const { highlights, groups, level } = Astro.props;
 const Heading = level === 2 ? "h2" : "h3";
+const total = groups.reduce((sum, group) => sum + group.entries.length, 0);
+const changes = (count: number) => `${count} ${count === 1 ? "change" : "changes"}`;
 ---
 
 {
@@ -23,30 +27,57 @@ const Heading = level === 2 ? "h2" : "h3";
   )
 }
 {
+  groups.length > 0 && (
+    <nav class="kinds" aria-label={`${changes(total)} by kind`}>
+      <ul role="list">
+        {groups.map((group) => (
+          <li>
+            <a class={`kind-chip kind--${group.kind}`} href={`#${group.kind}`}>
+              <span class="kind-chip__dot" aria-hidden="true" />
+              {group.label}
+              <span class="kind-chip__count">{group.entries.length}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+{
   groups.map((group) => (
-    <section class="release__kind">
-      <Heading>{group.label}</Heading>
-      <ul class="entries" role="list">
+    <section class={`kind kind--${group.kind}`} aria-labelledby={group.kind}>
+      <Heading class="kind__heading" id={group.kind}>
+        <span class="kind__label">{group.label}</span>
+        <span class="kind__count">{changes(group.entries.length)}</span>
+      </Heading>
+      <ul class="changes" role="list">
         {group.entries.map((entry) => (
-          <li class="entry">
-            <p class="entry__summary">
-              <span set:html={entry.summary} />
+          <li class="change">
+            <p class="change__line">
+              <span class="change__summary" set:html={entry.summary} />{" "}
+              <span class="change__area">{entry.areaLabel}</span>
+              {entry.platforms !== null && <span class="change__platforms">{entry.platforms}</span>}
             </p>
-            <p class="entry__meta">
-              <span>{entry.area}</span>
-              {entry.platforms !== null && <span>{entry.platforms}</span>}
-              {entry.links.map((link) => (
-                <ExternalLink href={link.href}>{link.label}</ExternalLink>
-              ))}
-            </p>
-            {entry.details !== null && <Prose html={entry.details} class="entry__details" />}
-            {entry.migration !== null && (
-              <div class="entry__migration">
-                <p>
-                  <strong>Migration</strong>
-                </p>
-                <Prose html={entry.migration} />
-              </div>
+            {entry.links.length > 0 && (
+              <p class="change__links">
+                {entry.links.map((link) => (
+                  <ExternalLink href={link.href}>{link.label}</ExternalLink>
+                ))}
+              </p>
+            )}
+            {(entry.details !== null || entry.migration !== null) && (
+              <details class="change__more">
+                <summary>{entry.migration !== null ? "Details and migration" : "Details"}</summary>
+                {entry.details !== null && <Prose html={entry.details} class="change__details" />}
+                {entry.migration !== null && (
+                  <div class="change__migration">
+                    <p>
+                      <strong>Migration</strong>
+                    </p>
+                    <Prose html={entry.migration} />
+                  </div>
+                )}
+              </details>
             )}
           </li>
         ))}
@@ -58,42 +89,190 @@ const Heading = level === 2 ? "h2" : "h3";
 <style lang="scss">
   @use "../styles/tokens" as *;
 
-  :global(.release__highlights) {
-    margin-block: $space-sm $space-md;
+  // Each kind sets `--kind` once; the chip, the heading badge and the
+  // bullets all draw from it. The colours are AA on the page and on cards
+  // in both themes (see "Changelog kinds" in _theme.scss). A kind freminal
+  // adds later falls back to the muted text colour until it gets its own.
+  .kind,
+  .kind-chip {
+    --kind: var(--color-text-muted);
   }
 
-  .release__kind {
-    margin-block-start: $space-lg;
-  }
-
-  .entries {
-    display: grid;
-    gap: $space-sm;
-    margin-block-start: $space-xs;
-    padding: 0;
-  }
-
-  .entry {
-    padding: $space-sm $space-md;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-overlay0);
-    border-radius: $radius-md;
-
-    > * + * {
-      margin-block-start: $space-xs;
+  @each $kind in added, changed, performance, fixed, security, deprecated, removed {
+    .kind--#{$kind} {
+      --kind: var(--color-kind-#{$kind});
     }
   }
 
-  .entry__meta {
+  // ── Highlights ───────────────────────────────────────────────────────────
+
+  :global(.release__highlights) {
+    margin-block: $space-md $space-lg;
+    padding: $space-md $space-lg;
+    font-size: 1.0625rem;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-inline-start: 4px solid var(--color-primary);
+    border-radius: $radius-md;
+  }
+
+  // ── Counts by kind ───────────────────────────────────────────────────────
+
+  .kinds ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 $space-md;
+    gap: $space-sm;
+    padding: 0;
+    margin-block: 0 $space-lg;
+  }
+
+  .kind-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-sm;
+    min-height: $touch-target;
+    padding: 0 $space-md;
+    font-weight: 600;
+    color: var(--kind);
+    text-decoration: none;
+    background-color: var(--color-surface);
+    border: 1px solid var(--kind);
+    border-radius: $radius-pill;
+
+    &:hover {
+      background-color: var(--color-surface-hover);
+    }
+  }
+
+  .kind-chip__dot {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    background-color: var(--kind);
+    border-radius: 50%;
+  }
+
+  .kind-chip__count {
+    min-inline-size: 1.5rem;
+    padding: 0 $space-xs;
     font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+    text-align: center;
+    background-color: var(--color-page);
+    border-radius: $radius-pill;
+  }
+
+  // ── A kind's section ─────────────────────────────────────────────────────
+
+  .kind {
+    margin-block-start: $space-xl;
+    scroll-margin-block-start: $space-lg;
+  }
+
+  .kind__heading {
+    display: flex;
+    align-items: baseline;
+    gap: $space-md;
+    padding-block-end: $space-xs;
+    margin-block-end: $space-sm;
+    border-block-end: 2px solid var(--kind);
+  }
+
+  .kind__label {
+    color: var(--kind);
+  }
+
+  .kind__count {
+    font-size: 0.875rem;
+    font-weight: 400;
     color: var(--color-text-muted);
   }
 
-  .entry__migration {
-    padding-inline-start: $space-sm;
-    border-inline-start: 3px solid var(--color-accent-warm);
+  // ── The changes ──────────────────────────────────────────────────────────
+
+  .changes {
+    padding: 0;
+    margin: 0;
+  }
+
+  .change {
+    position: relative;
+    padding-block: $space-sm;
+    padding-inline-start: $space-lg;
+
+    & + & {
+      border-block-start: 1px solid var(--color-overlay0);
+    }
+
+    // The bullet, in the kind's colour.
+    &::before {
+      position: absolute;
+      inset-block-start: calc(#{$space-sm} + 0.6em);
+      inset-inline-start: $space-xs;
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      content: "";
+      background-color: var(--kind);
+      border-radius: 50%;
+    }
+  }
+
+  .change__line {
+    max-inline-size: $prose-max-width;
+  }
+
+  .change__area,
+  .change__platforms {
+    display: inline-block;
+    padding: 0 $space-sm;
+    margin-inline-start: $space-xs;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    vertical-align: 0.0625rem;
+    border: 1px solid var(--color-overlay1);
+    border-radius: $radius-pill;
+  }
+
+  .change__platforms {
+    border-style: dashed;
+  }
+
+  .change__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 $space-md;
+    margin-block-start: $space-2xs;
+    font-size: 0.875rem;
+  }
+
+  .change__more {
+    margin-block-start: $space-xs;
+
+    > summary {
+      display: inline-flex;
+      align-items: center;
+      min-height: $touch-target;
+      font-size: 0.875rem;
+      color: var(--color-primary);
+      cursor: pointer;
+    }
+
+    &[open] > summary {
+      margin-block-end: $space-xs;
+    }
+
+    :global(.change__details),
+    .change__migration {
+      max-inline-size: $prose-max-width;
+      padding-inline-start: $space-md;
+      border-inline-start: 2px solid var(--color-overlay0);
+    }
+
+    .change__migration {
+      margin-block-start: $space-sm;
+      border-inline-start-color: var(--color-warning);
+    }
   }
 </style>
