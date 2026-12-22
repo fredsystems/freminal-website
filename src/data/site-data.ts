@@ -8,10 +8,15 @@
  * always renders the committed sync output.
  *
  * Loading validates every file; a bundle that does not match the schemas
- * throws here and fails the build. The logic lives in
- * `src/utils/site-data/` so it can be unit-tested.
+ * throws here and fails the build. A nightly older than the stable release
+ * (the hours between a release and the next nightly) is dropped, so the site
+ * never pairs a release with a build cut before it; see `stale-nightly.ts`.
+ * The logic lives in `src/utils/site-data/` so it can be unit-tested.
  */
 
 import { dataRoot, loadSiteData, type SiteData } from "../utils/site-data/load";
+import { withoutStaleNightly } from "../utils/site-data/stale-nightly";
 
-export const siteData: SiteData = loadSiteData(dataRoot(process.env, process.cwd()));
+export const siteData: SiteData = withoutStaleNightly(
+  loadSiteData(dataRoot(process.env, process.cwd())),
+);

@@ -1,17 +1,18 @@
 ---
+import ChangelogView from "../components/ChangelogView.astro";
 import NoData from "../components/NoData.astro";
-import ReleaseNotes from "../components/ReleaseNotes.astro";
 import { changelog } from "../data/changelog";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-// Every release, newest first, after the changes on the main branch that are
-// not released yet.
+// The changelog's front page: the current release, with the version switcher
+// to the nightly's unreleased changes and every older release. With no
+// release yet it shows the nightly's changes instead.
 
 const { released, unreleased } = changelog;
-const hasData = released.length > 0 || unreleased !== null;
+const latest = released[0];
 ---
 
-<BaseLayout title="Changelog" description="Every freminal release, newest first.">
+<BaseLayout title="Changelog" description="What changed in each freminal release.">
   {
     released.length > 0 && (
       <link
@@ -23,69 +24,16 @@ const hasData = released.length > 0 || unreleased !== null;
       />
     )
   }
-  <h1>Changelog</h1>
-
   {
-    !hasData ? (
-      <NoData />
+    latest !== undefined ? (
+      <ChangelogView changelog={changelog} show="release" rendered={latest} />
+    ) : unreleased !== null && unreleased.length > 0 ? (
+      <ChangelogView changelog={changelog} show="nightly" unreleased={unreleased} />
     ) : (
       <>
-        <p class="lede">
-          Every freminal release, newest first.
-          {released.length > 0 && (
-            <>
-              {" "}
-              Follow it in a feed reader with the <a href="/changelog.xml">Atom feed</a>.
-            </>
-          )}
-        </p>
-
-        {unreleased !== null && unreleased.length > 0 && (
-          <section class="release" aria-labelledby="unreleased">
-            <h2 id="unreleased">Unreleased</h2>
-            <p class="release__date">
-              On the main branch, in the <a href="/download#nightly">nightly builds</a>.
-            </p>
-            <ReleaseNotes highlights={null} groups={unreleased} level={3} />
-          </section>
-        )}
-
-        {released.map(({ release, highlights, groups }) => (
-          <section class="release" aria-labelledby={`v${release.version}`}>
-            <h2 id={`v${release.version}`}>
-              <a href={`/changelog/${release.version}`}>{release.version}</a>
-            </h2>
-            <p class="release__date">
-              Released <time datetime={release.date}>{release.date}</time>
-            </p>
-            <ReleaseNotes highlights={highlights} groups={groups} level={3} />
-          </section>
-        ))}
+        <h1>Changelog</h1>
+        <NoData />
       </>
     )
   }
 </BaseLayout>
-
-<style lang="scss">
-  @use "../styles/tokens" as *;
-
-  .lede {
-    margin-block: $space-sm $space-lg;
-    font-size: 1.125rem;
-    color: var(--color-text-muted);
-  }
-
-  .release {
-    margin-block-start: $space-2xl;
-
-    h2 a {
-      display: inline-flex;
-      align-items: center;
-      min-height: $touch-target;
-    }
-  }
-
-  .release__date {
-    color: var(--color-text-muted);
-  }
-</style>

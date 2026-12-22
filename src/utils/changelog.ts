@@ -65,6 +65,29 @@ export function entryLinks(entry: ChangelogEntry): EntryLink[] {
   ];
 }
 
+/**
+ * Display names for freminal's changelog areas (`area` in its changelog
+ * schema). An area this list does not know is shown with its hyphens as
+ * spaces, so a new area still reads sensibly before it is added here.
+ */
+const AREAS: Record<string, string> = {
+  cli: "CLI",
+  ui: "UI",
+  "tabs-and-panes": "Tabs and panes",
+  "shell-integration": "Shell integration",
+};
+
+/** `Tabs and panes` for `tabs-and-panes`: the label of an area. */
+export function areaLabel(area: string): string {
+  // Own entries only: an inherited name such as `constructor` is not a label.
+  const known = Object.hasOwn(AREAS, area) ? AREAS[area] : undefined;
+  if (known !== undefined) {
+    return known;
+  }
+  const words = area.replaceAll("-", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 /** Display names for the platforms an entry can be limited to. */
 const PLATFORMS: Record<string, string> = { linux: "Linux", macos: "macOS", windows: "Windows" };
 
@@ -147,6 +170,8 @@ export function atomFeed({ site, releases, content }: FeedOptions): string {
 /** An entry with its Markdown rendered, ready for a page or the feed. */
 export interface RenderedEntry {
   area: string;
+  /** The area as shown: `Tabs and panes`. */
+  areaLabel: string;
   /** Inline HTML. */
   summary: string;
   details: string | null;
@@ -178,6 +203,7 @@ export async function renderEntries(
       entries: await Promise.all(
         group.entries.map(async (entry, index) => ({
           area: entry.area,
+          areaLabel: areaLabel(entry.area),
           summary: await renderInline(entry.summary, markdown),
           details:
             entry.details === null

@@ -5,6 +5,7 @@ import {
   formatSize,
   groupAssets,
   installDocsHref,
+  platformParts,
   releasePageUrl,
   sha256SumsUrl,
 } from "../downloads";
@@ -75,6 +76,32 @@ describe("groupAssets", () => {
       "windows-amd64",
     ]);
     expect(groupAssets([])).toEqual([]);
+  });
+});
+
+describe("platformParts", () => {
+  it("splits each platform into its name, architecture and family", () => {
+    expect(platformParts({ id: "linux-amd64", label: "Linux (x86-64)" })).toEqual({
+      name: "Linux",
+      detail: "x86-64",
+      family: "linux",
+    });
+    expect(platformParts({ id: "macos-arm64", label: "macOS (Apple silicon)" })).toEqual({
+      name: "macOS",
+      detail: "Apple silicon",
+      family: "macos",
+    });
+    expect(platformParts({ id: "windows-amd64", label: "Windows (x86-64)" }).family).toBe(
+      "windows",
+    );
+  });
+
+  it("keeps a label with no architecture whole", () => {
+    expect(platformParts({ id: "other", label: "Other files" })).toEqual({
+      name: "Other files",
+      detail: null,
+      family: "other",
+    });
   });
 });
 

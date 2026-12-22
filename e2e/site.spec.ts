@@ -78,7 +78,7 @@ test.describe("navigation", () => {
     const links = page.getByRole("navigation", { name: "Main" }).getByRole("link");
     await expect(links).toHaveText([
       "Docs",
-      "VT reference",
+      "VT Reference",
       "Download",
       "Changelog",
       "GitHub (opens in a new tab)",
@@ -184,7 +184,7 @@ test.describe("navigation", () => {
 
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
-    await expect(nav.getByRole("link", { name: "VT reference" })).toHaveAttribute(
+    await expect(nav.getByRole("link", { name: "VT Reference" })).toHaveAttribute(
       "aria-current",
       "page",
     );

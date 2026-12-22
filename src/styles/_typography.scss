@@ -55,6 +55,8 @@ h4 {
 p {
   color: var(--color-text);
   max-width: $prose-max-width;
+  // Avoids a lone word on a paragraph's last line.
+  text-wrap: pretty;
 }
 
 strong,

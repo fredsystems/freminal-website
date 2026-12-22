@@ -105,6 +105,28 @@ function otherKind(name: string): string {
   return name.endsWith(".ti") ? "Terminfo source" : "File";
 }
 
+/** How the platform picker shows a platform. */
+export interface PlatformParts {
+  /** The operating system: `Linux`. */
+  name: string;
+  /** The architecture, or `null` when the label has none: `x86-64`. */
+  detail: string | null;
+  /** The family that picks the colour: `linux`, `macos`, `windows` or `other`. */
+  family: "linux" | "macos" | "windows" | "other";
+}
+
+const FAMILIES = ["linux", "macos", "windows"] as const;
+
+/** `Linux (x86-64)` as `Linux` and `x86-64`, in the `linux` family. */
+export function platformParts(group: Pick<PlatformGroup, "id" | "label">): PlatformParts {
+  const match = /^(.*) \((.*)\)$/.exec(group.label);
+  const prefix = group.id.split("-")[0];
+  const family = FAMILIES.find((name) => name === prefix) ?? "other";
+  return match === null
+    ? { name: group.label, detail: null, family }
+    : { name: match[1] ?? group.label, detail: match[2] ?? null, family };
+}
+
 /** A byte count for people: `43 B`, `1.5 kB`, `12.3 MB` (powers of 1000). */
 export function formatSize(bytes: number): string {
   const units = ["B", "kB", "MB", "GB"] as const;

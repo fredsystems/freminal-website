@@ -46,3 +46,58 @@
     background-color: var(--color-primary-alt);
   }
 }
+
+// A row of tabs that switch between views of one page: each tab is a link
+// (`aria-current="page"` on the one showing) or, for a menu, a button. The
+// current tab's top edge is `--tab-accent`, the primary colour by default.
+.tabs > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-block-end: 1px solid var(--color-overlay0);
+}
+
+.tab {
+  --tab-accent: var(--color-primary);
+
+  display: inline-flex;
+  align-items: center;
+  gap: $space-sm;
+  min-height: $touch-target;
+  padding: 0 $space-md;
+  margin-block-end: -1px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: $radius-md $radius-md 0 0;
+
+  &:visited {
+    color: var(--color-text-muted);
+  }
+
+  &:hover {
+    color: var(--color-text);
+    text-decoration: none;
+    background-color: var(--color-surface-hover);
+  }
+
+  &[aria-current="page"],
+  &.tab--current {
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border-color: var(--color-overlay0);
+    border-block-end-color: var(--color-surface);
+    box-shadow: inset 0 3px 0 var(--tab-accent);
+  }
+}
+
+.tab__note {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}

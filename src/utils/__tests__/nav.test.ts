@@ -5,7 +5,7 @@ describe("NAV_ITEMS", () => {
   it("lists the six destinations in order", () => {
     expect(NAV_ITEMS.map((item) => item.label)).toEqual([
       "Docs",
-      "VT reference",
+      "VT Reference",
       "Download",
       "Changelog",
       "GitHub",

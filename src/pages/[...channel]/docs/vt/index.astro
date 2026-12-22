@@ -30,7 +30,7 @@ const nightly = data?.channel === "nightly";
 const base = data === null ? "/docs" : docsBase(data.channel);
 const counts = data === null ? null : statusCounts(data.sequences);
 const families = data === null ? [] : groupByFamily(data.sequences);
-const title = nightly ? "VT reference (nightly)" : "VT reference";
+const title = nightly ? "VT Reference (nightly)" : "VT Reference";
 ---
 
 <BaseLayout
@@ -47,7 +47,7 @@ const title = nightly ? "VT reference (nightly)" : "VT reference";
       ) : (
         <p class="lede">
           No stable release has published its reference yet.{" "}
-          <a href="/nightly/docs/vt">Read the nightly VT reference</a>, built from the main branch.
+          <a href="/nightly/docs/vt">Read the nightly VT Reference</a>, built from the main branch.
         </p>
       )
     ) : (

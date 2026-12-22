@@ -23,6 +23,8 @@ export const ROUTES = [
   "/docs/vt/dec-mode-2004",
   "/docs/vt/concepts/osc-99",
   "/download",
+  "/download/nightly",
+  "/changelog/nightly",
   "/changelog",
   "/changelog/0.13.1",
 ] as const;

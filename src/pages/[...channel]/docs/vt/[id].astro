@@ -70,8 +70,8 @@ const inStable = siteData.stable?.sequences.some((entry) => entry.id === sequenc
 >
   <Fragment slot="lede"><span set:html={summary} /></Fragment>
 
-  <dl class="facts">
-    <div>
+  <dl class={`facts facts--${sequence.status}`}>
+    <div class="facts__syntax">
       <dt>Syntax</dt>
       <dd><code>{sequence.syntax}</code></dd>
     </div>
@@ -79,11 +79,15 @@ const inStable = siteData.stable?.sequences.some((entry) => entry.id === sequenc
       <dt>Support</dt>
       <dd><VtStatus status={sequence.status} gap={sequence.gap} detail /></dd>
     </div>
+    <div>
+      <dt>Family</dt>
+      <dd><a href={`${base}/vt/all#${sequence.family}`}>{familyLabel(sequence.family)}</a></dd>
+    </div>
     {
       sequence.number !== null && (
         <div>
           <dt>Mode</dt>
-          <dd>{sequence.number}</dd>
+          <dd class="facts__number">{sequence.number}</dd>
         </div>
       )
     }
@@ -91,7 +95,7 @@ const inStable = siteData.stable?.sequences.some((entry) => entry.id === sequenc
       sequence.codes !== null && (
         <div>
           <dt>Codes</dt>
-          <dd>{sequence.codes}</dd>
+          <dd class="facts__number">{sequence.codes}</dd>
         </div>
       )
     }
@@ -99,7 +103,7 @@ const inStable = siteData.stable?.sequences.some((entry) => entry.id === sequenc
 
   {
     description !== null && (
-      <section aria-labelledby="description">
+      <section class="panel" aria-labelledby="description">
         <h2 id="description">Description</h2>
         <Prose html={description} />
       </section>
@@ -108,7 +112,7 @@ const inStable = siteData.stable?.sequences.some((entry) => entry.id === sequenc
 
   {
     example !== null && (
-      <section aria-labelledby="example">
+      <section class="panel panel--example" aria-labelledby="example">
         <h2 id="example">Try it</h2>
         <Prose html={example} />
       </section>
@@ -117,12 +121,14 @@ const inStable = siteData.stable?.sequences.some((entry) => entry.id === sequenc
 
   {
     concepts.length > 0 && (
-      <section aria-labelledby="concepts">
+      <section class="panel" aria-labelledby="concepts">
         <h2 id="concepts">See also</h2>
-        <ul class="links" role="list">
+        <ul class="chips" role="list">
           {concepts.map((concept) => (
             <li>
-              <a href={`${base}/vt/concepts/${concept.slug}`}>{concept.title}</a>
+              <a class="chip" href={`${base}/vt/concepts/${concept.slug}`}>
+                {concept.title}
+              </a>
             </li>
           ))}
         </ul>
@@ -132,13 +138,13 @@ const inStable = siteData.stable?.sequences.some((entry) => entry.id === sequenc
 
   {
     references.length > 0 && (
-      <section aria-labelledby="references">
+      <section class="panel" aria-labelledby="references">
         <h2 id="references">Defined in</h2>
-        <ul class="links" role="list">
+        <ul class="sources" role="list">
           {references.map((reference) => (
-            <li>
+            <li class="source">
               <ExternalLink href={reference.href}>{reference.title}</ExternalLink>
-              {reference.detail !== null && <span class="links__detail">{reference.detail}</span>}
+              {reference.detail !== null && <code class="source__where">{reference.detail}</code>}
             </li>
           ))}
         </ul>
@@ -150,21 +156,41 @@ const inStable = siteData.stable?.sequences.some((entry) => entry.id === sequenc
 <style lang="scss">
   @use "../../../../styles/tokens" as *;
 
+  // ── Facts: syntax, support, family ───────────────────────────────────────
+  // A card of tiles. Its top edge takes the support status's colour, which
+  // only repeats what the Support tile says in words.
+
   .facts {
-    display: grid;
-    gap: $space-sm;
+    --status: var(--color-overlay1);
 
-    div {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 0 $space-lg;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-block-start: 4px solid var(--status);
+    border-radius: $radius-md;
+
+    // Hairlines between tiles however they wrap: each tile draws one above
+    // and one before it, and the card's overflow clips those on its edges.
+    > div {
       display: grid;
-      gap: $space-2xs;
-
-      @media (min-width: $bp-tablet) {
-        grid-template-columns: 8rem 1fr;
-      }
+      flex: 1 1 12rem;
+      align-content: start;
+      gap: $space-xs;
+      padding: $space-md;
+      box-shadow:
+        -1px 0 0 var(--color-overlay0),
+        0 -1px 0 var(--color-overlay0);
     }
 
     dt {
-      font-weight: 650;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
     }
 
     dd {
@@ -173,24 +199,122 @@ const inStable = siteData.stable?.sequences.some((entry) => entry.id === sequenc
     }
   }
 
-  section h2 {
-    margin-block: $space-xl $space-sm;
+  .facts--done {
+    --status: var(--color-success);
   }
 
-  .links {
-    padding: 0;
+  .facts--partial {
+    --status: var(--color-warning);
+  }
 
-    li {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0 $space-sm;
-      min-height: $touch-target;
+  .facts--stub {
+    --status: var(--color-info);
+  }
+
+  .facts--missing {
+    --status: var(--color-danger);
+  }
+
+  // The syntax spans the whole first row, large: it is what readers come for.
+  .facts > .facts__syntax {
+    flex-basis: 100%;
+
+    code {
+      display: inline-block;
+      padding: $space-xs $space-sm;
+      font-size: 1.375rem;
+      line-height: 1.4;
+      color: var(--color-text);
+      background-color: var(--color-page);
+      border: 1px solid var(--color-overlay0);
+      border-radius: $radius-sm;
     }
   }
 
-  .links__detail {
-    font-size: 0.875rem;
+  .facts__number {
+    font-family: $font-mono;
+    font-size: 1.125rem;
+  }
+
+  // ── Sections ─────────────────────────────────────────────────────────────
+
+  .panel {
+    padding: $space-md $space-lg $space-lg;
+    margin-block-start: $space-md;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-overlay0);
+    border-radius: $radius-md;
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: $space-sm;
+      margin: 0 0 $space-sm;
+      font-size: 1.25rem;
+
+      // A short accent bar before each section's name.
+      &::before {
+        inline-size: 4px;
+        block-size: 1.1em;
+        content: "";
+        background-color: var(--color-primary);
+        border-radius: 2px;
+      }
+    }
+  }
+
+  // The code keeps its own background: its colours are tuned for contrast
+  // against that one (see "Code" in _theme.scss).
+  .panel--example :global(pre) {
+    margin: 0;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-sm;
+    padding: 0;
+    margin: 0;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: $touch-target;
+    padding: 0 $space-md;
+    font-weight: 600;
+    text-decoration: none;
+    background-color: var(--color-page);
+    border: 1px solid var(--color-overlay1);
+    border-radius: $radius-pill;
+
+    &:hover {
+      text-decoration: underline;
+      background-color: var(--color-surface-hover);
+    }
+  }
+
+  .sources {
+    display: grid;
+    padding: 0;
+    margin: 0;
+  }
+
+  .source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-xs $space-sm;
+    min-height: $touch-target;
+    padding-block: $space-xs;
+
+    & + & {
+      border-block-start: 1px solid var(--color-overlay0);
+    }
+  }
+
+  .source__where {
+    font-size: 0.8125rem;
     color: var(--color-text-muted);
     overflow-wrap: anywhere;
   }

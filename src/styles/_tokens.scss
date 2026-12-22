@@ -41,7 +41,10 @@ $bp-wide: 1200px;
 // ── Layout ─────────────────────────────────────────────────────────────────
 
 $content-max-width: 1100px;
-$prose-max-width: 68ch;
+// Text fills its column (the page's, or the docs' beside the sidebar): a
+// narrower measure left paragraphs ending two-thirds of the way across, next
+// to tabs, cards and tables that use the whole column.
+$prose-max-width: 100%;
 
 // Minimum hit area for anything tappable. WCAG 2.1 AA (2.5.5) asks for
 // 44x44 CSS px; it is enforced by an end-to-end test rather than left

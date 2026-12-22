@@ -13,7 +13,7 @@ export interface ReferencePage {
 export const REFERENCE_PAGES: readonly ReferencePage[] = [
   {
     path: "/vt",
-    title: "VT reference",
+    title: "VT Reference",
     description: "Every escape sequence, control code and mode, with how much freminal supports.",
   },
   {

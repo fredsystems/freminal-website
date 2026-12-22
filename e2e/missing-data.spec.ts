@@ -63,7 +63,7 @@ test.describe("built with nightly data only", () => {
     ).toHaveAttribute("href", "/nightly/docs");
 
     await page.goto("/docs/vt");
-    await expect(page.getByRole("link", { name: "Read the nightly VT reference" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "Read the nightly VT Reference" })).toHaveAttribute(
       "href",
       "/nightly/docs/vt",
     );
@@ -71,10 +71,15 @@ test.describe("built with nightly data only", () => {
 
   test("lists only the nightly downloads", async ({ page }) => {
     await page.goto("/download");
-    await expect(page.locator("main section > h2").first()).toHaveText("Nightly build");
-    await expect(page.locator("#stable")).toHaveCount(0);
+    const tabs = page.getByRole("navigation", { name: "Release channels" });
+    await expect(tabs.getByRole("link")).toHaveCount(1);
+    await expect(tabs.getByRole("link", { name: /^Nightly/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(page.locator("#nightly h2")).toContainText("Nightly");
     // This build's nightly has no assets.json (see e2e/server.ts).
-    await expect(page.locator("#nightly")).toContainText("files are not listed here");
+    await expect(page.locator("main")).toContainText("files are not listed here");
     await expect(page.getByRole("link", { name: "installation guide" })).toHaveAttribute(
       "href",
       "/nightly/docs/install/#install-with-nix",
