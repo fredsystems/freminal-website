@@ -73,6 +73,9 @@ describe("areaLabel", () => {
   it("capitalises any other area, hyphens as spaces", () => {
     expect(areaLabel("terminal")).toBe("Terminal");
     expect(areaLabel("some-new-area")).toBe("Some new area");
+    // Not an inherited property of the label table.
+    expect(areaLabel("constructor")).toBe("Constructor");
+    expect(areaLabel("to-string")).toBe("To string");
   });
 });
 

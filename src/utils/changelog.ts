@@ -79,7 +79,8 @@ const AREAS: Record<string, string> = {
 
 /** `Tabs and panes` for `tabs-and-panes`: the label of an area. */
 export function areaLabel(area: string): string {
-  const known = AREAS[area];
+  // Own entries only: an inherited name such as `constructor` is not a label.
+  const known = Object.hasOwn(AREAS, area) ? AREAS[area] : undefined;
   if (known !== undefined) {
     return known;
   }

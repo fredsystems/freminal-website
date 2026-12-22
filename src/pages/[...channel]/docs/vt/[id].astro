@@ -114,7 +114,6 @@ const inStable = siteData.stable?.sequences.some((entry) => entry.id === sequenc
     example !== null && (
       <section class="panel panel--example" aria-labelledby="example">
         <h2 id="example">Try it</h2>
-        <p class="panel__hint">Run this in freminal to see it.</p>
         <Prose html={example} />
       </section>
     )
@@ -262,12 +261,6 @@ const inStable = siteData.stable?.sequences.some((entry) => entry.id === sequenc
         border-radius: 2px;
       }
     }
-  }
-
-  .panel__hint {
-    margin-block-end: $space-sm;
-    font-size: 0.9375rem;
-    color: var(--color-text-muted);
   }
 
   // The code keeps its own background: its colours are tuned for contrast

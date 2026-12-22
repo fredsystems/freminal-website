@@ -44,7 +44,21 @@ describe("compareVersions", () => {
     expect(compareVersions("0.13.3+abc", "0.13.3+def")).toBe(0);
   });
 
+  it("compares numbers past 2^53 exactly", () => {
+    expect(compareVersions("0.13.3-beta.9007199254740992", "0.13.3-beta.9007199254740993")).toBe(
+      -1,
+    );
+    expect(compareVersions("9007199254740993.0.0", "9007199254740992.0.0")).toBe(1);
+  });
+
   it("returns null for a version that is not semver", () => {
+    // Empty identifiers, leading zeroes and empty build metadata are not
+    // semver, so they are not compared (and a nightly is never hidden on
+    // their account).
+    expect(compareVersions("0.13.3-beta..1", "0.13.3")).toBeNull();
+    expect(compareVersions("0.13.03", "0.13.3")).toBeNull();
+    expect(compareVersions("0.13.3-beta.01", "0.13.3")).toBeNull();
+    expect(compareVersions("0.13.3+", "0.13.3")).toBeNull();
     expect(compareVersions("nightly", "0.13.3")).toBeNull();
     expect(parseVersion("0.13")).toBeNull();
   });
@@ -72,6 +86,11 @@ describe("withoutStaleNightly", () => {
     expect(withoutStaleNightly(nightlyOnly)).toBe(nightlyOnly);
     const stableOnly = { stable, nightly: null };
     expect(withoutStaleNightly(stableOnly)).toBe(stableOnly);
+  });
+
+  it("keeps a malformed nightly rather than comparing it", () => {
+    const site = { stable: at(stable, "0.13.3"), nightly: at(nightly, "0.13.3-beta..1") };
+    expect(withoutStaleNightly(site)).toBe(site);
   });
 
   it("keeps the nightly when a version cannot be compared", () => {

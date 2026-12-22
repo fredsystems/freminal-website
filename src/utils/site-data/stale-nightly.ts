@@ -18,33 +18,43 @@
 import type { SiteData } from "./load";
 
 interface ParsedVersion {
-  core: [number, number, number];
+  core: [bigint, bigint, bigint];
   /** Dot-separated pre-release identifiers; empty for a release. */
   pre: string[];
 }
 
-const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/;
+// The full SemVer 2.0.0 grammar (the regular expression semver.org suggests):
+// no leading zeroes in numbers, no empty identifiers, optional build metadata.
+const VERSION =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*)?$/;
 
 /** Parses a semver version, or returns `null` for anything else. */
 export function parseVersion(version: string): ParsedVersion | null {
-  const match = VERSION.exec(version.trim());
+  const match = VERSION.exec(version);
   if (match === null) {
     return null;
   }
+  // BigInt: SemVer numbers have no size limit, and a Number loses precision
+  // past 2^53.
   return {
-    core: [Number(match[1]), Number(match[2]), Number(match[3])],
+    core: [BigInt(match[1] ?? "0"), BigInt(match[2] ?? "0"), BigInt(match[3] ?? "0")],
     pre: match[4] === undefined ? [] : match[4].split("."),
   };
 }
 
 const NUMERIC = /^\d+$/;
 
+/** -1, 0 or 1 as `a` is less than, equal to or greater than `b`. */
+function order(a: bigint, b: bigint): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 /** Compares two pre-release identifiers by semver 2.0.0 rule 11.4. */
 function compareIdentifier(a: string, b: string): number {
   const aNumeric = NUMERIC.test(a);
   const bNumeric = NUMERIC.test(b);
   if (aNumeric && bNumeric) {
-    return Math.sign(Number(a) - Number(b));
+    return order(BigInt(a), BigInt(b));
   }
   if (aNumeric !== bNumeric) {
     // Numeric identifiers sort before alphanumeric ones.
@@ -66,7 +76,7 @@ export function compareVersions(a: string, b: string): number | null {
   }
 
   for (const [index, part] of left.core.entries()) {
-    const difference = Math.sign(part - (right.core[index] ?? 0));
+    const difference = order(part, right.core[index] ?? 0n);
     if (difference !== 0) {
       return difference;
     }
