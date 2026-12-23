@@ -51,8 +51,17 @@ covered by the unit tests, not a fixture page.
 
 Otherwise treat it like `freminal-data/`: regenerate it from freminal rather
 than editing it, so it stays a true sample of the bundle. The pre-commit fixers
-exclude it for the same reason. When the bundle's shape changes, regenerate
-it in the same pull request as the schema change.
+exclude it, and every `test/fixtures/site-data-*/` fixture, for the same
+reason. When the bundle's shape changes, regenerate it in the same pull
+request as the schema change.
+
+The fixture above is `schema_version` 1. `test/fixtures/site-data-v2/` holds a
+real `schema_version` 2 bundle from freminal as its `nightly/` channel (a
+local build, so its manifest has no tag and it has no `assets.json`), and
+links its `stable/` to the version 1 fixture's: one site with both formats,
+as between the first version 2 nightly and the first version 2 release. While
+the site reads both versions, keep both fixtures; when it stops reading
+version 1, regenerate the main fixture and delete the other.
 
 ## End-to-end and accessibility
 
@@ -67,14 +76,15 @@ nix develop .#e2e --command npm run test:e2e
 or Playwright reports "Executable doesn't exist". The `playwright-core`
 override in `package.json` moves with it. Renovate leaves both for review.
 
-The suite builds the site three times (see `SITES` in `e2e/server.ts`): from
-the full fixture into `dist/`, and with channels missing into
-`dist-nightly-only/` (from `test/fixtures/site-data-nightly-only/`, symlinks to
-the fixture's nightly files except `assets.json`, so it also covers a bundle
-without a file list) and `dist-empty/` (from a path that does
-not exist). `e2e/build-variants.ts` makes the extra two. It serves each build
-on its own port with `e2e/static-server.ts`, a
-foreground server that mirrors nginx's routing and sends nginx.conf's real
+The suite builds the site four times (see `SITES` in `e2e/server.ts`): from
+the full fixture into `dist/`, with channels missing into `dist-nightly-only/`
+(from `test/fixtures/site-data-nightly-only/`, symlinks to the fixture's
+nightly files except `assets.json`, so it also covers a bundle without a file
+list) and `dist-empty/` (from a path that does not exist), and with both
+bundle schema versions into `dist-schema-v2/` (from
+`test/fixtures/site-data-v2/`). `e2e/build-variants.ts` makes the extra three.
+It serves each build on its own port with `e2e/static-server.ts`, a foreground
+server that mirrors nginx's routing and sends nginx.conf's real
 Content-Security-Policy. Playwright owns its lifecycle; `astro preview` is not
 used because it daemonises on some machines and not others.
 
@@ -84,7 +94,7 @@ used because it daemonises on some machines and not others.
 | `landing.spec.ts`       | The landing page and the facts it takes from the data                                                                                                                                                                       |
 | `download.spec.ts`      | Both channels, platforms in order, files, hashes, SHA256SUMS, Nix                                                                                                                                                           |
 | `docs.spec.ts`          | Docs index and pages, raw HTML shown and never run, links, highlighting per theme, nightly banners                                                                                                                          |
-| `references.spec.ts`    | Configuration, keybindings (both forms), themes, command line                                                                                                                                                               |
+| `references.spec.ts`    | Configuration (and its version 2 provenance), keybindings (both forms), themes, command line                                                                                                                                |
 | `vt.spec.ts`            | VT overview, full table, sequence pages and their sources, concept pages                                                                                                                                                    |
 | `changelog.spec.ts`     | Unreleased then releases, version pages, the Atom feed parsed by the browser                                                                                                                                                |
 | `update-feed.spec.ts`   | `/v1/latest.json` validated against the update check's format                                                                                                                                                               |

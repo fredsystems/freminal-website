@@ -39,7 +39,7 @@ bundle holds, how it is built) is its `freminal-site-data` skill.
      devices), any path segment that is not a plain ASCII name
      (`[A-Za-z0-9_-][A-Za-z0-9._-]*`, so no hidden or `.git*` files), and two
      paths that differ only in case; only checked entries are written;
-   - checks `manifest.json`: `schema_version` 1, the expected channel and tag;
+   - checks `manifest.json`: `schema_version` 1 or 2, the expected channel and tag;
    - replaces `freminal-data/<channel>/` and writes the lock.
      Channels are independent: one that fails is reported, by name, and the
      other is still applied, committed and pushed; the run then fails.
@@ -93,8 +93,9 @@ commit the bundle was built at (from its manifest) and the bundle's SHA-256.
 - **Outside values never reach a `run:` line.** Payload and inputs pass
   through `env:` and are validated in `inputs.ts` before use.
 - **A bundle schema change moves in step.** A new `schema_version` is refused
-  until the site's Zod schemas (`src/utils/site-data/schemas.ts`) and
-  `SCHEMA_VERSION` in `scripts/sync/state.ts` are updated in a pull request.
+  until the site's Zod schemas (`src/utils/site-data/schemas.ts`, with its
+  `SCHEMA_VERSIONS`) and `SCHEMA_VERSIONS` in `scripts/sync/state.ts` are
+  updated in a pull request (a unit test keeps the two lists equal).
 
 ## Re-running a sync
 
@@ -167,7 +168,7 @@ channel was still committed and pushed if it succeeded.
 | `archive entry …` (link, device, `..`, outside, not a plain name)                        | The bundle holds something it must not. Fix `cargo xtask site-data` in freminal; never loosen the check.                                 |
 | `differ only in case`                                                                    | The bundle has two paths that would collide on a case-insensitive file system; fix freminal's bundle.                                    |
 | `refusing to download`, `larger than`                                                    | An asset URL is not one of freminal's release downloads, or an asset exceeds 64 MiB; investigate the release.                            |
-| `schema_version`                                                                         | freminal changed the bundle format; update the site's schemas and `SCHEMA_VERSION` in step.                                              |
+| `schema_version`                                                                         | freminal changed the bundle format; update the site's schemas and `SCHEMA_VERSIONS` in step.                                             |
 | `manifest is for channel` / `for tag`                                                    | The bundle was built with the wrong `--channel` or `--tag`; fix freminal's release job.                                                  |
 | `the lock file … is not`                                                                 | Someone edited a lock by hand; restore it from git history.                                                                              |
 | The build step fails                                                                     | The site cannot render the new data. Fix the site's schemas or pages in a pull request, or the data in freminal, then re-run.            |

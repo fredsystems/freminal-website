@@ -2,7 +2,14 @@
 import Prose from "../../../components/Prose.astro";
 import { siteData } from "../../../data/site-data";
 import ReferenceLayout from "../../../layouts/ReferenceLayout.astro";
-import { defaultLine, optionAnchor, optionCount } from "../../../utils/config-reference";
+import {
+  defaultLine,
+  optionAnchor,
+  optionCount,
+  optionProvenance,
+  releasedVersions,
+  sectionHomeManager,
+} from "../../../utils/config-reference";
 import { siteLinkResolver } from "../../../utils/links";
 import { renderInline, renderMarkdown } from "../../../utils/markdown";
 import { channelPaths, docsBase } from "../../../utils/site-data/channels";
@@ -11,7 +18,10 @@ import { pageSlugs } from "../../../utils/site-data/pages";
 
 // Every option of config.toml, from the bundle's config.json: its type,
 // default and description, in file order. freminal generates config.json
-// from the doc comments on its configuration types.
+// from the doc comments on its configuration types. A schema_version 2 bundle
+// also says which release added each option and where else it is set (the
+// Settings window, the Home Manager module); version 1 data does not, and the
+// page then shows none of that.
 
 export function getStaticPaths() {
   return channelPaths(siteData);
@@ -22,10 +32,12 @@ interface Props {
 }
 
 const { data } = Astro.props;
+const released = releasedVersions(data.changelog);
 const markdown = { resolveLink: siteLinkResolver(docsBase(data.channel), "docs", pageSlugs(data)) };
 const sections = await Promise.all(
   data.config.sections.map(async (section) => ({
     ...section,
+    homeManager: sectionHomeManager(section),
     html: await renderMarkdown(section.description, {
       ...markdown,
       topHeadingLevel: 3,
@@ -36,6 +48,7 @@ const sections = await Promise.all(
         ...option,
         anchor: optionAnchor(section.key, option.key),
         line: defaultLine(option),
+        provenance: optionProvenance(option, released),
         html: await renderMarkdown(option.description, {
           ...markdown,
           topHeadingLevel: 4,
@@ -89,6 +102,11 @@ const sections = await Promise.all(
           <code>[{section.key}]</code>
         </h2>
         <Prose html={section.html} />
+        {section.homeManager !== null && (
+          <p class="section__home-manager">
+            Home Manager: <code>{section.homeManager}</code>
+          </p>
+        )}
 
         {section.options.map((option) => (
           <article class="option" aria-labelledby={option.anchor}>
@@ -102,6 +120,41 @@ const sections = await Promise.all(
             <p class="option__default">
               Default: {option.line === null ? "unset" : <code>{option.line}</code>}
             </p>
+            {option.provenance !== null && (
+              <ul class="option__provenance" role="list">
+                <li>
+                  Since {option.provenance.since.version}
+                  {!option.provenance.since.released &&
+                    " (unreleased: available in nightly builds)"}
+                </li>
+                {option.provenance.settings.length === 0 ? (
+                  <li>Config file only</li>
+                ) : (
+                  option.provenance.settings.map((trail) => (
+                    <li>
+                      {trail.map((step, index) => (
+                        <>
+                          {index > 0 && (
+                            // The arrow is drawn, not read; a screen
+                            // reader hears a comma between the steps.
+                            <>
+                              <span class="visually-hidden">,</span>{" "}
+                              <span aria-hidden="true">›</span>{" "}
+                            </>
+                          )}
+                          <span>{step}</span>
+                        </>
+                      ))}
+                    </li>
+                  ))
+                )}
+                {option.provenance.homeManager !== null && (
+                  <li>
+                    Home Manager: <code>{option.provenance.homeManager}</code>
+                  </li>
+                )}
+              </ul>
+            )}
             <Prose html={option.html} />
             {option.values.length > 0 && (
               <dl class="option__values">
@@ -163,7 +216,9 @@ const sections = await Promise.all(
   }
 
   .option__meta,
-  .option__default {
+  .option__default,
+  .option__provenance,
+  .section__home-manager {
     font-size: 0.9375rem;
     color: var(--color-text-muted);
   }
@@ -178,8 +233,15 @@ const sections = await Promise.all(
     color: var(--color-danger);
   }
 
-  .option__default code {
+  .option__default code,
+  .option__provenance code,
+  .section__home-manager code {
     overflow-wrap: anywhere;
+  }
+
+  .option__provenance {
+    padding: 0;
+    list-style: none;
   }
 
   .option__values {

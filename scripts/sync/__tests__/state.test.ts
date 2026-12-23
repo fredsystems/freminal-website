@@ -2,7 +2,8 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { checkManifest, lockMatches, readLock, writeLock } from "../state.ts";
+import { SCHEMA_VERSIONS as SITE_SCHEMA_VERSIONS } from "../../../src/utils/site-data/schemas.ts";
+import { checkManifest, lockMatches, readLock, SCHEMA_VERSIONS, writeLock } from "../state.ts";
 import { manifestJson } from "./tar-builder.ts";
 
 const SHA = "c".repeat(64);
@@ -38,9 +39,26 @@ describe("checkManifest", () => {
     );
   });
 
-  it("refuses another schema version", () => {
-    writeManifest(manifestJson("nightly", "nightly-20261215", 2));
-    expect(() => checkManifest(dir, "nightly", "nightly-20261215")).toThrow(/schema_version/);
+  it("accepts schema versions 1 and 2", () => {
+    for (const version of [1, 2]) {
+      writeManifest(manifestJson("nightly", "nightly-20261215", version));
+      expect(checkManifest(dir, "nightly", "nightly-20261215")).toEqual({ commit: COMMIT });
+    }
+  });
+
+  it("refuses a schema version the site cannot read", () => {
+    for (const version of [0, 3, "2", null]) {
+      writeManifest(manifestJson("nightly", "nightly-20261215", version));
+      expect(() => checkManifest(dir, "nightly", "nightly-20261215"), String(version)).toThrow(
+        /schema_version .*; the site reads 1 and 2/,
+      );
+    }
+  });
+
+  it("reads the same schema versions as the site's schemas", () => {
+    // The sync refusing a version the build reads (or the reverse) would
+    // either block a good bundle or commit one the build then fails on.
+    expect(SCHEMA_VERSIONS).toEqual(SITE_SCHEMA_VERSIONS);
   });
 
   it("refuses a missing, unparsable or malformed manifest", () => {

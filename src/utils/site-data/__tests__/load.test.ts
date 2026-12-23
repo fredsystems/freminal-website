@@ -23,13 +23,22 @@ import {
 
 const FIXTURE = fileURLToPath(new URL("../../../../test/fixtures/site-data", import.meta.url));
 
+/**
+ * Real `schema_version` 2 output: its nightly channel is a v2 bundle from
+ * freminal, its stable channel the v1 fixture's (a symlink), as the site sees
+ * the data between the first v2 nightly and the first v2 release.
+ */
+const FIXTURE_V2 = fileURLToPath(
+  new URL("../../../../test/fixtures/site-data-v2", import.meta.url),
+);
+
 const scratch: string[] = [];
 
-/** A writable copy of the fixture bundle, removed after the test. */
-function copyOfFixture(): string {
+/** A writable copy of a fixture bundle, removed after the test. */
+function copyOfFixture(fixture = FIXTURE): string {
   const dir = mkdtempSync(join(tmpdir(), "site-data-"));
   scratch.push(dir);
-  cpSync(FIXTURE, dir, { recursive: true });
+  cpSync(fixture, dir, { recursive: true, dereference: true });
   return dir;
 }
 
@@ -177,10 +186,10 @@ describe("filesystem errors are not missing data", () => {
 });
 
 describe("invalid data fails loudly", () => {
-  it("refuses a bundle of another schema version", () => {
+  it("refuses a bundle of a schema version the site cannot read", () => {
     const root = copyOfFixture();
-    editJson(root, "stable/manifest.json", (m) => ({ ...(m as object), schema_version: 2 }));
-    expect(() => loadChannel(root, "stable")).toThrow(SiteDataError);
+    editJson(root, "stable/manifest.json", (m) => ({ ...(m as object), schema_version: 3 }));
+    expect(() => loadChannel(root, "stable")).toThrow(/manifest\.json: does not match/);
   });
 
   it("refuses a manifest for the other channel", () => {
@@ -257,6 +266,102 @@ describe("invalid data fails loudly", () => {
     const root = copyOfFixture();
     writeFileSync(join(root, "stable", "docs", "notes.txt"), "x");
     expect(() => loadChannel(root, "stable")).toThrow(/notes\.txt: is not a Markdown page/);
+  });
+});
+
+describe("config.json by schema version", () => {
+  type Json = Record<string, unknown>;
+
+  /** Rewrites the first option of the first section of a channel's config.json. */
+  function editFirstOption(root: string, channel: string, edit: (option: Json) => Json): void {
+    editJson(root, `${channel}/config.json`, (config) => {
+      const { sections } = config as { sections: Array<{ options: Json[] }> };
+      const [first, ...rest] = sections;
+      const [option, ...others] = first?.options ?? [];
+      return { sections: [{ ...first, options: [edit(option ?? {}), ...others] }, ...rest] };
+    });
+  }
+
+  it("reads version 1 options without provenance", () => {
+    const option = loadChannel(FIXTURE, "stable")?.config.sections[0]?.options[0];
+    expect(option).toBeDefined();
+    expect(option).not.toHaveProperty("since");
+  });
+
+  it("reads a real version 2 bundle, with each option's provenance", () => {
+    const site = loadSiteData(FIXTURE_V2);
+    expect(site.stable?.manifest.schema_version).toBe(1);
+    expect(site.nightly?.manifest.schema_version).toBe(2);
+
+    const sections = site.nightly?.config.sections ?? [];
+    const font = sections.find((section) => section.key === "font");
+    expect(font).toHaveProperty("home_manager", "programs.freminal.settings.font");
+    expect(font?.options.find((option) => option.key === "family")).toMatchObject({
+      since: "0.1.0",
+      settings: [{ tab: "Font", group: null }],
+      home_manager: "programs.freminal.settings.font.family",
+    });
+    // An option with several places in the Settings window, and one with no
+    // Home Manager path.
+    const bell = sections.find((section) => section.key === "bell");
+    expect(bell?.options.find((option) => option.key === "on_command_finished")).toHaveProperty(
+      "settings",
+      [
+        { tab: "Bell", group: null },
+        { tab: "Notifications", group: "Bell" },
+      ],
+    );
+    const logging = sections.find((section) => section.key === "logging");
+    expect(logging?.options.find((option) => option.key === "write_to_file")).toMatchObject({
+      settings: [],
+      home_manager: null,
+    });
+  });
+
+  it("picks the schema by the manifest's version, not by what fits", () => {
+    // Version 1 options under a version 2 manifest lack the new fields.
+    const v1 = copyOfFixture();
+    editJson(v1, "stable/manifest.json", (m) => ({ ...(m as object), schema_version: 2 }));
+    expect(() => loadChannel(v1, "stable")).toThrow(/config\.json: does not match/);
+
+    // Version 2 options under a version 1 manifest carry unknown fields.
+    const v2 = copyOfFixture(FIXTURE_V2);
+    editJson(v2, "nightly/manifest.json", (m) => ({ ...(m as object), schema_version: 1 }));
+    expect(() => loadChannel(v2, "nightly")).toThrow(/config\.json: does not match/);
+  });
+
+  it("refuses a field the version 2 schema does not know", () => {
+    for (const edit of [
+      (option: Json): Json => ({ ...option, internal_notes: "x" }),
+      (option: Json): Json => ({ ...option, settings: [{ tab: "Font", group: null, row: 1 }] }),
+    ]) {
+      const root = copyOfFixture(FIXTURE_V2);
+      editFirstOption(root, "nightly", edit);
+      expect(() => loadChannel(root, "nightly")).toThrow(/config\.json: does not match/);
+    }
+
+    const root = copyOfFixture(FIXTURE_V2);
+    editJson(root, "nightly/config.json", (config) => {
+      const { sections } = config as { sections: Json[] };
+      return { sections: sections.map((section) => ({ ...section, nix: "x" })) };
+    });
+    expect(() => loadChannel(root, "nightly")).toThrow(/config\.json: does not match/);
+  });
+
+  it("refuses a version 2 option without a new field, or with one left out rather than null", () => {
+    for (const key of ["since", "settings", "home_manager"]) {
+      const root = copyOfFixture(FIXTURE_V2);
+      editFirstOption(root, "nightly", ({ [key]: _gone, ...rest }) => rest);
+      expect(() => loadChannel(root, "nightly"), key).toThrow(/config\.json: does not match/);
+    }
+  });
+
+  it("refuses a since that is not a plain X.Y.Z version", () => {
+    for (const since of ["v0.1.0", "0.1", "0.13.4-beta.1", "", "0.1.0 "]) {
+      const root = copyOfFixture(FIXTURE_V2);
+      editFirstOption(root, "nightly", (option) => ({ ...option, since }));
+      expect(() => loadChannel(root, "nightly"), since).toThrow(/expected a version X\.Y\.Z/);
+    }
   });
 });
 

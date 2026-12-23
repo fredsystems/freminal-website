@@ -87,7 +87,7 @@ export function tarGz(entries: TestEntry[]): Uint8Array {
 }
 
 /** The manifest a bundle for `channel` and `tag` carries. */
-export function manifestJson(channel: string, tag: string, schemaVersion = 1): string {
+export function manifestJson(channel: string, tag: string, schemaVersion: unknown = 1): string {
   return `${JSON.stringify({
     channel,
     commit: "5942137a3b97ace25a7708174ef09d3af7c56fce",

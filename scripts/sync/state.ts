@@ -12,8 +12,15 @@ import { join } from "node:path";
 import { SyncError } from "./errors.ts";
 import type { Channel } from "./inputs.ts";
 
-/** The `manifest.json` `schema_version` the site's schemas read. */
-export const SCHEMA_VERSION = 1;
+/**
+ * The `manifest.json` `schema_version`s the site's schemas read (the
+ * `SCHEMA_VERSIONS` of `src/utils/site-data/schemas.ts`, which a test keeps
+ * in step). The sync stays free of Astro imports, so the list is repeated.
+ */
+export const SCHEMA_VERSIONS = [1, 2] as const;
+
+/** `SCHEMA_VERSIONS` widened, so any number can be looked up in it. */
+const READABLE_VERSIONS: readonly number[] = SCHEMA_VERSIONS;
 
 const COMMIT = /^[0-9a-f]{40}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
@@ -34,8 +41,8 @@ function readJson(path: string, what: string): unknown {
 }
 
 /**
- * Checks the extracted bundle's `manifest.json` in `dir`: schema version 1,
- * for `channel`, from the release tagged `tag`. Returns its commit.
+ * Checks the extracted bundle's `manifest.json` in `dir`: a schema version the
+ * site reads, for `channel`, from the release tagged `tag`. Returns its commit.
  */
 export function checkManifest(dir: string, channel: Channel, tag: string): { commit: string } {
   let manifest: unknown;
@@ -51,9 +58,9 @@ export function checkManifest(dir: string, channel: Channel, tag: string): { com
     throw new SyncError("the bundle's manifest.json is not an object");
   }
   const schemaVersion = "schema_version" in manifest ? manifest.schema_version : undefined;
-  if (schemaVersion !== SCHEMA_VERSION) {
+  if (typeof schemaVersion !== "number" || !READABLE_VERSIONS.includes(schemaVersion)) {
     throw new SyncError(
-      `the bundle's manifest has schema_version ${JSON.stringify(schemaVersion)}; the site reads ${SCHEMA_VERSION}`,
+      `the bundle's manifest has schema_version ${JSON.stringify(schemaVersion)}; the site reads ${SCHEMA_VERSIONS.join(" and ")}`,
     );
   }
   const manifestChannel = "channel" in manifest ? manifest.channel : undefined;
