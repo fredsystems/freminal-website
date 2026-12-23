@@ -4013,6 +4013,108 @@
     {
       "advisories": [],
       "area": "terminal",
+      "details": "With DECLRMM (`?69`) on and the left and right margins covering the whole width, whether set with\n`CSI 1 ; <width> s` or not set at all, scrolling now moves whole lines, as xterm does. A line\nthat wraps at the bottom of the scroll region stays one logical line, double-width lines move with\ntheir text, sixel and iTerm2 images move with the lines they sit on, and the blank line that\nscrolls in has default attributes. Before, these cases behaved as if the margins were narrow.\n\nWith margins narrower than the screen, a scroll whose region is the whole screen no longer pushes\nlines into the scrollback. Only the cells between the margins move, as in xterm.\n\nInserting or deleting lines (IL, DL) with the cursor on the bottom row of the scroll region now\nclears that row, as xterm does, and removes sixel and iTerm2 images over it. Before, nothing\nhappened.\n\nOn a one-row screen, scrolling up or down and a reverse index now clear the row, and so do an\nindex or an autowrap on the alternate screen or with margins narrower than the screen, or only the\ncells between narrow margins, as xterm does.\n\nWith margins narrower than the screen, a line feed, index, next line or autowrap with the cursor\noutside the margins now moves the cursor without scrolling, and a reverse index with the cursor\noutside the margins only moves it up, as in xterm.\n\nA line that wrapped onto the row below a scrolled, inserted or deleted blank line no longer\ndisappears when the window is resized afterwards: the blank line is kept.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "With left and right margins on, scrolling is confined to columns only when the margins are narrower than the screen."
+    },
+    {
+      "advisories": [],
+      "area": "shell-integration",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Pressing Enter on an empty line after a failed command no longer marks the empty prompt as failed in bash and zsh."
+    },
+    {
+      "advisories": [],
+      "area": "shell-integration",
+      "details": "In a pane where freminal's own shell integration is not running, the OSC 133 markers other tools send now\nbuild command blocks, with exit codes and the input-mode reset when a command ends. Once freminal's own\nscripts send a marker in a pane, other tools' markers are ignored there, so blocks are never doubled.\nScripts that tag markers with `freminal=1;fid=` keep working for now; use `aid=freminal-<pid>` instead.\nThe `err=` option on a command-finished marker follows the semantic-prompts proposal: any non-empty value\nmarks the command as failed, even `err=0`.\nWorking-directory reports from kitty's shell integration (`kitty-shell-cwd://`) are also understood.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Command blocks now work with prompt markers from fish, kitty, Starship and other OSC 133 integrations."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "The body of an OSC sequence is now read in runs instead of one byte at a time. Parsing a 1 MiB\nOSC 52 clipboard write as a program sends it, or receiving a 4 MiB kitty file transfer, takes\nabout a third of the time it did. What ends, cancels or limits an OSC sequence is unchanged.\n",
+      "issues": [],
+      "kind": "performance",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Long OSC sequences, such as clipboard writes, kitty file transfers and iTerm2 inline images, are parsed several times faster."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "A job that ignores `SIGHUP` (`trap '' HUP`, `disown -h`) and still has the terminal open used to\nkeep a usable terminal after its pane, tab or window closed, and a thread stayed behind waiting\non it. The terminal is now hung up as a real one is when its window closes: the job's reads\nreturn end of file and its writes fail. On macOS, closing a pane also can no longer signal a\nprocess that took over a just-ended child's process id. No error is logged any more when a\nprogram exits while a background job is still writing to its pane. A pane whose program exits\nwhile a background job keeps writing now closes or holds as configured, where before it could\nstay open indefinitely.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [
+        "linux",
+        "macos"
+      ],
+      "prs": [],
+      "summary": "Closing a pane hangs up its terminal, so background jobs that ignore `SIGHUP` see end of file instead of keeping a working terminal."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "The cursor is drawn on the last column once text fills a line, and a cursor position report names that\ncolumn instead of one past it. The next printed character still wraps first, unless something clears\nthe pending wrap the way xterm does.\n\n- Cursor movement, carriage return, line feed, insert and delete, `ECH`, `EL 0`, `ED 0`, `ED 2` and\n  `DECALN` clear a pending wrap (insert and delete leave it while the cursor is outside left and\n  right margins, where they do nothing); tabs, `EL 1`, `EL 2`, `SU` and `SD` leave it in place. `ED 1`\n  leaves it too, except with the cursor on the bottom right cell of the screen, where it clears it\n  as xterm does.\n- Tabs stop at the right margin when left and right margins are set, and a tab from right of the\n  margin moves back to it.\n- Soft reset (`DECSTR`) keeps a pending wrap on the live cursor and saves the home position with no\n  pending wrap.\n- A resize clears a pending wrap and leaves the cursor after the last cell written, as kitty does.\n- Text addressed just right of the right margin prints there and runs to the screen edge before it\n  wraps.\n- Double-width lines wrap at the halved line end, as xterm does, including with margins set.\n- A combining mark, `VS16` or Thai SARA AM that arrives at the start of a wrapped line attaches to\n  the last cell of the line above, also when that line began right of the margin and ran to the screen\n  edge.\n- When a write covers half of a wide character, the other half becomes a space that keeps its own\n  colours and attributes.\n- Restoring a saved cursor brings back a pending wrap even when the margins have changed since the\n  save.\n- Cursor forward stops at the right margin when it starts at or left of it, and at the last column\n  when it starts right of it. Without left and right margins it stops at the halved last column on\n  double-width lines.\n- Switching to the alternate screen with `?1049`, or leaving it with `?1047`, clears a pending wrap,\n  as the screen clear does in xterm; `?47` leaves it alone.\n- With autowrap off, a pending wrap on an inner column writes at the cursor, not at the line end.\n- A carriage return in origin mode goes to the left margin.\n- Without left and right margins, making a line double width or double height moves a cursor that is\n  past half the screen width back onto the line, as xterm does; a pending wrap stays pending. With\n  left and right margins set the line still changes size and the cursor stays where it is (xterm\n  ignores the control there).\n- A resize on the alternate screen settles a pending wrap after the last cell written, as on the\n  primary screen.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The cursor now waits on the last column at the end of a line, and cursor moves, tabs, erases and soft reset treat the pending wrap as xterm does."
+    },
+    {
+      "advisories": [],
+      "area": "shell-integration",
+      "details": "After the reset clears the screen, an open prompt and whatever you typed after it are put back at the top\nwith the cursor in place, so you can carry on editing. Without shell integration, or while a command is\nrunning, the screen is left blank as before. The modes the shell had set stay reset until its next prompt.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Reset Terminal keeps the shell prompt and the command you were typing when shell integration is active."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "A block taller than one row (OSC 66 with `s` above 1) that does not fit on the current line wraps\nto the next one. When the rows it would land on include a double-width or double-height line, the\nblock is ignored. Before, the wrap still happened first: the cursor moved to the next line, or\nwith left and right margins on the screen scrolled, even though nothing was drawn. Now an ignored\nblock leaves the screen and the cursor as they were.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A scaled text-sizing block that is ignored because it would cover a double-width or double-height line no longer moves the cursor first."
+    },
+    {
+      "advisories": [],
+      "area": "selection",
+      "details": "This covers ordinary words, CJK text, emoji, combined characters and text-sizing blocks, in\nscrollback as well as on screen. A fourth quick click clears the line, as in xterm and kitty.\n\nDragging after a double-click with a folded command block in view now extends the selection to\nthe word under the pointer, not to a word on another row. Dragging back past the word or line\nthat was double- or triple-clicked now keeps all of it selected, as in xterm and kitty.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Triple-clicking on a word wider than one cell now selects the line instead of only clearing the word."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
       "details": "A wide character such as `中` that follows an insert (ICH or insert mode) was drawn one column to the\nright of the cell it was stored in, so selecting and copying it picked up the wrong text. Wide\ncharacters now keep both of their columns, and what is on screen matches what is stored.\n\nWriting a wide character so that its second column lands on the first column of another wide\ncharacter no longer leaves half of the old character behind: the old character is cleared whole.\n\nErasing characters (ECH), erasing in a line (EL) and erasing in the display (ED) now clear a wide\ncharacter whole when the erase starts on its second column or ends on its first, as xterm does.\nBefore, one half could stay behind.\n\nInserting blanks (ICH) inside a wide character now clears that character and inserts exactly the\nrequested number of columns at the cursor, as xterm does. Before, the character was split in two,\nor moved along with the text. A wide character that an insert pushes against the right edge, with\nonly its first column left on the line, is cleared rather than left half drawn.\n\nDeleting characters (DCH) inside a wide character now clears that character and removes exactly the\nrequested number of columns from the cursor, as xterm does. Before, deleting one column on a wide\ncharacter removed both of its columns, which left the rest of the line a column away from where the\nprogram expected it.\n\nWith left and right margins set, scrolling, inserting lines and deleting lines no longer split a\nwide character that crosses a margin. The character is cleared whole, including the half outside the\nmargins, instead of leaving half of it behind.\n",
       "issues": [],
       "kind": "fixed",

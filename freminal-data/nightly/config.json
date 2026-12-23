@@ -2,13 +2,22 @@
   "sections": [
     {
       "description": "The terminal font: family, size, ligatures and line spacing.",
+      "home_manager": "programs.freminal.settings.font",
       "key": "font",
       "options": [
         {
           "default": null,
           "deprecated": false,
           "description": "The primary font family, for example `\"CaskaydiaCove Nerd Font\"`. Leave\nit unset to use the font bundled with freminal.",
+          "home_manager": "programs.freminal.settings.font.family",
           "key": "family",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Font"
+            }
+          ],
+          "since": "0.1.0",
           "type": "string",
           "values": []
         },
@@ -16,7 +25,15 @@
           "default": "12.0",
           "deprecated": false,
           "description": "The font size in points. Default: `12.0`.",
+          "home_manager": "programs.freminal.settings.font.size",
           "key": "size",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Font"
+            }
+          ],
+          "since": "0.1.0",
           "type": "number",
           "values": []
         },
@@ -24,7 +41,15 @@
           "default": "true",
           "deprecated": false,
           "description": "Enable OpenType ligatures (`liga`, `clig`).  Default: `true`.",
+          "home_manager": "programs.freminal.settings.font.ligatures",
           "key": "ligatures",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Font"
+            }
+          ],
+          "since": "0.1.0",
           "type": "boolean",
           "values": []
         },
@@ -32,7 +57,15 @@
           "default": "1.05",
           "deprecated": false,
           "description": "Line-height multiplier applied to the font's tight `ascent + descent`\nink box to derive the row pitch. Values above `1.0` add leading (blank\nspace) between rows, split evenly above and below the glyphs; this\naffects vertical spacing only and never scales the glyphs themselves.\nDefault: `1.05`.",
+          "home_manager": "programs.freminal.settings.font.line_height",
           "key": "line_height",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Font"
+            }
+          ],
+          "since": "0.12.0",
           "type": "number",
           "values": []
         }
@@ -40,13 +73,22 @@
     },
     {
       "description": "The cursor: its shape, blinking, trail animation and how it looks when a pane or window is not focused.",
+      "home_manager": "programs.freminal.settings.cursor",
       "key": "cursor",
       "options": [
         {
           "default": "\"block\"",
           "deprecated": false,
           "description": "The cursor shape used until a program asks for another one: `\"block\"`,\n`\"underline\"` or `\"bar\"`. Default: `\"block\"`.",
+          "home_manager": "programs.freminal.settings.cursor.shape",
           "key": "shape",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Cursor"
+            }
+          ],
+          "since": "0.1.0",
           "type": "string",
           "values": [
             {
@@ -67,7 +109,15 @@
           "default": "true",
           "deprecated": false,
           "description": "Whether the cursor blinks. Default: `true`.",
+          "home_manager": "programs.freminal.settings.cursor.blink",
           "key": "blink",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Cursor"
+            }
+          ],
+          "since": "0.1.0",
           "type": "boolean",
           "values": []
         },
@@ -75,7 +125,15 @@
           "default": "false",
           "deprecated": false,
           "description": "Enable smooth cursor trail animation (cursor glides to new position).",
+          "home_manager": "programs.freminal.settings.cursor.trail",
           "key": "trail",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Cursor"
+            }
+          ],
+          "since": "0.3.0",
           "type": "boolean",
           "values": []
         },
@@ -83,7 +141,15 @@
           "default": "150",
           "deprecated": false,
           "description": "Duration of the cursor trail animation in milliseconds.",
+          "home_manager": "programs.freminal.settings.cursor.trail_duration_ms",
           "key": "trail_duration_ms",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Cursor"
+            }
+          ],
+          "since": "0.3.0",
           "type": "integer",
           "values": []
         },
@@ -91,7 +157,15 @@
           "default": "\"hollow\"",
           "deprecated": false,
           "description": "How the cursor is drawn in an unfocused pane or window.",
+          "home_manager": "programs.freminal.settings.cursor.unfocused_style",
           "key": "unfocused_style",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Cursor"
+            }
+          ],
+          "since": "0.13.0",
           "type": "string",
           "values": [
             {
@@ -112,13 +186,22 @@
     },
     {
       "description": "The colour theme: which built-in palette to use, separately for dark and light, and whether to follow the operating system's light or dark preference.",
+      "home_manager": "programs.freminal.settings.theme",
       "key": "theme",
       "options": [
         {
           "default": "\"catppuccin-mocha\"",
           "deprecated": false,
           "description": "Theme to use when `mode = \"dark\"` or as the dark variant when `mode = \"auto\"`.",
+          "home_manager": "programs.freminal.settings.theme.dark_name",
           "key": "dark_name",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Theme"
+            }
+          ],
+          "since": "0.4.0",
           "type": "string",
           "values": []
         },
@@ -126,7 +209,15 @@
           "default": "\"catppuccin-latte\"",
           "deprecated": false,
           "description": "Theme to use when `mode = \"light\"` or as the light variant when `mode = \"auto\"`.",
+          "home_manager": "programs.freminal.settings.theme.light_name",
           "key": "light_name",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Theme"
+            }
+          ],
+          "since": "0.4.0",
           "type": "string",
           "values": []
         },
@@ -134,7 +225,15 @@
           "default": "\"dark\"",
           "deprecated": false,
           "description": "How to choose between `dark_name` and `light_name`.\n`\"dark\"` (default), `\"light\"`, or `\"auto\"` (follow OS preference).",
+          "home_manager": "programs.freminal.settings.theme.mode",
           "key": "mode",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Theme"
+            }
+          ],
+          "since": "0.4.0",
           "type": "string",
           "values": [
             {
@@ -155,7 +254,10 @@
           "default": null,
           "deprecated": true,
           "description": "**Deprecated.** Legacy alias for `dark_name`.\nSupported for backward compatibility: a config file that only sets `name`\nwill continue to work, with `name` used as the dark theme name.\n\n`name` is ignored once `dark_name` is set to anything other than its\ndefault (`\"catppuccin-mocha\"`); while `dark_name` is unset or set to that\ndefault, `name` still takes effect.",
+          "home_manager": "programs.freminal.settings.theme.name",
           "key": "name",
+          "settings": [],
+          "since": "0.1.0",
           "type": "string",
           "values": []
         }
@@ -163,13 +265,22 @@
     },
     {
       "description": "The program started in each new pane and the `TERM` value programs are told about.",
+      "home_manager": "programs.freminal.settings.shell",
       "key": "shell",
       "options": [
         {
           "default": null,
           "deprecated": false,
           "description": "Default shell path. When unset, the system default shell is used.",
+          "home_manager": "programs.freminal.settings.shell.path",
           "key": "path",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Shell"
+            }
+          ],
+          "since": "0.1.0",
           "type": "string",
           "values": []
         },
@@ -177,7 +288,15 @@
           "default": null,
           "deprecated": false,
           "description": "The `TERM` value advertised to programs run in a pane. When unset, the platform default\napplies (`xterm-freminal`; `xterm-256color` on Windows). A value that is not a valid\nterminal name is ignored, with a warning in the log, and the default applies.",
+          "home_manager": "programs.freminal.settings.shell.term",
           "key": "term",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Shell"
+            }
+          ],
+          "since": "0.13.0",
           "type": "string",
           "values": []
         }
@@ -185,13 +304,17 @@
     },
     {
       "description": "The log file written by freminal: how much detail it records.",
+      "home_manager": "programs.freminal.settings.logging",
       "key": "logging",
       "options": [
         {
           "default": "false",
           "deprecated": true,
           "description": "**Deprecated.** File logging is now always on. The key is still accepted,\nso older configuration files load, but it has no effect.",
+          "home_manager": null,
           "key": "write_to_file",
+          "settings": [],
+          "since": "0.1.0",
           "type": "boolean",
           "values": []
         },
@@ -199,7 +322,15 @@
           "default": null,
           "deprecated": false,
           "description": "Log level for the file appender. Accepts standard tracing level strings:\n`\"trace\"`, `\"debug\"`, `\"info\"`, `\"warn\"`, `\"error\"`.\nDefault: `\"info\"`.",
+          "home_manager": "programs.freminal.settings.logging.level",
           "key": "level",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Logging"
+            }
+          ],
+          "since": "0.1.0",
           "type": "string",
           "values": []
         }
@@ -207,13 +338,22 @@
     },
     {
       "description": "How much scrollback history each pane keeps.",
+      "home_manager": "programs.freminal.settings.scrollback",
       "key": "scrollback",
       "options": [
         {
           "default": "10000",
           "deprecated": false,
           "description": "Maximum number of scrollback lines. Must be in the range `1..=100_000`.",
+          "home_manager": "programs.freminal.settings.scrollback.limit",
           "key": "limit",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Scrollback"
+            }
+          ],
+          "since": "0.1.0",
           "type": "integer",
           "values": []
         }
@@ -221,13 +361,22 @@
     },
     {
       "description": "The window: menu bar visibility, background opacity, background image and link detection.",
+      "home_manager": "programs.freminal.settings.ui",
       "key": "ui",
       "options": [
         {
           "default": "false",
           "deprecated": false,
           "description": "Hide the menu bar at the top of the window. Default: `false`.",
+          "home_manager": "programs.freminal.settings.ui.hide_menu_bar",
           "key": "hide_menu_bar",
+          "settings": [
+            {
+              "group": null,
+              "tab": "UI"
+            }
+          ],
+          "since": "0.1.1",
           "type": "boolean",
           "values": []
         },
@@ -235,7 +384,15 @@
           "default": "1.0",
           "deprecated": false,
           "description": "Background opacity (0.0 = fully transparent, 1.0 = fully opaque).\nOnly affects the terminal and menu bar backgrounds; text and content\nremain fully opaque.",
+          "home_manager": "programs.freminal.settings.ui.background_opacity",
           "key": "background_opacity",
+          "settings": [
+            {
+              "group": null,
+              "tab": "UI"
+            }
+          ],
+          "since": "0.2.0",
           "type": "number",
           "values": []
         },
@@ -243,7 +400,15 @@
           "default": null,
           "deprecated": false,
           "description": "Path to a background image displayed behind the terminal grid.\nSupports PNG, JPEG, and WebP. Leave it unset for no background image.",
+          "home_manager": "programs.freminal.settings.ui.background_image",
           "key": "background_image",
+          "settings": [
+            {
+              "group": null,
+              "tab": "UI"
+            }
+          ],
+          "since": "0.5.0",
           "type": "string",
           "values": []
         },
@@ -251,7 +416,15 @@
           "default": "\"cover\"",
           "deprecated": false,
           "description": "How to fit the background image within the terminal viewport.\n`\"fill\"`, `\"fit\"`, `\"cover\"` (default), or `\"tile\"`.",
+          "home_manager": "programs.freminal.settings.ui.background_image_mode",
           "key": "background_image_mode",
+          "settings": [
+            {
+              "group": null,
+              "tab": "UI"
+            }
+          ],
+          "since": "0.5.0",
           "type": "string",
           "values": [
             {
@@ -276,7 +449,15 @@
           "default": "0.5",
           "deprecated": false,
           "description": "Opacity of the background image (0.0–1.0). Applied on top of the\nimage itself; `background_opacity` then layers over that. Default: `0.5`.",
+          "home_manager": "programs.freminal.settings.ui.background_image_opacity",
           "key": "background_image_opacity",
+          "settings": [
+            {
+              "group": null,
+              "tab": "UI"
+            }
+          ],
+          "since": "0.5.0",
           "type": "number",
           "values": []
         },
@@ -284,7 +465,15 @@
           "default": "true",
           "deprecated": false,
           "description": "Automatically detect plain URLs (http/https/file/ftp/mailto) in\nterminal output and make them clickable, in addition to OSC 8\nhyperlinks. OSC 8 links always take precedence when they overlap\nwith an auto-detected URL. Default: `true`.",
+          "home_manager": "programs.freminal.settings.ui.auto_detect_urls",
           "key": "auto_detect_urls",
+          "settings": [
+            {
+              "group": null,
+              "tab": "UI"
+            }
+          ],
+          "since": "0.8.0",
           "type": "boolean",
           "values": []
         }
@@ -292,13 +481,22 @@
     },
     {
       "description": "An optional custom GLSL post-processing shader applied to the whole terminal.",
+      "home_manager": "programs.freminal.settings.shader",
       "key": "shader",
       "options": [
         {
           "default": null,
           "deprecated": false,
           "description": "Path to a custom GLSL fragment shader for post-processing.\n\nThe shader receives these uniforms:\n- `uniform sampler2D u_terminal` — the terminal framebuffer texture\n- `uniform vec2 u_resolution` — viewport size in pixels\n- `uniform float u_time` — elapsed time in seconds\n\nLeave it unset for no post-processing (the default), which costs nothing.",
+          "home_manager": "programs.freminal.settings.shader.path",
           "key": "path",
+          "settings": [
+            {
+              "group": null,
+              "tab": "UI"
+            }
+          ],
+          "since": "0.5.0",
           "type": "string",
           "values": []
         },
@@ -306,7 +504,15 @@
           "default": "true",
           "deprecated": false,
           "description": "When `true`, reload and recompile the shader automatically when the\nfile on disk changes.  Default: `true`.",
+          "home_manager": "programs.freminal.settings.shader.hot_reload",
           "key": "hot_reload",
+          "settings": [
+            {
+              "group": null,
+              "tab": "UI"
+            }
+          ],
+          "since": "0.5.0",
           "type": "boolean",
           "values": []
         }
@@ -314,13 +520,22 @@
     },
     {
       "description": "The tab bar and how tabs and split panes behave.",
+      "home_manager": "programs.freminal.settings.tabs",
       "key": "tabs",
       "options": [
         {
           "default": "false",
           "deprecated": false,
           "description": "Whether to show the tab bar when only one tab is open.\nDefault: `false` (tab bar only appears with multiple tabs).",
+          "home_manager": "programs.freminal.settings.tabs.show_single_tab",
           "key": "show_single_tab",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Tabs"
+            }
+          ],
+          "since": "0.3.0",
           "type": "boolean",
           "values": []
         },
@@ -328,7 +543,15 @@
           "default": "\"top\"",
           "deprecated": false,
           "description": "Position of the tab bar: `\"top\"` or `\"bottom\"`.",
+          "home_manager": "programs.freminal.settings.tabs.position",
           "key": "position",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Tabs"
+            }
+          ],
+          "since": "0.3.0",
           "type": "string",
           "values": [
             {
@@ -345,7 +568,15 @@
           "default": "false",
           "deprecated": false,
           "description": "Whether toggling broadcast input *on* requires a confirmation dialog.\nWhen `true`, the first activation of broadcast in a tab\nprompts \"You are about to broadcast keyboard input to N panes.\nContinue?\". Disabling broadcast never prompts. Default: `false`.",
+          "home_manager": "programs.freminal.settings.tabs.confirm_broadcast",
           "key": "confirm_broadcast",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Tabs"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         },
@@ -353,7 +584,15 @@
           "default": "true",
           "deprecated": false,
           "description": "Whether keyboard focus follows the mouse across split panes.\nWhen `true` (default), mousing into a pane in a muxed session\nfocuses it without a click. When `false`, panes are focused only by\nclicking (the legacy behavior). Tab switching is always click-to-focus\nregardless of this setting.",
+          "home_manager": "programs.freminal.settings.tabs.focus_follows_mouse",
           "key": "focus_follows_mouse",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Tabs"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         }
@@ -361,13 +600,22 @@
     },
     {
       "description": "How tab titles are chosen when a program sets a title and the tab also has a name you gave it.",
+      "home_manager": "programs.freminal.settings.tab_title",
       "key": "tab_title",
       "options": [
         {
           "default": "\"prefix\"",
           "deprecated": false,
           "description": "Precedence policy when a tab has both a custom name and an OSC title.\n\n- `\"prefix\"` — show `\"{custom}: {osc}\"` (default)\n- `\"suffix\"` — show `\"{osc}: {custom}\"`\n- `\"custom_wins\"` — show custom only\n- `\"osc_wins\"` — show osc only; OSC events clear `custom_name`",
+          "home_manager": "programs.freminal.settings.tab_title.policy",
           "key": "policy",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Tabs"
+            }
+          ],
+          "since": "0.9.0",
           "type": "string",
           "values": [
             {
@@ -392,7 +640,15 @@
           "default": "\": \"",
           "deprecated": false,
           "description": "Separator used in the `prefix` and `suffix` policies.  Default: `\": \"`.",
+          "home_manager": "programs.freminal.settings.tab_title.separator",
           "key": "separator",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Tabs"
+            }
+          ],
+          "since": "0.9.0",
           "type": "string",
           "values": []
         }
@@ -400,13 +656,22 @@
     },
     {
       "description": "What happens when a program rings the terminal bell.",
+      "home_manager": "programs.freminal.settings.bell",
       "key": "bell",
       "options": [
         {
           "default": "\"visual\"",
           "deprecated": false,
           "description": "How the terminal responds to the bell character: `\"visual\"`, `\"audio\"`,\n`\"both\"` or `\"none\"`.\n\nDefault: `\"visual\"`.",
+          "home_manager": "programs.freminal.settings.bell.mode",
           "key": "mode",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Bell"
+            }
+          ],
+          "since": "0.3.0",
           "type": "string",
           "values": [
             {
@@ -431,7 +696,19 @@
           "default": "false",
           "deprecated": false,
           "description": "When `true`, ring the bell (using the configured `mode`) on an\nOSC 133 `D` (command finished) event.  Lets long-running commands beep\neven when no `\\x07` was emitted by the program.\n\nDefault: `false`.",
+          "home_manager": "programs.freminal.settings.bell.on_command_finished",
           "key": "on_command_finished",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Bell"
+            },
+            {
+              "group": "Bell",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         }
@@ -439,13 +716,22 @@
     },
     {
       "description": "What programs running in the terminal are allowed to ask freminal to do, such as reading the clipboard or resizing the window.",
+      "home_manager": "programs.freminal.settings.security",
       "key": "security",
       "options": [
         {
           "default": "false",
           "deprecated": false,
           "description": "Allow applications to read the system clipboard via OSC 52 query.\n\nDefault: `false` (clipboard reads return an empty response).\nWhen `true`, OSC 52 queries return the current clipboard contents\nbase64-encoded.  This is a potential security risk if untrusted\nprograms run inside the terminal.",
+          "home_manager": "programs.freminal.settings.security.allow_clipboard_read",
           "key": "allow_clipboard_read",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Security"
+            }
+          ],
+          "since": "0.3.0",
           "type": "boolean",
           "values": []
         },
@@ -453,7 +739,15 @@
           "default": "\"active_pane\"",
           "deprecated": false,
           "description": "Which panes may write the system clipboard via OSC 52.\n\n- `\"active_pane\"` -- only the active pane of the focused window\n  (default)\n- `\"all\"` -- every pane, including background tabs\n- `\"off\"` -- never\n\nA write whose decoded payload exceeds 1 MiB is always dropped.",
+          "home_manager": "programs.freminal.settings.security.allow_clipboard_write",
           "key": "allow_clipboard_write",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Security"
+            }
+          ],
+          "since": "0.13.0",
           "type": "string",
           "values": [
             {
@@ -474,7 +768,15 @@
           "default": "\"ask\"",
           "deprecated": false,
           "description": "Whether applications may read the system clipboard through the kitty\nclipboard protocol (OSC 5522). Independent of `allow_clipboard_read`,\nwhich governs OSC 52 only.\n\n- `\"ask\"` -- prompt before each read that is not already authorized\n  (default)\n- `\"off\"` -- refuse every read\n\nA read is authorized without a prompt by an \"allow for this session\"\ngrant (given for a password and a clipboard or selection) or by the\none-time password of a paste event. Listing the available data types\nnever prompts.",
+          "home_manager": "programs.freminal.settings.security.kitty_clipboard_read",
           "key": "kitty_clipboard_read",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Security"
+            }
+          ],
+          "since": "0.13.3",
           "type": "string",
           "values": [
             {
@@ -491,7 +793,15 @@
           "default": "false",
           "deprecated": false,
           "description": "Allow applications to make the terminal read local files and shared\nmemory objects via the kitty graphics protocol (`t=f`, `t=t`, `t=s`).\n\nDefault: `false` (such transmissions are refused with the same reply as\nan unreadable file, and nothing is opened, read or deleted).\nWhen `true`, any program writing to the terminal -- including a remote\nhost over `ssh` or untrusted `cat` output -- can make the terminal read\n(and, for `t=t` temporary files and `t=s` shared memory, remove) a path\nof its choosing, and can probe the reply to learn whether it succeeded.\nDirect transmission (`t=d`) is unaffected. On OpenBSD, `t=s` is always\nrefused.",
+          "home_manager": "programs.freminal.settings.security.allow_kitty_file_transfer",
           "key": "allow_kitty_file_transfer",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Security"
+            }
+          ],
+          "since": "0.13.0",
           "type": "boolean",
           "values": []
         },
@@ -499,7 +809,15 @@
           "default": "\"off\"",
           "deprecated": false,
           "description": "Whether programs may copy files to or from this machine with the kitty\nfile-transfer protocol (OSC 5113).  This is separate from\n`allow_kitty_file_transfer`, which only governs the graphics protocol's\nfile and shared-memory image transmission.\n\n- `\"off\"` -- refuse every transfer without asking (default)\n- `\"ask\"` -- ask before each transfer and perform it only if you agree\n\nA transfer reads or writes files chosen by whatever is writing to the\nterminal, including a remote host over `ssh`, which is why the default\nrefuses.",
+          "home_manager": "programs.freminal.settings.security.kitty_file_transfer",
           "key": "kitty_file_transfer",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Security"
+            }
+          ],
+          "since": "0.13.3",
           "type": "string",
           "values": [
             {
@@ -516,7 +834,15 @@
           "default": null,
           "deprecated": false,
           "description": "A password that lets a file transfer skip the confirmation prompt when\nthe program supplies the same password.\n\nDefault: unset (no transfer skips the prompt); an empty string also\nmeans unset.  It has an effect only when `kitty_file_transfer` is\n`\"ask\"`; with `\"off\"` every transfer is refused regardless.  The\npassword is stored in plain text in this file, so keep the file private\nand do not reuse a password that matters elsewhere.",
+          "home_manager": "programs.freminal.settings.security.kitty_file_transfer_password",
           "key": "kitty_file_transfer_password",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Security"
+            }
+          ],
+          "since": "0.13.3",
           "type": "string",
           "values": []
         },
@@ -524,7 +850,15 @@
           "default": "false",
           "deprecated": false,
           "description": "Allow applications to change the window through XTWINOPS escape\nsequences (`CSI Ps ; Ps ; Ps t`): de-iconify (1), minimize (2), move\n(3), resize in pixels (4) or characters (8), maximize/restore (9) and\nfull-screen (10).  Equivalent to xterm's `allowWindowOps` resource.\n\nDefault: `false` (such requests are dropped).\nWhen `true`, any program writing to the terminal -- including a remote\nhost over `ssh` or untrusted `cat` output -- can move, resize,\nminimize or full-screen the window (targets are clamped to the\nmonitor size, or to a fixed 16384 px extent when the monitor is\nunknown).  Report-only queries (window size, position and state,\ntitle) and title push/pop are unaffected.",
+          "home_manager": "programs.freminal.settings.security.allow_window_ops",
           "key": "allow_window_ops",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Security"
+            }
+          ],
+          "since": "0.13.0",
           "type": "boolean",
           "values": []
         },
@@ -532,7 +866,15 @@
           "default": "true",
           "deprecated": false,
           "description": "Show a lock icon in the tab bar when the foreground process disables\nterminal echo (e.g. password prompts from `sudo`, `ssh`, `passwd`).\n\nDefault: `true`.",
+          "home_manager": "programs.freminal.settings.security.password_indicator",
           "key": "password_indicator",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Security"
+            }
+          ],
+          "since": "0.4.0",
           "type": "boolean",
           "values": []
         }
@@ -540,13 +882,22 @@
     },
     {
       "description": "The confirmation shown before pasting text that could be dangerous, such as several lines or control characters.",
+      "home_manager": "programs.freminal.settings.paste_guard",
       "key": "paste_guard",
       "options": [
         {
           "default": "true",
           "deprecated": false,
           "description": "Master switch. When `false`, no paste is ever intercepted regardless of\nthe per-trigger toggles below.\n\nDefault: `true` (safer-by-default).",
+          "home_manager": "programs.freminal.settings.paste_guard.enabled",
           "key": "enabled",
+          "settings": [
+            {
+              "group": "Paste Guard",
+              "tab": "Security"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         },
@@ -554,7 +905,15 @@
           "default": "true",
           "deprecated": false,
           "description": "Confirm any paste containing a newline (`\\n`).\n\nDefault: `true`.",
+          "home_manager": "programs.freminal.settings.paste_guard.multiline",
           "key": "multiline",
+          "settings": [
+            {
+              "group": "Paste Guard",
+              "tab": "Security"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         },
@@ -562,7 +921,15 @@
           "default": "true",
           "deprecated": false,
           "description": "Confirm any paste containing control characters (ESC, BEL, etc.) other\nthan the line feeds covered by `multiline` and the\nbracketed-paste markers freminal wraps the payload with.\n\nDefault: `true`.",
+          "home_manager": "programs.freminal.settings.paste_guard.control_chars",
           "key": "control_chars",
+          "settings": [
+            {
+              "group": "Paste Guard",
+              "tab": "Security"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         },
@@ -570,7 +937,15 @@
           "default": "true",
           "deprecated": false,
           "description": "When `true`, additionally match the payload against\n`pattern_list` and escalate the warning when a\ndangerous pattern is found.\n\nDefault: `true`.",
+          "home_manager": "programs.freminal.settings.paste_guard.patterns",
           "key": "patterns",
+          "settings": [
+            {
+              "group": "Paste Guard",
+              "tab": "Security"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         },
@@ -578,7 +953,15 @@
           "default": "['\\brm\\s+-rf?\\b', '\\bcurl\\b[^|]+\\|\\s*(sh|bash|zsh|fish)\\b', '\\bwget\\b[^|]+\\|\\s*(sh|bash|zsh|fish)\\b', '\\bsudo\\b', '\\bdoas\\b', '\\bdd\\s+.*of=/dev/', '\\bmkfs\\.']",
           "deprecated": false,
           "description": "Regex patterns (Rust `regex` syntax) treated as dangerous. Matched\nonly when `patterns` is `true`.\n\nDefaults to `default_paste_guard_patterns`.",
+          "home_manager": "programs.freminal.settings.paste_guard.pattern_list",
           "key": "pattern_list",
+          "settings": [
+            {
+              "group": "Paste Guard",
+              "tab": "Security"
+            }
+          ],
+          "since": "0.9.0",
           "type": "array of string",
           "values": []
         }
@@ -586,13 +969,22 @@
     },
     {
       "description": "The confirmation shown before closing a pane, tab or window that is still running a command.",
+      "home_manager": "programs.freminal.settings.close_guard",
       "key": "close_guard",
       "options": [
         {
           "default": "true",
           "deprecated": false,
           "description": "Master switch. When `false`, no close-guard checks run and every close\nproceeds immediately.\n\nDefault: `true`.",
+          "home_manager": "programs.freminal.settings.close_guard.enabled",
           "key": "enabled",
+          "settings": [
+            {
+              "group": "Close Guard",
+              "tab": "Security"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         },
@@ -600,7 +992,15 @@
           "default": "false",
           "deprecated": false,
           "description": "When `true`, also block close for panes whose command status is unknown\n(no OSC 133 markers ever received — e.g. a raw `sh` without shell\nintegration, or a directly-launched `vim`).\n\nDefault: `false` (matches pre-v0.9.0 behavior — unknown panes close\nfreely).",
+          "home_manager": "programs.freminal.settings.close_guard.unknown_blocks",
           "key": "unknown_blocks",
+          "settings": [
+            {
+              "group": "Close Guard",
+              "tab": "Security"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         },
@@ -608,7 +1008,15 @@
           "default": "true",
           "deprecated": false,
           "description": "When `true`, **Quit All** (`Ctrl+Shift+Q` by default), which closes\nevery window, asks for confirmation for each window it closes that has\na running command. When `false`, Quit All closes every window without\nasking.\n\n**Quit** (Freminal menu) closes only the window it was used in, so it\nis a window close: it asks for confirmation exactly as closing that\nwindow any other way does, whatever this says. Pane, tab and window\ncloses are always guarded while `enabled` is `true`; set\n`enabled = false` to turn all of these confirmations off.\n\nDefault: `true`.",
+          "home_manager": "programs.freminal.settings.close_guard.guard_app_quit",
           "key": "guard_app_quit",
+          "settings": [
+            {
+              "group": "Close Guard",
+              "tab": "Security"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         }
@@ -616,13 +1024,22 @@
     },
     {
       "description": "The bundled shell scripts that let freminal see where each command starts and ends.",
+      "home_manager": "programs.freminal.settings.shell_integration",
       "key": "shell_integration",
       "options": [
         {
           "default": "true",
           "deprecated": false,
           "description": "When `true`, freminal sets `TERM_PROGRAM=freminal` and\n`TERM_PROGRAM_VERSION` in the PTY environment, and injects the env\nneeded for spawn-time auto-loading of the bundled shell-integration\nscripts.\n\nDefault: `true`.  Disable only if you have an external workflow that\nconflicts with either the inherited `TERM_PROGRAM` or with our shell\nhooks.",
+          "home_manager": "programs.freminal.settings.shell_integration.set_term_program",
           "key": "set_term_program",
+          "settings": [
+            {
+              "group": "Shell Integration",
+              "tab": "Shell Integration"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         },
@@ -630,15 +1047,31 @@
           "default": "true",
           "deprecated": false,
           "description": "When `true`, the bundled bash, zsh and fish integrations wrap `sudo`\nso it keeps `TERMINFO` (`sudo --preserve-env=TERMINFO ...`), which\n`sudo`'s default `env_reset` would otherwise drop, so programs run\nunder `sudo` still find freminal's own terminfo entry.  `sudo -e` /\n`--edit` (sudoedit) is called unchanged.  Behaves like Ghostty's\n`sudo` shell-integration feature, except that it is on by default\nhere (it is opt-in in Ghostty).\n\nDefault: `true`.  A sudoers policy that forbids preserving the\nenvironment makes `sudo` refuse the command; set this to `false`\nthere.  Has no effect unless `set_term_program` is also `true`, and\napplies to panes spawned after the change.",
+          "home_manager": "programs.freminal.settings.shell_integration.sudo_preserve_terminfo",
           "key": "sudo_preserve_terminfo",
+          "settings": [
+            {
+              "group": "Shell Integration",
+              "tab": "Shell Integration"
+            }
+          ],
+          "since": "0.13.0",
           "type": "boolean",
           "values": []
         },
         {
           "default": "true",
           "deprecated": false,
-          "description": "When `true`, a shell-integration command-end marker (OSC 133 `D`\ncarrying freminal's own `freminal=1;fid=` tag) that closes an open\ncommand block turns off the input-reporting modes a crashed or killed\nprogram can leave on, so they do not print garbage at the prompt:\nmouse tracking and encoding, focus reporting (`?1004`), the kitty\nkeyboard flags on both screens, modifyOtherKeys, in-band resize\n(`?2048`) and the application escape key (`?7727`).  Bracketed paste,\nDECCKM, keypad mode, DECBKM and alternate scroll are left alone.\n\nDefault: `true`.  Set to `false` to keep every mode until the program\nthat set it clears it (or the terminal is reset).  Does not depend on\n`set_term_program`, and applies to running panes immediately.",
+          "description": "When `true`, closing a command block (an OSC 133 `D` marker, or the\nnext prompt starting) turns off the input-reporting modes a crashed or\nkilled program can leave on, so they do not print garbage at the\nprompt: mouse tracking and encoding, focus reporting (`?1004`), the\nkitty keyboard flags on both screens, modifyOtherKeys, in-band resize\n(`?2048`) and the application escape key (`?7727`).  Bracketed paste,\nDECCKM, keypad mode, DECBKM and alternate scroll are left alone.\n\nDefault: `true`.  Set to `false` to keep every mode until the program\nthat set it clears it (or the terminal is reset).  Does not depend on\n`set_term_program`, and applies to running panes immediately.",
+          "home_manager": "programs.freminal.settings.shell_integration.reset_input_modes_on_command_end",
           "key": "reset_input_modes_on_command_end",
+          "settings": [
+            {
+              "group": "Shell Integration",
+              "tab": "Shell Integration"
+            }
+          ],
+          "since": "0.13.2",
           "type": "boolean",
           "values": []
         }
@@ -646,13 +1079,22 @@
     },
     {
       "description": "Command blocks: grouping each command with its output, the gutter beside them, and the duration shown for slow commands.",
+      "home_manager": "programs.freminal.settings.command_blocks",
       "key": "command_blocks",
       "options": [
         {
           "default": "true",
           "deprecated": false,
           "description": "Master switch.  When `false`, OSC 133 markers are still parsed\n(because `FtcsState` matters for other features) but `command_blocks`\nis left empty in snapshots and the GUI shows no command-aware\naffordances.  Default: `true`.",
+          "home_manager": "programs.freminal.settings.command_blocks.enabled",
           "key": "enabled",
+          "settings": [
+            {
+              "group": "Command Blocks",
+              "tab": "Shell Integration"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         },
@@ -660,7 +1102,15 @@
           "default": "true",
           "deprecated": false,
           "description": "Display the duration of long-running commands next to the gutter\n(e.g. `\"3s\"`, `\"2m15s\"`, `\"1h5m\"`).  Sub-second commands always\nshow as `\"1s\"`; durations are truncated to whole seconds —\nfractional and millisecond labels are never emitted.  Default:\n`true`.",
+          "home_manager": "programs.freminal.settings.command_blocks.show_duration",
           "key": "show_duration",
+          "settings": [
+            {
+              "group": "Command Blocks",
+              "tab": "Shell Integration"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         },
@@ -668,7 +1118,15 @@
           "default": "2.0",
           "deprecated": false,
           "description": "Minimum command duration (in seconds) before a duration label is\nrendered.  Below this threshold the label is suppressed to avoid\nflicker on fast commands.  Default: `2.0`.",
+          "home_manager": "programs.freminal.settings.command_blocks.duration_threshold_secs",
           "key": "duration_threshold_secs",
+          "settings": [
+            {
+              "group": "Command Blocks",
+              "tab": "Shell Integration"
+            }
+          ],
+          "since": "0.9.0",
           "type": "number",
           "values": []
         },
@@ -676,7 +1134,15 @@
           "default": "\"left\"",
           "deprecated": false,
           "description": "Where the per-command status gutter is drawn.  `\"left\"` reserves a\nthin strip on the left edge of the terminal area; `\"off\"` disables\nthe gutter entirely.  Default: `\"left\"`.",
+          "home_manager": "programs.freminal.settings.command_blocks.gutter",
           "key": "gutter",
+          "settings": [
+            {
+              "group": "Command Blocks",
+              "tab": "Shell Integration"
+            }
+          ],
+          "since": "0.9.0",
           "type": "string",
           "values": [
             {
@@ -693,13 +1159,22 @@
     },
     {
       "description": "Notifications: which programs and events may notify you, and whether each one appears as an in-app toast, a desktop notification or both.",
+      "home_manager": "programs.freminal.settings.notifications",
       "key": "notifications",
       "options": [
         {
           "default": "false",
           "deprecated": false,
           "description": "Master switch for the notification system.  When `false`, no\nnotifications of any kind are produced.  Default: `false` (opt-in).",
+          "home_manager": "programs.freminal.settings.notifications.enabled",
           "key": "enabled",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         },
@@ -707,7 +1182,15 @@
           "default": "true",
           "deprecated": false,
           "description": "When `true`, OSC 9 (iTerm2) text payloads create notifications.\nDefault: `true`.",
+          "home_manager": "programs.freminal.settings.notifications.osc_9",
           "key": "osc_9",
+          "settings": [
+            {
+              "group": "Sources",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         },
@@ -715,7 +1198,15 @@
           "default": "true",
           "deprecated": false,
           "description": "When `true`, OSC 777 (`notify;TITLE;BODY`) payloads create\nnotifications.  Default: `true`.",
+          "home_manager": "programs.freminal.settings.notifications.osc_777",
           "key": "osc_777",
+          "settings": [
+            {
+              "group": "Sources",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         },
@@ -723,7 +1214,15 @@
           "default": "true",
           "deprecated": false,
           "description": "When `true`, OSC 99 (kitty stateful) notifications are honoured.\nDefault: `true`. (This is the on/off kill-switch; the per-notification\noccasion gating is separate. The drain-site enforcement lives where\nnotifications are drained; this only makes the option loadable.)",
+          "home_manager": "programs.freminal.settings.notifications.osc_99",
           "key": "osc_99",
+          "settings": [
+            {
+              "group": "Sources",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.11.2",
           "type": "boolean",
           "values": []
         },
@@ -731,7 +1230,15 @@
           "default": "true",
           "deprecated": false,
           "description": "When `true`, an OSC 133 `D` (command finished) event fires a\nnotification.  Default: `true`.",
+          "home_manager": "programs.freminal.settings.notifications.on_command_finished",
           "key": "on_command_finished",
+          "settings": [
+            {
+              "group": "Sources",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.9.0",
           "type": "boolean",
           "values": []
         },
@@ -739,7 +1246,15 @@
           "default": "10.0",
           "deprecated": false,
           "description": "Minimum command duration (in seconds) before a command-finished\nnotification fires.  Avoids spamming notifications for fast commands.\nDefault: `10.0`.",
+          "home_manager": "programs.freminal.settings.notifications.command_finished_threshold_secs",
           "key": "command_finished_threshold_secs",
+          "settings": [
+            {
+              "group": "Sources",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.9.0",
           "type": "number",
           "values": []
         },
@@ -747,7 +1262,15 @@
           "default": "\"both\"",
           "deprecated": false,
           "description": "Routing for error-category notifications.  Default:\n`\"both\"`.",
+          "home_manager": "programs.freminal.settings.notifications.routing_error",
           "key": "routing_error",
+          "settings": [
+            {
+              "group": "Routing",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.9.0",
           "type": "string",
           "values": [
             {
@@ -776,7 +1299,15 @@
           "default": "\"toast\"",
           "deprecated": false,
           "description": "Routing for OSC 9 (iTerm2/WezTerm) and OSC 777 (`notify;TITLE;BODY`,\nurxvt) text notifications.  Default: `\"toast\"`.\n\nAccepts the deprecated key name `routing_info` as an alias for\nbackwards compatibility (it has since been renamed); a config still using\n`routing_info` loads correctly and logs a one-time deprecation warning.",
+          "home_manager": "programs.freminal.settings.notifications.routing_osc_text",
           "key": "routing_osc_text",
+          "settings": [
+            {
+              "group": "Routing",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.12.0",
           "type": "string",
           "values": [
             {
@@ -805,7 +1336,15 @@
           "default": "\"both\"",
           "deprecated": false,
           "description": "Routing for OSC 99 (kitty stateful) notifications.  Default:\n`\"both\"`.",
+          "home_manager": "programs.freminal.settings.notifications.routing_osc99",
           "key": "routing_osc99",
+          "settings": [
+            {
+              "group": "Routing",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.12.0",
           "type": "string",
           "values": [
             {
@@ -834,7 +1373,15 @@
           "default": "\"system_when_unfocused\"",
           "deprecated": false,
           "description": "Routing for command-finished notifications.  Default:\n`\"system_when_unfocused\"`.",
+          "home_manager": "programs.freminal.settings.notifications.routing_command_finished",
           "key": "routing_command_finished",
+          "settings": [
+            {
+              "group": "Routing",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.9.0",
           "type": "string",
           "values": [
             {
@@ -863,7 +1410,15 @@
           "default": "\"toast\"",
           "deprecated": false,
           "description": "Routing for the 'copied to clipboard' toast (local Ctrl+C / menu\nCopy). Default: `\"toast\"`.",
+          "home_manager": "programs.freminal.settings.notifications.routing_clipboard_copy",
           "key": "routing_clipboard_copy",
+          "settings": [
+            {
+              "group": "Freminal toasts",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.12.0",
           "type": "string",
           "values": [
             {
@@ -880,7 +1435,15 @@
           "default": "\"toast\"",
           "deprecated": false,
           "description": "Routing for the OSC 52 remote-clipboard toast (an application wrote\nto, or was blocked from reading, the clipboard). Default:\n`\"toast\"`.",
+          "home_manager": "programs.freminal.settings.notifications.routing_clipboard_remote",
           "key": "routing_clipboard_remote",
+          "settings": [
+            {
+              "group": "Freminal toasts",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.12.0",
           "type": "string",
           "values": [
             {
@@ -897,7 +1460,15 @@
           "default": "true",
           "deprecated": false,
           "description": "When `true`, a transient overlay showing the terminal's new size\n(cols×rows) appears while the OS window is being resized (not on\nsplit-border / pane-border drags, whose whole-window readout does not\nchange), and fades shortly after. Default: `true`.",
+          "home_manager": "programs.freminal.settings.notifications.show_resize_overlay",
           "key": "show_resize_overlay",
+          "settings": [
+            {
+              "group": "Freminal toasts",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.12.0",
           "type": "boolean",
           "values": []
         },
@@ -905,7 +1476,15 @@
           "default": "\"toast\"",
           "deprecated": false,
           "description": "Routing for the layout saved/loaded toast. Default:\n`\"toast\"`.",
+          "home_manager": "programs.freminal.settings.notifications.routing_layout",
           "key": "routing_layout",
+          "settings": [
+            {
+              "group": "Freminal toasts",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.12.0",
           "type": "string",
           "values": [
             {
@@ -922,7 +1501,15 @@
           "default": "\"toast\"",
           "deprecated": false,
           "description": "Routing for the recording started/stopped toast. Default:\n`\"toast\"`.",
+          "home_manager": "programs.freminal.settings.notifications.routing_recording",
           "key": "routing_recording",
+          "settings": [
+            {
+              "group": "Freminal toasts",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.12.0",
           "type": "string",
           "values": [
             {
@@ -939,7 +1526,15 @@
           "default": "\"toast\"",
           "deprecated": false,
           "description": "Routing for the 'paste blocked' toast (smart-paste guard). Default:\n`\"toast\"`.",
+          "home_manager": "programs.freminal.settings.notifications.routing_paste_blocked",
           "key": "routing_paste_blocked",
+          "settings": [
+            {
+              "group": "Freminal toasts",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.12.0",
           "type": "string",
           "values": [
             {
@@ -956,7 +1551,15 @@
           "default": "\"toast\"",
           "deprecated": false,
           "description": "Routing for the 'config reloaded' toast. Default:\n`\"toast\"`.",
+          "home_manager": "programs.freminal.settings.notifications.routing_config_reload",
           "key": "routing_config_reload",
+          "settings": [
+            {
+              "group": "Freminal toasts",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.12.0",
           "type": "string",
           "values": [
             {
@@ -972,8 +1575,16 @@
         {
           "default": "\"{command} finished in {duration} (exit {exit_code})\"",
           "deprecated": false,
-          "description": "Template for the body of command-finished notifications.\n\nSupported tokens, substituted at notification time:\n\n- `{command}` — the command text (or `Command` if it scrolled out\n  of the buffer before extraction);\n- `{duration}` — human-readable elapsed time (e.g. `3s`, `2m15s`);\n- `{exit_code}` — the numeric exit code, or `?` when the shell\n  omitted it;\n- `{cwd}` — the working directory captured at prompt start, or an\n  empty string when unknown;\n- `{tab_name}` — the display name of the tab the command ran in.\n\nDefault: `\"{command} finished in {duration} (exit {exit_code})\"`.",
+          "description": "Template for the body of command-finished notifications.\n\nSupported tokens, substituted at notification time:\n\n- `{command}` — the command text (or `Command` if it scrolled out\n  of the buffer before extraction);\n- `{duration}` — human-readable elapsed time (e.g. `3s`, `2m15s`);\n- `{exit_code}` — the numeric exit code, or `?` when there is no number\n  (the shell omitted it, or reported a failure without one);\n- `{cwd}` — the working directory captured at prompt start, or an\n  empty string when unknown;\n- `{tab_name}` — the display name of the tab the command ran in.\n\nDefault: `\"{command} finished in {duration} (exit {exit_code})\"`.",
+          "home_manager": "programs.freminal.settings.notifications.command_finished_template",
           "key": "command_finished_template",
+          "settings": [
+            {
+              "group": "Template",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.9.0",
           "type": "string",
           "values": []
         },
@@ -981,7 +1592,15 @@
           "default": "[]",
           "deprecated": false,
           "description": "User filters for OSC 99 (kitty stateful) notifications, one rule per\nentry, in kitty's style.\n\nA rule is either the bare word `all` (matches every notification) or\n`location:regex`, where `location` is one of `title`, `body`, `app`\n(the `f=` application name) or `type` (any `t=` value) and `regex` is\na Rust regular expression searched (not anchored) within that field.\nMatching is case-sensitive; use `(?i)` for case-insensitive.\n\nA notification matching any rule is dropped silently: it is not\ndisplayed and the application gets no reply. An invalid rule is\nlogged and ignored. Default: empty (nothing is filtered).",
+          "home_manager": "programs.freminal.settings.notifications.osc99_filters",
           "key": "osc99_filters",
+          "settings": [
+            {
+              "group": "OSC 99 filters",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.13.0",
           "type": "array of string",
           "values": []
         }
@@ -989,13 +1608,22 @@
     },
     {
       "description": "The look of the interface around the terminal: menus, tabs, dialogs and toasts.",
+      "home_manager": "programs.freminal.settings.chrome",
       "key": "chrome",
       "options": [
         {
           "default": "\"modern\"",
           "deprecated": false,
           "description": "The chrome style profile: Modern (rounded/soft) or Retro (sharp/dense).\n\nDefault: `\"modern\"`.",
+          "home_manager": "programs.freminal.settings.chrome.profile",
           "key": "profile",
+          "settings": [
+            {
+              "group": null,
+              "tab": "UI"
+            }
+          ],
+          "since": "0.10.0",
           "type": "string",
           "values": [
             {
@@ -1012,13 +1640,22 @@
     },
     {
       "description": "The progress indicator that programs can show for a pane.",
+      "home_manager": "programs.freminal.settings.progress",
       "key": "progress",
       "options": [
         {
           "default": "true",
           "deprecated": false,
           "description": "Whether the per-pane OSC 9;4 progress indicator is drawn.\n\nDefault: `true`.",
+          "home_manager": "programs.freminal.settings.progress.enabled",
           "key": "enabled",
+          "settings": [
+            {
+              "group": "Progress Indicator",
+              "tab": "Shell Integration"
+            }
+          ],
+          "since": "0.12.0",
           "type": "boolean",
           "values": []
         }
@@ -1026,13 +1663,22 @@
     },
     {
       "description": "How keyboard input is handled.",
+      "home_manager": "programs.freminal.settings.keyboard",
       "key": "keyboard",
       "options": [
         {
           "default": "\"none\"",
           "deprecated": false,
           "description": "Which macOS Option keys act as Alt: `\"none\"` (default), `\"left\"`,\n`\"right\"` or `\"both\"`.  Ignored on other platforms.",
+          "home_manager": "programs.freminal.settings.keyboard.macos_option_as_alt",
           "key": "macos_option_as_alt",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Keybindings"
+            }
+          ],
+          "since": "0.13.1",
           "type": "string",
           "values": [
             {
@@ -1057,13 +1703,22 @@
     },
     {
       "description": "Text selection and the middle-click paste of the PRIMARY selection (Linux and BSD).",
+      "home_manager": "programs.freminal.settings.selection",
       "key": "selection",
       "options": [
         {
           "default": "true",
           "deprecated": false,
           "description": "Also publish a finished selection as the PRIMARY selection.\nDefault: `true`.",
+          "home_manager": "programs.freminal.settings.selection.primary_on_select",
           "key": "primary_on_select",
+          "settings": [
+            {
+              "group": null,
+              "tab": "UI"
+            }
+          ],
+          "since": "0.13.2",
           "type": "boolean",
           "values": []
         },
@@ -1071,7 +1726,15 @@
           "default": "true",
           "deprecated": false,
           "description": "Paste the PRIMARY selection on a middle-click.  Default: `true`.",
+          "home_manager": "programs.freminal.settings.selection.middle_click_paste",
           "key": "middle_click_paste",
+          "settings": [
+            {
+              "group": null,
+              "tab": "UI"
+            }
+          ],
+          "since": "0.13.2",
           "type": "boolean",
           "values": []
         }
@@ -1079,18 +1742,28 @@
     },
     {
       "description": "Keyboard shortcut overrides. Each key is an action name and each value is a key combination; only the shortcuts you list change. See the [keybindings reference](/docs/keybindings/) for every action and its default shortcut.",
+      "home_manager": "programs.freminal.settings.keybindings",
       "key": "keybindings",
       "options": []
     },
     {
       "description": "Startup and layout configuration.",
+      "home_manager": "programs.freminal.settings.startup",
       "key": "startup",
       "options": [
         {
           "default": null,
           "deprecated": false,
           "description": "Layout name or path to load on startup.\n\nIf this is a bare name (no path separators, no `.toml` extension), the\nlayout file `<name>.toml` in the layouts folder of the config directory\n(`~/.config/freminal/layouts/` on Linux) is used; when no such file\nexists, a layout in that folder whose `[layout] name` is the value is\nused instead. Otherwise it is treated as a file path.\n\nOverridden by the `--layout` CLI flag.",
+          "home_manager": "programs.freminal.settings.startup.layout",
           "key": "layout",
+          "settings": [
+            {
+              "group": "Default Layout",
+              "tab": "Startup"
+            }
+          ],
+          "since": "0.7.0",
           "type": "string",
           "values": []
         },
@@ -1098,7 +1771,15 @@
           "default": "true",
           "deprecated": false,
           "description": "When `true`, restore the last session's layout topology on the next\nlaunch.\n\nThe session is not restored when a layout is chosen (`--layout`, or\n`layout` in this section), when a command is given on the command line,\nor when `--working-directory` is given.\n\nThe session is saved to `last_session.toml` in the layouts folder of the\nconfig directory (`~/.config/freminal/layouts/` on Linux) whether or not\nthis is set; this setting only decides whether it is restored. The\nfile is rewritten about once a minute while freminal runs (only when the\nsession changed) and when the last window closes or you Quit All, so\nturning this back on picks up your actual last session. Launching with\na command does not save the session.\n\nDefaults to `true` — session restore is the expected behaviour for a\ndaily-driver terminal. Users who prefer a clean session each launch\ncan opt out by setting this to `false` in `config.toml`.",
+          "home_manager": "programs.freminal.settings.startup.restore_last_session",
           "key": "restore_last_session",
+          "settings": [
+            {
+              "group": "Session Restore",
+              "tab": "Startup"
+            }
+          ],
+          "since": "0.7.0",
           "type": "boolean",
           "values": []
         }
@@ -1106,13 +1787,17 @@
     },
     {
       "description": "**Deprecated.** Ignored; kept so older configuration files still load.",
+      "home_manager": "programs.freminal.settings.onboarding",
       "key": "onboarding",
       "options": [
         {
           "default": "false",
           "deprecated": true,
           "description": "**Deprecated.** Ignored: whether the welcome overlay was dismissed is\nnow kept in freminal's state file, not in `config.toml`. A `true` value\nhere is moved to the state file on first launch.",
+          "home_manager": "programs.freminal.settings.onboarding.first_run_complete",
           "key": "first_run_complete",
+          "settings": [],
+          "since": "0.8.0",
           "type": "boolean",
           "values": []
         }

@@ -252,7 +252,7 @@
     "concepts": [
       "c0-in-sequences"
     ],
-    "description": null,
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. With origin mode on, the cursor goes to the left margin instead (column 0 unless DECLRMM\nis on). A new line (`NEL`) and a line feed in new-line mode return the carriage the same way.\n",
     "example": null,
     "family": "c0",
     "gap": null,
@@ -391,7 +391,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Leaves a pending wrap in place: the next printed character still wraps first. Tabs search from the\ncursor column, so a cursor on the last column has no stop after it. With DECLRMM on they stop at\nthe right margin, and a cursor right of the margin moves back to it; otherwise they stop at the\nlast column (the last column of the line on a double-width line).\n",
     "example": null,
     "family": "c0",
     "gap": null,
@@ -422,7 +422,7 @@
     "concepts": [
       "c0-in-sequences"
     ],
-    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling, as xterm's `CursorDown` does.",
+    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling, as xterm's `CursorDown` does. At the bottom margin the\nscroll follows the Index rule: with left and right margins narrower than the\nscreen only the cells between them move and nothing enters the scrollback,\neven for a full-screen region; otherwise whole lines scroll. A cursor outside the margins only\nmoves down and nothing scrolls, as in xterm.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.",
     "example": null,
     "family": "c0",
     "gap": null,
@@ -787,7 +787,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling, as xterm's `CursorIndex` does. When the cursor is on the\nbottom margin and left and right margins are set, the scroll clears a wide\ncharacter crossing a margin, both halves, on every line it touches. The 8-bit\nform (`0x84`) acts only when S8C1T is active, in ANSI mode, and at a UTF-8\ncharacter boundary; VT52 mode has no 8-bit C1 forms.",
+    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling, as xterm's `CursorIndex` does. On the bottom margin the\nregion scrolls up. With DECLRMM on and the left and right margins narrower than\nthe screen, only the cells between the margins move, nothing enters the\nscrollback (even when the region is the whole screen), and a wide character\ncrossing a margin is cleared, both halves, on every line the scroll touches.\nOtherwise whole lines scroll, each keeping its double-width setting and wrap\ncontinuation. On a one-row screen the scroll clears the only row. With the\nmargins narrower than the screen, a cursor outside them only moves down and\nnothing scrolls, as in xterm. The 8-bit form (`0x84`) acts only when S8C1T is\nactive, in ANSI mode, and at a UTF-8 character boundary; VT52 mode has no 8-bit\nC1 forms.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.",
     "example": null,
     "family": "c1",
     "gap": null,
@@ -810,7 +810,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling (the same rule as Index), and a scroll at the bottom margin\nwith left and right margins set clears a wide character crossing a margin, both\nhalves, on every line it touches. The 8-bit form (`0x85`) acts only when S8C1T\nis active, in ANSI mode, and at a UTF-8 character boundary.",
+    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling (the same rule as Index), and a scroll at the bottom margin\nfollows the Index rule: with left and right margins narrower than the screen\nonly the cells between them move, nothing enters the scrollback, and a wide\ncharacter crossing a margin is cleared, both halves, on every line it touches;\notherwise whole lines scroll. A cursor outside the margins only moves\ndown and nothing scrolls, as in xterm. The 8-bit form (`0x85`) acts only when S8C1T\nis active, in ANSI mode, and at a UTF-8 character boundary.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.",
     "example": null,
     "family": "c1",
     "gap": null,
@@ -900,7 +900,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "When the cursor is on the top margin and left and right margins\nare set, the scroll clears a wide character crossing a margin, both halves, on\nevery line it touches. The 8-bit form (`0x8D`) acts only when S8C1T is active, in\nANSI mode, and at a UTF-8 character boundary.",
+    "description": "On the top margin the region scrolls down. With DECLRMM on and the left and\nright margins narrower than the screen, only the cells between the margins move\nand a wide character crossing a margin is cleared, both halves, on every line\nthe scroll touches. Otherwise whole lines scroll, each keeping its double-width\nsetting and wrap continuation. On a one-row screen the scroll clears the only\nrow. With the margins narrower than the screen, a cursor outside them only\nmoves up and nothing scrolls, as in xterm. The 8-bit form (`0x8D`) acts only\nwhen S8C1T is active, in ANSI mode, and at a UTF-8 character boundary.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.",
     "example": null,
     "family": "c1",
     "gap": null,
@@ -1080,7 +1080,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Leaves a pending wrap in place: with autowrap (DECAWM) on, the next printed character still wraps\nfirst; with it off, the character is written at the cursor. With DECOM and\nDECLRMM on, the cursor stops at the left margin.\n",
     "example": "printf \"\\e[2Z\"",
     "family": "csi",
     "gap": null,
@@ -1109,7 +1109,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "With DECOM and DECLRMM both set, column Ps is relative to the left margin\nand is clamped to the right margin.\n",
+    "description": "With DECOM and DECLRMM both set, column Ps is relative to the left margin\nand is clamped to the right margin.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
     "example": "printf \"\\e[10G\"",
     "family": "csi",
     "gap": null,
@@ -1138,7 +1138,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Leaves a pending wrap in place: with autowrap (DECAWM) on, the next printed character still wraps\nfirst; with it off, the character is written at the cursor. Tabs search from the\ncursor column, so a cursor on the last column has no stop after it. With DECLRMM on they stop at\nthe right margin, and a cursor right of the margin moves back to it; otherwise they stop at the\nlast column (the last column of the line on a double-width line). The count repeats only while the\ncursor moves.\n",
     "example": "printf \"\\e[2I\"",
     "family": "csi",
     "gap": null,
@@ -1167,7 +1167,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. It moves down like CUD, then goes to the left margin like CR.\n",
     "example": "printf \"\\e[2E\"",
     "family": "csi",
     "gap": null,
@@ -1196,7 +1196,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. It moves up like CUU, then goes to the left margin like CR.\n",
     "example": "printf \"\\e[2F\"",
     "family": "csi",
     "gap": null,
@@ -1225,7 +1225,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Without a reverse-wrap mode the cursor stops at the left margin and stays on\nits row. With `?45` or `?1045` set (each also needs DECAWM on) it wraps to\nthe row above at the left margin instead of stopping. The margins are the\nDECLRMM margins when set, or the full screen width otherwise.\n",
+    "description": "Without a reverse-wrap mode the cursor stops at the left margin and stays on\nits row. With `?45` or `?1045` set (each also needs DECAWM on) it wraps to\nthe row above at the left margin instead of stopping. The margins are the\nDECLRMM margins when set, or the full screen width otherwise.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
     "example": "printf \"\\e[5D\"",
     "family": "csi",
     "gap": null,
@@ -1254,7 +1254,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
     "example": "printf \"\\e[5B\"",
     "family": "csi",
     "gap": null,
@@ -1283,7 +1283,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. From a pending wrap at a right margin the move starts on the margin column and stops there.\nWith left and right margins set the move stops at the right margin, unless the cursor is already\nright of it, when it runs to the last column. Without left and right margins, on a double-width\nline it stops at the halved last column.\n",
     "example": "printf \"\\e[5C\"",
     "family": "csi",
     "gap": null,
@@ -1312,7 +1312,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "With DECOM set, row Pl is relative to the top margin; with DECLRMM also on,\ncolumn Pc is relative to the left margin and clamped to the right margin.\n",
+    "description": "With DECOM set, row Pl is relative to the top margin; with DECLRMM also on,\ncolumn Pc is relative to the left margin and clamped to the right margin.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. A column just right of a right margin is right of it, so text printed there runs to the\nscreen edge before it wraps. The column is not halved on a double-width line: a column past the\nhalved line end holds the cursor, and text printed there is dropped.\n",
     "example": "printf \"\\e[5;10H\"",
     "family": "csi",
     "gap": null,
@@ -1341,7 +1341,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
     "example": "printf \"\\e[5A\"",
     "family": "csi",
     "gap": null,
@@ -1483,7 +1483,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Vacated cells, including the right edge the shift leaves behind, take only\nthe current background colour (BCE); with DECLRMM on, the shift is\nconfined to the right margin, and nothing happens while the cursor is outside\nthe left and right margins. Exactly Ps columns are removed from the cursor. The\nwide character the cursor is inside, and one the deleted range ends inside, are\ncleared whole rather than left half drawn; a wide character the right margin\nwould cut in two is cleared too, including its half outside the margin, and so\nis one the left margin cuts when the cursor is on its continuation, including\nits half left of the margin (a cursor further right leaves that character\nalone).\n",
+    "description": "Vacated cells, including the right edge the shift leaves behind, take only\nthe current background colour (BCE); with DECLRMM on, the shift is\nconfined to the right margin, and nothing happens while the cursor is outside\nthe left and right margins. Exactly Ps columns are removed from the cursor. The\nwide character the cursor is inside, and one the deleted range ends inside, are\ncleared whole rather than left half drawn; a wide character the right margin\nwould cut in two is cleared too, including its half outside the margin, and so\nis one the left margin cuts when the cursor is on its continuation, including\nits half left of the margin (a cursor further right leaves that character\nalone).\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. While the cursor is outside the left and right margins nothing happens, and a pending wrap\nstays.\n",
     "example": "printf \"\\e[2P\"",
     "family": "csi",
     "gap": null,
@@ -1547,7 +1547,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "`Ps = 5` reports device status, `Ps = 6` reports the cursor position in the\nDECXCPR form (`CSI ? row ; col ; 1 R`), and `Ps = 996` reports the\nterminal's colour scheme: `CSI ? 997 ; 1 n` for dark, `CSI ? 997 ; 2 n` for\nlight (the `[theme] mode` setting, or the operating system's preference when it\nis `auto`). The DEC status queries (printer, user-defined keys, keyboard,\nlocator, macro space, memory checksum, data integrity, multiple sessions) get\nfixed answers describing a terminal with none of those features. Every other\nvalue, and a bare `CSI ? n`, get no reply.\n",
+    "description": "`Ps = 5` reports device status, `Ps = 6` reports the cursor position in the\nDECXCPR form (`CSI ? row ; col ; 1 R`), and `Ps = 996` reports the\nterminal's colour scheme: `CSI ? 997 ; 1 n` for dark, `CSI ? 997 ; 2 n` for\nlight (the `[theme] mode` setting, or the operating system's preference when it\nis `auto`). The DEC status queries (printer, user-defined keys, keyboard,\nlocator, macro space, memory checksum, data integrity, multiple sessions) get\nfixed answers describing a terminal with none of those features. Every other\nvalue, and a bare `CSI ? n`, get no reply.\n\nThe report names the cursor's own column, never one past it: the last column of the line after\ntext fills it, or an inner column when a back tab left the wrap pending there.\n",
     "example": null,
     "family": "csi",
     "gap": null,
@@ -1863,7 +1863,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Gated by DECLRMM (`?69`); parameters are 1-based. Confines ICH, DCH, IL, DL,\nSU, SD, margin-triggered IND/RI/LF/NEL, wrap, and cursor motion to the\nmargins. ECH ignores them and erases towards the screen edge. ICH, DCH, IL and\nDL do nothing while the cursor is outside the left and right margins, and IL\nand DL move the cursor to the left margin. Text printed with the cursor two or\nmore columns right of the right margin runs to the screen edge, then wraps to\nthe left margin, as in xterm. The column just after the right margin is also\nwhere a pending wrap waits, so text printed there still wraps at the margin. A\nresize revalidates the margins: full-width margins follow the new width,\nmargins that no longer fit reset to full width, and a still-valid pair is\nkept. The plain `CSI s` form is ambiguous with SCOSC (Save Cursor Position)\nand is disambiguated by parameter count and by whether DECLRMM is enabled; see\n`csi-scosc.toml`.\n",
+    "description": "Gated by DECLRMM (`?69`); parameters are 1-based. Confines ICH, DCH, IL, DL, SU, SD,\nmargin-triggered IND/RI/LF/NEL, wrap, and cursor motion to the margins. ECH ignores them and\nerases towards the screen edge. Scrolls are confined only while the margins are narrower than the\nscreen: margins that cover the whole width scroll whole lines, as with DECLRMM off. With narrower\nmargins a scroll moves only the margin columns and saves nothing to the scrollback, even when the\nscroll region is the whole screen. ICH, DCH, IL and DL do nothing while the cursor is outside the\nleft and right margins, and IL and DL move the cursor to the left margin. An index, line feed,\nnext line or autowrap with the cursor outside the margins only moves the cursor down, and a\nreverse index only moves it up; nothing scrolls. Text printed with the cursor right of the\nright margin runs to the screen edge, then wraps to the left margin, as in xterm. A pending wrap\nwaits on the right margin column itself, so the column just after the margin is right of it. A\nresize revalidates the margins: full-width margins follow the new width, margins that no longer\nfit reset to full width, and a still-valid pair is kept. The plain `CSI s` form is ambiguous with\nSCOSC (Save Cursor Position) and is disambiguated by parameter count and by whether DECLRMM is\nenabled; see `csi-scosc.toml`.\n\nSetting the margins homes the cursor, which clears a pending wrap.\n",
     "example": "printf \"\\e[?69h\\e[5;75s\"",
     "family": "csi",
     "gap": null,
@@ -1953,7 +1953,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Setting the margins homes the cursor, which clears a pending wrap.\n",
     "example": "printf \"\\e[5;20r\"",
     "family": "csi",
     "gap": null,
@@ -1982,7 +1982,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Unlike RIS (`ESC c`), DECSTR does not clear screen content, scrollback,\nimages, the palette, the window title, tab stops, or the alternate-screen\nflag, and it does not move the live cursor. `CSI ! p` takes no parameters; a\nparameter string alongside the `!` intermediate is rejected as invalid.\n",
+    "description": "Unlike RIS (`ESC c`), DECSTR does not clear screen content, scrollback,\nimages, the palette, the window title, tab stops, or the alternate-screen\nflag, and it does not move the live cursor. `CSI ! p` takes no parameters; a\nparameter string alongside the `!` intermediate is rejected as invalid.\n\nA pending wrap on the live cursor survives it: the next printed character still wraps first. The\ncursor position saved for DECRC is the home position with no pending wrap, so a restore followed\nby printing writes at the top left corner without wrapping.\n",
     "example": null,
     "family": "csi",
     "gap": null,
@@ -2011,7 +2011,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "New whole-row blanks use default attributes (not BCE, matching kitty).\nWith DECLRMM on, the column-confined fill takes only the current\nbackground. With DECLRMM on, nothing happens while the cursor is outside the\nleft and right margins. Otherwise the cursor moves to the left margin (the\nfirst column when no margins are set). When left and right margins are set, a\nwide character crossing a margin is cleared, both halves, on every line the\ndelete touches.\n",
+    "description": "New whole-line blanks use default attributes (not BCE, matching kitty).\nWith DECLRMM on and the left and right margins narrower than the screen, only\nthe cells between the margins move, the blanks take the current background,\nand a wide character crossing a margin is cleared, both halves, on every line\nthe delete touches; with the margins at the full width, or DECLRMM off, whole\nlines move. With DECLRMM on, nothing happens while the cursor is outside the\nleft and right margins. Otherwise the cursor moves to the left margin (the\nfirst column when no margins are set). On the bottom row of the scroll region\nthere is nothing to shift, so the row is cleared (just the cells between the\nmargins when they are narrower than the screen), as xterm does; sixel and\niTerm2 images over the cleared cells are removed.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. The cursor also moves to the left margin.\n",
     "example": "printf \"\\e[2M\"",
     "family": "csi",
     "gap": null,
@@ -2046,7 +2046,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "`Ps = 5` asks for a device status report; the terminal always answers ready.\n`Ps = 6` asks for the cursor position (CPR); under origin mode the row (and,\nwith left/right margins enabled, the column) is reported relative to the\nmargins rather than the screen. A bare `CSI n` or `CSI ; n` gets no reply.\n",
+    "description": "`Ps = 5` asks for a device status report; the terminal always answers ready.\n`Ps = 6` asks for the cursor position (CPR); under origin mode the row (and,\nwith left/right margins enabled, the column) is reported relative to the\nmargins rather than the screen. A bare `CSI n` or `CSI ; n` gets no reply.\n\nThe report names the cursor's own column, never one past it: the last column of the line after\ntext fills it, or an inner column when a back tab left the wrap pending there.\n",
     "example": null,
     "family": "csi",
     "gap": null,
@@ -2075,7 +2075,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Erased cells take only the current background colour (BCE). The left and right\nmargins do not matter: with DECLRMM on, the erase still runs from the cursor\ntowards the screen edge, wherever the cursor is. The count is clamped at the\nscreen edge. An erase that starts or ends inside a wide character clears the\nwhole character, with the erase background colour.\n",
+    "description": "Erased cells take only the current background colour (BCE). The left and right\nmargins do not matter: with DECLRMM on, the erase still runs from the cursor\ntowards the screen edge, wherever the cursor is. The count is clamped at the\nscreen edge. An erase that starts or ends inside a wide character clears the\nwhole character, with the erase background colour.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
     "example": "printf \"\\e[2X\"",
     "family": "csi",
     "gap": null,
@@ -2110,7 +2110,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Erased cells take only the current background colour (BCE). An erase that\nstarts or ends inside a wide character clears the whole character.\n\n`CSI 22 J` is a kitty extension that first moves the screen into the scrollback; see [move screen to scrollback](/docs/vt/csi-move-to-scrollback/).\n",
+    "description": "Erased cells take only the current background colour (BCE). An erase that\nstarts or ends inside a wide character clears the whole character.\n\n`CSI 22 J` is a kitty extension that first moves the screen into the scrollback; see [move screen to scrollback](/docs/vt/csi-move-to-scrollback/).\n\n`CSI 0 J` and `CSI 2 J` clear a pending wrap: the next printed character is written at the cursor,\nwith no wrap first. `CSI 1 J` and `CSI 3 J` leave it in place, so the next printed character still\nwraps first, except that `CSI 1 J` with the cursor on the last column of the last row clears it,\nas in xterm.\n",
     "example": "printf \"\\e[2J\"",
     "family": "csi",
     "gap": null,
@@ -2139,7 +2139,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Erased cells take only the current background colour (BCE). An erase that\nstarts or ends inside a wide character clears the whole character.\n",
+    "description": "Erased cells take only the current background colour (BCE). An erase that\nstarts or ends inside a wide character clears the whole character.\n\n`CSI 0 K` clears a pending wrap: the next printed character is written at the cursor, with no wrap\nfirst. `CSI 1 K` and `CSI 2 K` leave it in place, so the next printed character still wraps first.\n",
     "example": "printf \"\\e[2K\"",
     "family": "csi",
     "gap": null,
@@ -2168,7 +2168,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
     "example": "printf '\\e[10`'",
     "family": "csi",
     "gap": null,
@@ -2197,7 +2197,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
     "example": "printf \"\\e[5;10f\"",
     "family": "csi",
     "gap": null,
@@ -2226,7 +2226,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Inserted blanks take only the current background colour (BCE); with\nDECLRMM on, the shift is confined to the right margin, and nothing happens\nwhile the cursor is outside the left and right margins. A cursor inside a wide\ncharacter clears that character first, then exactly Ps columns open at the\ncursor. A wide character the shift pushes past the right edge (or the right\nmargin) with only its first half left is cleared. With DECLRMM on, a wide\ncharacter the right margin cuts in two (head on the right margin, continuation\njust outside) is cleared whole before the shift, including its half outside the\nmargin, and so is one the left margin cuts when the cursor is on its\ncontinuation, including its half left of the margin (a cursor further right\nleaves that character alone).\n",
+    "description": "Inserted blanks take only the current background colour (BCE); with\nDECLRMM on, the shift is confined to the right margin, and nothing happens\nwhile the cursor is outside the left and right margins. A cursor inside a wide\ncharacter clears that character first, then exactly Ps columns open at the\ncursor. A wide character the shift pushes past the right edge (or the right\nmargin) with only its first half left is cleared. With DECLRMM on, a wide\ncharacter the right margin cuts in two (head on the right margin, continuation\njust outside) is cleared whole before the shift, including its half outside the\nmargin, and so is one the left margin cuts when the cursor is on its\ncontinuation, including its half left of the margin (a cursor further right\nleaves that character alone).\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. While the cursor is outside the left and right margins nothing happens, and a pending wrap\nstays.\n",
     "example": "printf \"\\e[2@\"",
     "family": "csi",
     "gap": null,
@@ -2261,7 +2261,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "New whole-row blanks use default attributes (not BCE, matching kitty).\nWith DECLRMM on, the column-confined fill takes only the current\nbackground. With DECLRMM on, nothing happens while the cursor is outside the\nleft and right margins. Otherwise the cursor moves to the left margin (the\nfirst column when no margins are set). When left and right margins are set, a\nwide character crossing a margin is cleared, both halves, on every line the\ninsert touches.\n",
+    "description": "New whole-line blanks use default attributes (not BCE, matching kitty).\nWith DECLRMM on and the left and right margins narrower than the screen, only\nthe cells between the margins move, the blanks take the current background,\nand a wide character crossing a margin is cleared, both halves, on every line\nthe insert touches; with the margins at the full width, or DECLRMM off, whole\nlines move. With DECLRMM on, nothing happens while the cursor is outside the\nleft and right margins. Otherwise the cursor moves to the left margin (the\nfirst column when no margins are set). On the bottom row of the scroll region\nthere is nothing to shift, so the row is cleared (just the cells between the\nmargins when they are narrower than the screen), as xterm does; sixel and\niTerm2 images over the cleared cells are removed.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. The cursor also moves to the left margin.\n",
     "example": "printf \"\\e[2L\"",
     "family": "csi",
     "gap": null,
@@ -2429,7 +2429,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "This is a kitty extension of ED (Erase in Display, `CSI Ps J`). On the primary screen the whole visible screen is pushed into the scrollback, as if the lines had scrolled off the top, whatever the top and bottom or left and right margins are. Command blocks on those lines move with them, and so do images wholly on the screen; an image that reaches below the last line of the screen is dropped, as `CSI 2 J` drops it. The oldest scrollback lines are dropped if the scrollback is full. The screen is then blank, with the current background colour, and the cursor stays where it was.\n\nThe alternate screen has no scrollback, so there `CSI 22 J` is exactly `CSI 2 J`. The scroll position of the view is not changed. On either screen it also removes every extra cursor set with the multiple-cursors protocol, as `CSI 2 J` does.\n",
+    "description": "This is a kitty extension of ED (Erase in Display, `CSI Ps J`). On the primary screen the whole visible screen is pushed into the scrollback, as if the lines had scrolled off the top, whatever the top and bottom or left and right margins are. Command blocks on those lines move with them, and so do images wholly on the screen; an image that reaches below the last line of the screen is dropped, as `CSI 2 J` drops it. The oldest scrollback lines are dropped if the scrollback is full. The screen is then blank, with the current background colour, and the cursor stays where it was.\n\nThe alternate screen has no scrollback, so there `CSI 22 J` is exactly `CSI 2 J`. The scroll position of the view is not changed. On either screen it also removes every extra cursor set with the multiple-cursors protocol, as `CSI 2 J` does.\n\nLike `CSI 2 J`, it clears a pending wrap.\n",
     "example": "printf \"\\e[22J\"",
     "family": "csi",
     "gap": null,
@@ -2475,7 +2475,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "The count is clamped to 65535, xterm's `MAX_I_PARAM`, so one sequence\ncannot allocate unbounded memory.\n",
+    "description": "The count is clamped to 65535, xterm's `MAX_I_PARAM`, so one sequence\ncannot allocate unbounded memory.\n\nThe repeated characters are printed like ordinary text, so a pending wrap is set and consumed as\nfor any print.\n",
     "example": "printf \"a\\e[9b\"",
     "family": "csi",
     "gap": null,
@@ -2527,7 +2527,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Restores from the shared DECSC slot used by `ESC 8`. `CSI Ps u` with any\nparameter, `0` included, is recognised and ignored: xterm, kitty and\nWezTerm do the same; Ghostty alone restores. This final byte is shared\nwith the kitty keyboard protocol's `CSI > u` (push), `CSI < u` (pop),\n`CSI = u` (set) and `CSI ? u` (query) forms, which are separate entries.\n",
+    "description": "Restores from the shared DECSC slot used by `ESC 8`. `CSI Ps u` with any\nparameter, `0` included, is recognised and ignored: xterm, kitty and\nWezTerm do the same; Ghostty alone restores. This final byte is shared\nwith the kitty keyboard protocol's `CSI > u` (push), `CSI < u` (pop),\n`CSI = u` (set) and `CSI ? u` (query) forms, which are separate entries.\n\nA pending wrap saved with the cursor is restored with it, as DECRC does.\n",
     "example": "printf \"\\e[u\"",
     "family": "csi",
     "gap": null,
@@ -2585,7 +2585,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Confined to the DECSTBM top/bottom scroll region, and to the DECSLRM\nleft/right margins when DECLRMM is active (mirroring IL/DL). Vacated whole\nrows take default attributes (no BCE, matching kitty); the DECLRMM\ncolumn-confined fill takes only the current background. When left and right\nmargins are set, a wide character crossing a margin is cleared, both halves,\non every line the scroll touches.\n",
+    "description": "Scrolls within the DECSTBM top and bottom margins; the lines scrolled out are discarded. With\nDECLRMM on and the left and right margins narrower than the screen, only the cells between those\nmargins move, the blank cells take the current background, and a wide character crossing a margin\nis cleared, both halves, on every line the scroll touches. Otherwise, with DECLRMM off or the\nmargins at the full width, whole lines scroll: each line keeps its double-width setting, its\nwrapped-line continuation and the images on it, and the vacated lines take default attributes (no\nBCE, matching kitty). On a one-row screen the scroll clears the only row (just the cells between\nthe margins when they are narrower than the screen).\n\nLeaves a pending wrap in place: the next printed character still wraps first.\n",
     "example": "printf \"\\e[2T\"",
     "family": "csi",
     "gap": null,
@@ -2669,7 +2669,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Confined to the DECSTBM top/bottom scroll region, and to the DECSLRM\nleft/right margins when DECLRMM is active (mirroring IL/DL). Vacated whole\nrows take default attributes (no BCE, matching kitty); the DECLRMM\ncolumn-confined fill takes only the current background. When left and right\nmargins are set, a wide character crossing a margin is cleared, both halves,\non every line the scroll touches.\n",
+    "description": "Scrolls within the DECSTBM top and bottom margins; the lines scrolled out are discarded and never\nsaved to the scrollback. With DECLRMM on and the left and right margins narrower than the screen,\nonly the cells between those margins move, the blank cells take the current background, and a wide\ncharacter crossing a margin is cleared, both halves, on every line the scroll touches. Otherwise,\nwith DECLRMM off or the margins at the full width, whole lines scroll: each line keeps its\ndouble-width setting, its wrapped-line continuation and the images on it, and the vacated lines\ntake default attributes (no BCE, matching kitty). On a one-row screen the scroll clears the only\nrow (just the cells between the margins when they are narrower than the screen).\n\nLeaves a pending wrap in place: the next printed character still wraps first.\n",
     "example": "printf \"\\e[2S\"",
     "family": "csi",
     "gap": null,
@@ -2753,7 +2753,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
     "example": "printf \"\\e[5d\"",
     "family": "csi",
     "gap": null,
@@ -3585,7 +3585,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Independent of `?45`. Only takes effect while DECAWM (`?7`) is also set, as xterm.\n",
+    "description": "Independent of `?45`. Only takes effect while DECAWM (`?7`) is also set, as xterm.\n\nFrom a pending wrap the cursor is on the last column and the first move only clears the wrap.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -3631,7 +3631,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Entering is the same as `?47`. Leaving, when on the alternate screen, clears it and switches to\nthe primary; leaving on the primary is a no-op.\n",
+    "description": "Entering is the same as `?47`. Leaving, when on the alternate screen, clears it and switches to\nthe primary; leaving on the primary is a no-op. Leaving clears a pending wrap, because the\nscreen is cleared; entering keeps it.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -3677,7 +3677,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Entering clears a pending wrap, because the screen is cleared. The cursor is saved first, so the\nsave keeps the wrap and leaving the alternate screen restores it.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -4007,7 +4007,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Only takes effect while DECAWM (`?7`) is also set. Default off, matching xterm's `reverseWrap`\nresource.\n",
+    "description": "Only takes effect while DECAWM (`?7`) is also set. Default off, matching xterm's `reverseWrap`\nresource.\n\nFrom a pending wrap the cursor is on the last column and the first move only clears the wrap.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -4030,7 +4030,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Switches to the alternate screen and nothing else: no cursor save, no clear (matching xterm and\nGhostty). `?47 l` switches back without restoring a cursor.\n",
+    "description": "Switches to the alternate screen and nothing else: no cursor save, no clear (matching xterm and\nGhostty). `?47 l` switches back without restoring a cursor. A pending wrap is kept in both\ndirections, because nothing is cleared.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -4105,7 +4105,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Setting or resetting origin mode homes the cursor, which clears a pending wrap. With origin mode\non, a carriage return goes to the left margin.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -4174,7 +4174,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "With this mode on and the margins narrower than the screen, scrolling, inserting\nand deleting lines move only the cells between the margins. With the margins at\nthe full width (the default, or `CSI 1 ; <width> s`) the mode changes nothing\nabout scrolling, inserting or deleting lines: whole lines scroll, as with the\nmode off. While the mode is on, a bare `CSI s` is DECSLRM, not save cursor.\n\nSetting or resetting it does not move the cursor and leaves a pending wrap as it is.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -4197,7 +4197,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "The cursor stays on the last column when a print fills a line, and a wrap is pending: the next\nprinted character wraps first. This holds with the mode off too; there the next print clears the\npending wrap and writes at the cursor's own column instead, which is the last column unless a\nbackspace, a back tab or a restored cursor left the wrap pending on an inner one; from there the\nprint overwrites that column and the cursor moves on. The cursor is drawn on the last column and a\ncursor position report names that column. A glyph wider than the whole line that arrives on a\npending wrap is dropped without wrapping, as kitty does (xterm takes the wrap first). A resize\nalways clears a pending wrap: the cursor goes to the position after the last cell written, clamped\nto the new last column, so a line that now fills the width has its last character overwritten by\nthe next print, as in kitty. The same holds on the alternate screen, which clips instead of\nreflowing. A cursor that is not on a pending wrap and sits at or past the end of its line (on a\ndouble-width line, past the halved last column) has no room: the text is dropped without\nwrapping, because only a pending wrap wraps.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -4468,7 +4468,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -4497,7 +4497,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Pairs with `ESC # 3` for the top half. The auto-wrap column is halved on a\ndouble-height row, and underline and strikethrough are laid out in the\ndoubled glyph box and clipped to this half.\n",
+    "description": "Pairs with `ESC # 3` for the top half. The auto-wrap column is halved on a\ndouble-height row, and underline and strikethrough are laid out in the\ndoubled glyph box and clipped to this half.\n\nThe same wrap column rules as double-width lines apply (see `ESC # 6`).\n\nWhen the line's size changes to this one, a cursor right of half the screen width moves to that\ncolumn, so it stays near the visible part of the line; a pending wrap stays pending there. A line\nalready of this size, and a line switched back to single width, leave the cursor alone.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -4526,7 +4526,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Pairs with `ESC # 4` for the bottom half: a genuine VT100 top/bottom split\nwhere both halves render correctly. The auto-wrap column is halved on a\ndouble-height row, and underline and strikethrough are laid out in the\ndoubled glyph box and clipped to this half.\n",
+    "description": "Pairs with `ESC # 4` for the bottom half: a genuine VT100 top/bottom split\nwhere both halves render correctly. The auto-wrap column is halved on a\ndouble-height row, and underline and strikethrough are laid out in the\ndoubled glyph box and clipped to this half.\n\nThe same wrap column rules as double-width lines apply (see `ESC # 6`).\n\nWhen the line's size changes to this one, a cursor right of half the screen width moves to that\ncolumn, so it stays near the visible part of the line; a pending wrap stays pending there. A line\nalready of this size, and a line switched back to single width, leave the cursor alone.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -4555,7 +4555,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "A glyph wider than the line's remaining span (a wide glyph on a one-column\nor half-width span) is discarded: not written, the cursor does not move,\nand there is no wrap, matching kitty and xterm. The auto-wrap column is\nhalved on a double-width row.\n",
+    "description": "A glyph wider than the line's remaining span (a wide glyph on a one-column\nor half-width span) is discarded: not written, the cursor does not move,\nand there is no wrap, matching kitty and xterm. The auto-wrap column is\nhalved on a double-width row.\n\nChanging a line's width does not itself clear a pending wrap. Printing on a double-width line\nstops at the halved line end, and text runs from a cursor right of the halved right margin to the\nhalved last column before it wraps, as in xterm; a wrap from a column outside the left and right\nmargins moves down without scrolling. Cursor forward stops at the halved last column too, but\ncursor addressing (`CUP`, `CHA`) still names the unhalved columns, so the cursor can be put on a\ncolumn past the halved line end. Text printed there has no room and is dropped without wrapping;\nonly a pending wrap wraps.\n\nWhen the line's size changes to this one, a cursor right of half the screen width moves to that\ncolumn, so it stays near the visible part of the line; a pending wrap stays pending there. A line\nalready of this size, and a line switched back to single width, leave the cursor alone.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -4642,7 +4642,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Restores from the active screen's own slot; `ESC 8`, `CSI u` and DEC private\nmode `?1048` share it. With nothing saved on that screen the cursor goes\nhome with default rendition, default character set and origin mode off. A\nresize or reflow carries the saved position with the text it was taken on.\nThe live OSC 8 hyperlink is kept, not restored.\n",
+    "description": "Restores from the active screen's own slot; `ESC 8`, `CSI u` and DEC private\nmode `?1048` share it. With nothing saved on that screen the cursor goes\nhome with default rendition, default character set and origin mode off. A\nresize or reflow carries the saved position with the text it was taken on.\nThe live OSC 8 hyperlink is kept, not restored.\n\nA pending wrap saved with the cursor is restored with it, even when the margins have since changed\nso that the saved column is no longer the last one of its line: the next printed character then\nwraps first. This is xterm's behaviour; kitty instead leaves the cursor on the last column with no\npending wrap.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -4671,7 +4671,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Saves into the active screen's own slot: the primary and alternate screens\nkeep independent saved positions, and `ESC 7`, `CSI s` and DEC private mode\n`?1048` all share the same slot. An open OSC 8 hyperlink is not part of the\nsave.\n",
+    "description": "Saves into the active screen's own slot: the primary and alternate screens\nkeep independent saved positions, and `ESC 7`, `CSI s` and DEC private mode\n`?1048` all share the same slot. An open OSC 8 hyperlink is not part of the\nsave.\n\nAlso saves whether a wrap is pending.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -4935,7 +4935,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Restores the column count only if DECCOLM had changed it. Also resets IRM,\nDECNRCM, the sixel shared palette, every dynamic colour override, both\nkitty keyboard stacks, any in-flight kitty graphics or iTerm2 image\ntransfer, and returns the cursor style to the configured style. Kitty\nfile-transfer sessions (OSC 5113) are kept. It also returns to the\nprimary screen and discards the contents of the alternate screen. Kept\nacross the reset: the working directory reported by OSC 7 or OSC 9;9,\nalready-queued window and command events, and a partially received escape\nsequence or split UTF-8 character that follows the RIS in the same read.\n",
+    "description": "Restores the column count only if DECCOLM had changed it. Also resets IRM,\nDECNRCM, the sixel shared palette, every dynamic colour override, both\nkitty keyboard stacks, any in-flight kitty graphics or iTerm2 image\ntransfer, and returns the cursor style to the configured style. Kitty\nfile-transfer sessions (OSC 5113) are kept. It also returns to the\nprimary screen and discards the contents of the alternate screen. Kept\nacross the reset: the working directory reported by OSC 7 or OSC 9;9,\nalready-queued window and command events, and a partially received escape\nsequence or split UTF-8 character that follows the RIS in the same read.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -5662,10 +5662,13 @@
       "osc-parsing",
       "osc-133-freminal"
     ],
-    "description": "Freminal extends the FinalTerm/semantic-prompts `A` marker with its own\n`freminal=1 ; fid=<id>` parameters; a marker without `freminal=1` is\nsilently dropped so that another shell integration running at the same\ntime (WezTerm, Starship, iTerm2, Kitty) does not create duplicate command\nblocks. See the freminal shell-integration scripts for how `fid` is\ngenerated.\n\nThe one exception to that rule: any `OSC 133 ; A`, tagged or not, also tells\nthe program-status feature that a new prompt has started, which removes\n`working` and `blocked` program-status records (see `OSC 7501`). It creates no\ncommand block and changes nothing else.\n",
+    "description": "Starts a new command block. `k=i` (the default) is a primary prompt; `k=s`\n(secondary or continuation), `k=c` and `k=r` (right-hand prompt) describe other\nprompts and never start a block. `aid=<id>` names the command, at most 128\nbytes; a marker whose `aid` is longer or is not valid UTF-8 is dropped whole.\n\nA repeated `A` while the open block has not started its output (a prompt\nredraw) changes nothing. An `A` that arrives after the output started and\nbefore any `D` closes that block with no exit code, so shells that never send\n`D` still get tidy blocks.\n\nFreminal's own shell integration sends `aid=freminal-<pid>`. Until a marker\nlike that is seen in a pane, markers from other tools drive the blocks; from\nthen on only freminal's do. See the concept page for details.\n\nA primary `A`, from any emitter, also tells the program-status feature that a\nnew prompt has started, which removes `working` and `blocked` program-status\nrecords (see `OSC 7501`).\n\nThe proposal's fresh-line behaviour (moving to a new line first when the cursor\nis not in the first column) is not implemented.\n",
     "example": null,
     "family": "osc",
-    "gap": null,
+    "gap": {
+      "importance": "low",
+      "planned": null
+    },
     "id": "osc-133-a",
     "mnemonic": "FTCS_PROMPT",
     "name": "Prompt Start",
@@ -5686,13 +5689,19 @@
       {
         "anchor": null,
         "page": null,
+        "section": "Notes for shell developers",
+        "source": "kitty-shell-integration"
+      },
+      {
+        "anchor": null,
+        "page": null,
         "section": "Freminal Shell Integration",
         "source": "freminal-shell-integration"
       }
     ],
-    "status": "done",
+    "status": "partial",
     "summary": "Marks the start of a shell prompt for command-block tracking.",
-    "syntax": "OSC 133 ; A ; freminal=1 ; fid=id ST"
+    "syntax": "OSC 133 ; A [ ; aid=id ] [ ; k=kind ] ST"
   },
   {
     "codes": null,
@@ -5700,7 +5709,7 @@
       "osc-parsing",
       "osc-133-freminal"
     ],
-    "description": "Freminal extends the FinalTerm/semantic-prompts `B` marker with its own\n`freminal=1 ; fid=<id>` parameters; a marker without `freminal=1` is\nsilently dropped so that another shell integration running at the same\ntime does not create duplicate command blocks. `fid` must match the `A`\nthat opened the block.\n",
+    "description": "Marks where the prompt ends and typed input begins in the open command block.\n`I` is treated the same way. A `B` from another tool with no `aid` acts on the innermost open block from another tool, whatever its `aid`; with an `aid`, and for freminal's own markers, the block must have the same `aid`. Markers from other tools are used or ignored as\ndescribed on the concept page.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -5724,13 +5733,19 @@
       {
         "anchor": null,
         "page": null,
+        "section": "Notes for shell developers",
+        "source": "kitty-shell-integration"
+      },
+      {
+        "anchor": null,
+        "page": null,
         "section": "Freminal Shell Integration",
         "source": "freminal-shell-integration"
       }
     ],
     "status": "done",
     "summary": "Marks the end of the prompt and the start of the user's typed command.",
-    "syntax": "OSC 133 ; B ; freminal=1 ; fid=id ST"
+    "syntax": "OSC 133 ; B [ ; aid=id ] ST"
   },
   {
     "codes": null,
@@ -5738,7 +5753,7 @@
       "osc-parsing",
       "osc-133-freminal"
     ],
-    "description": "Freminal extends the FinalTerm/semantic-prompts `C` marker with its own\n`freminal=1 ; fid=<id>` parameters; a marker without `freminal=1` is\nsilently dropped so that another shell integration running at the same\ntime does not create duplicate command blocks. `fid` must match the `A`\nthat opened the block.\n",
+    "description": "Marks where the command's output begins in the open command block. A repeated\n`C` for the same block changes nothing. A `C` from another tool with no `aid` acts on the innermost open block from another tool, whatever its `aid`; with an `aid`, and for freminal's own markers, the block must have the same `aid`. Markers from other tools are used or\nignored as described on the concept page.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -5762,13 +5777,19 @@
       {
         "anchor": null,
         "page": null,
+        "section": "Notes for shell developers",
+        "source": "kitty-shell-integration"
+      },
+      {
+        "anchor": null,
+        "page": null,
         "section": "Freminal Shell Integration",
         "source": "freminal-shell-integration"
       }
     ],
     "status": "done",
     "summary": "Marks the end of the typed command and the start of its output.",
-    "syntax": "OSC 133 ; C ; freminal=1 ; fid=id ST"
+    "syntax": "OSC 133 ; C [ ; aid=id ] ST"
   },
   {
     "codes": null,
@@ -5776,7 +5797,7 @@
       "osc-parsing",
       "osc-133-freminal"
     ],
-    "description": "Freminal extends the FinalTerm/semantic-prompts `D` marker with its own\n`freminal=1 ; fid=<id>` parameters; a marker without `freminal=1` is\nsilently dropped so that another shell integration running at the same\ntime does not create duplicate command blocks. `fid` must match the `A`\nthat opened the block; the optional exit code closes it.\n\nA `D` that closes an open, matching block also resets the\ninput-reporting modes a crashed program may have left on (mouse\ntracking, focus reporting, both kitty keyboard stacks, modifyOtherKeys,\nin-band resize and the application escape key), governed by\n`[shell_integration] reset_input_modes_on_command_end` (default on); an\nuntagged `D` or one with no matching block resets nothing.\n",
+    "description": "Closes the innermost open command block with the same `aid`, and every block\nopened after it; those get no exit code. A `D` with no `aid` closes the\ninnermost open block from a tool other than freminal's own integration, whatever\nits `aid`. A `D` that matches no open block changes nothing.\n\nWithout `err=`, the number after `D` decides: `0` is success, any other number is\na failure, and a missing or non-numeric one gives no code and an unknown status.\nAn `err=` option follows the semantic-prompts proposal and overrides the number\nafter `D`: an empty value means success, and any non-empty value means the\ncommand failed, `0` and text such as `CANCEL` included. A numeric `err=` value is\nshown as the exit code (`err=0` is a failure with code 0, `err=2` a failure with\ncode 2); a non-numeric one is a failure with no number.\n\nWhenever a block closes, whether by `D` or implicitly by the next `A` or `N`,\nand also when a `D` ends a running command whose block has already scrolled out\nof history, freminal turns off the input-reporting modes a crashed program may\nhave left on (mouse tracking, focus reporting, both kitty keyboard stacks,\nmodifyOtherKeys, in-band resize and the application escape key). This is\ngoverned by `[shell_integration] reset_input_modes_on_command_end` (default on)\nand applies to markers from any tool freminal is currently accepting. It only\nmoves modes back toward their defaults and sends nothing to the program.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -5800,13 +5821,19 @@
       {
         "anchor": null,
         "page": null,
+        "section": "Notes for shell developers",
+        "source": "kitty-shell-integration"
+      },
+      {
+        "anchor": null,
+        "page": null,
         "section": "Freminal Shell Integration",
         "source": "freminal-shell-integration"
       }
     ],
     "status": "done",
     "summary": "Marks the end of a command and closes its command block.",
-    "syntax": "OSC 133 ; D [ ; exit-code ] ; freminal=1 ; fid=id ST"
+    "syntax": "OSC 133 ; D [ ; exit-code ] [ ; aid=id ] [ ; err=value ] ST"
   },
   {
     "codes": null,
@@ -5814,7 +5841,126 @@
       "osc-parsing",
       "osc-133-freminal"
     ],
-    "description": "Unlike the `A`/`B`/`C`/`D` markers, `P` is informational only and is\naccepted from any emitter — it does not require freminal's `freminal=1`\nextension.\n",
+    "description": "Freminal treats `I` exactly like `B`, including how a marker with no `aid` from another tool picks its block.\n",
+    "example": null,
+    "family": "osc",
+    "gap": null,
+    "id": "osc-133-i",
+    "mnemonic": "FTCS_INPUT_END",
+    "name": "End of Prompt, Input to End of Line",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Commands",
+        "source": "semantic-prompts"
+      }
+    ],
+    "status": "done",
+    "summary": "Marks the end of the prompt and the start of typed input, like B.",
+    "syntax": "OSC 133 ; I [ ; aid=id ] ST"
+  },
+  {
+    "codes": null,
+    "concepts": [
+      "osc-parsing",
+      "osc-133-freminal"
+    ],
+    "description": "Freminal consumes the marker so that it never shows up as text, and ignores it\non purpose: these marks are prompt-rewriting sentinels with no terminal\nsemantics.\n",
+    "example": null,
+    "family": "osc",
+    "gap": {
+      "importance": "not-planned",
+      "planned": null
+    },
+    "id": "osc-133-k",
+    "mnemonic": "FTCS_KITTY_PROMPT_MARK",
+    "name": "Kitty Prompt Mark",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Notes for shell developers",
+        "source": "kitty-shell-integration"
+      }
+    ],
+    "status": "stub",
+    "summary": "A prompt mark sent by kitty's shell integration; freminal accepts it and does nothing.",
+    "syntax": "OSC 133 ; k ; ... ST"
+  },
+  {
+    "codes": null,
+    "concepts": [
+      "osc-parsing",
+      "osc-133-freminal"
+    ],
+    "description": "Freminal accepts the marker and does nothing with it.\n",
+    "example": null,
+    "family": "osc",
+    "gap": {
+      "importance": "low",
+      "planned": null
+    },
+    "id": "osc-133-l",
+    "mnemonic": "FTCS_FRESH_LINE",
+    "name": "Fresh Line",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Commands",
+        "source": "semantic-prompts"
+      }
+    ],
+    "status": "stub",
+    "summary": "Asks the terminal to start a new line unless the cursor is already at the start of one.",
+    "syntax": "OSC 133 ; L ST"
+  },
+  {
+    "codes": null,
+    "concepts": [
+      "osc-parsing",
+      "osc-133-freminal"
+    ],
+    "description": "Works like `A`, but first closes the innermost open command block with the same\n`aid`, and any block opened after it, with no exit code. Shells use it to start\na prompt without sending `D` for the previous command.\n\nThe proposal's fresh-line behaviour is not implemented.\n",
+    "example": null,
+    "family": "osc",
+    "gap": {
+      "importance": "low",
+      "planned": null
+    },
+    "id": "osc-133-n",
+    "mnemonic": "FTCS_NEW_COMMAND",
+    "name": "New Command",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Commands",
+        "source": "semantic-prompts"
+      },
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Notes for shell developers",
+        "source": "kitty-shell-integration"
+      }
+    ],
+    "status": "partial",
+    "summary": "Starts a new prompt like A, first finishing the open command with the same aid.",
+    "syntax": "OSC 133 ; N [ ; aid=id ] [ ; k=kind ] ST"
+  },
+  {
+    "codes": null,
+    "concepts": [
+      "osc-parsing",
+      "osc-133-freminal"
+    ],
+    "description": "`P` is informational only and has no effect on command blocks, whichever tool\nsends it.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -5839,6 +5985,41 @@
     "status": "done",
     "summary": "Annotates the kind of prompt that follows: initial, continuation or right-aligned.",
     "syntax": "OSC 133 ; P ; k=kind ST"
+  },
+  {
+    "codes": null,
+    "concepts": [
+      "osc-parsing",
+      "osc-133-freminal"
+    ],
+    "description": "The semantic prompts proposal mentions `Z` beside `D` as an end-of-command\nmarker, and says its `err=` option applies to it, but its list of commands\ndoes not define it. Freminal accepts the marker quietly and does nothing with\nit. A command block whose output has started is closed by the next prompt\ninstead, with no exit code. It is ignored on purpose, because the proposal never\ndefines it.\n",
+    "example": null,
+    "family": "osc",
+    "gap": {
+      "importance": "not-planned",
+      "planned": null
+    },
+    "id": "osc-133-z",
+    "mnemonic": "FTCS_COMMAND_END_ALT",
+    "name": "Command End (Z)",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Standard options",
+        "source": "semantic-prompts"
+      },
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Omitted-newline sequence",
+        "source": "semantic-prompts"
+      }
+    ],
+    "status": "stub",
+    "summary": "Named by the semantic prompts proposal as an alternative end-of-command marker, but not defined there.",
+    "syntax": "OSC 133 ; Z ST"
   },
   {
     "codes": null,
@@ -6310,7 +6491,7 @@
       "osc-parsing",
       "text-and-width"
     ],
-    "description": "Kitty's text sizing protocol. `meta` is a colon-separated list of `key=value`\npairs and `text` is the text to draw, at most 4096 bytes. The keys are `s`\n(scale, 1 to 7), `w` (width in cells, 0 to 7; 0 lets the terminal work the\nwidth out as it does for ordinary text), `n` and `d` (a fractional scale,\nnumerator and denominator, each 0 to 15, with `d` greater than `n`), and `v`\nand `h` (vertical and horizontal alignment of a fractionally scaled area, 0 to\n2). The text fills a block `s*w` cells wide and `s` cells tall; with `w=0` each\ncharacter gets its own block, `s` cells tall and `s` times its natural width\nwide (a wide character's block is `2s` by `s`). The cursor ends up on the row\nwhere the block starts, `s*w` cells to the right when `w` is non-zero; with\n`w=0` it advances by the sum of the generated blocks' widths (`s=2:w=0` with\n`AB` advances four columns).\n\nA block that does not fit on the line wraps to the next one, or with autowrap\noff backs up to fit; a block larger than the screen is discarded. Writing over\na block follows kitty's rules: a combining character joins the block,\noverwriting the top-left cell erases it, overwriting another cell of its top\nrow turns it into spaces, and text meeting a lower row skips past the block.\nInsert, delete and erase controls (ICH, DCH, ECH, EL, ED, IL, DL) and scrolling\ninside margins erase the blocks they would split. Copying a selection copies a\nblock's text once, and a search finds it once. A window resize keeps a block\nonly if every row of it keeps its columns.\n\nText wider than its `w` cells is shrunk to fit and centred vertically. When the cursor is on any cell\nof a block, it is drawn over the whole block. Freminal does not reply to this\nsequence: a program detects support by asking for the cursor position before\nand after drawing a test string.\n\nDifferences from kitty: `v` or `h` above 2 is treated as 2; text over 4096\nbytes, or with C1 controls or ill-formed UTF-8, is ignored whole; text wider\nthan `w` is shrunk where kitty clips it; a block pushed off the bottom by IL,\nSD or RI is erased at once; a resize erases a block unless every row keeps it\nin the same columns, where kitty moves it; the large cursor shows on every\ncell of a block, where kitty shows it on the top-left cell only; and a scaled\nblock on a double-width line is ignored. Freminal follows the version 0.51.1\nspecification, not kitty's unreleased 1.0 additions such as partial draw.\n",
+    "description": "Kitty's text sizing protocol. `meta` is a colon-separated list of `key=value`\npairs and `text` is the text to draw, at most 4096 bytes. The keys are `s`\n(scale, 1 to 7), `w` (width in cells, 0 to 7; 0 lets the terminal work the\nwidth out as it does for ordinary text), `n` and `d` (a fractional scale,\nnumerator and denominator, each 0 to 15, with `d` greater than `n`), and `v`\nand `h` (vertical and horizontal alignment of a fractionally scaled area, 0 to\n2). The text fills a block `s*w` cells wide and `s` cells tall; with `w=0` each\ncharacter gets its own block, `s` cells tall and `s` times its natural width\nwide (a wide character's block is `2s` by `s`). The cursor ends up on the row\nwhere the block starts, `s*w` cells to the right when `w` is non-zero; with\n`w=0` it advances by the sum of the generated blocks' widths (`s=2:w=0` with\n`AB` advances four columns).\n\nA block that does not fit on the line wraps to the next one, or with autowrap\noff backs up to fit; a block larger than the screen is discarded. Writing over\na block follows kitty's rules: a combining character joins the block,\noverwriting the top-left cell erases it, overwriting another cell of its top\nrow turns it into spaces, and text meeting a lower row skips past the block.\nInsert, delete and erase controls (ICH, DCH, ECH, EL, ED, IL, DL) and scrolling\ninside margins erase the blocks they would split. Copying a selection copies a\nblock's text once, and a search finds it once. A window resize keeps a block\nonly if every row of it keeps its columns.\n\nText wider than its `w` cells is shrunk to fit and centred vertically. When the cursor is on any cell\nof a block, it is drawn over the whole block. Freminal does not reply to this\nsequence: a program detects support by asking for the cursor position before\nand after drawing a test string.\n\nDifferences from kitty: `v` or `h` above 2 is treated as 2; text over 4096\nbytes, or with C1 controls or ill-formed UTF-8, is ignored whole; text wider\nthan `w` is shrunk where kitty clips it; a block pushed off the bottom by IL,\nSD or RI is erased at once; a resize erases a block unless every row keeps it\nin the same columns, where kitty moves it; the large cursor shows on every\ncell of a block, where kitty shows it on the top-left cell only; and a scaled\nblock on a double-width line is ignored. Freminal follows the version 0.51.1\nspecification, not kitty's unreleased 1.0 additions such as partial draw.\n\nAfter a block that reaches the last column of the line the cursor stays on that column and a wrap\nis pending, as it does for ordinary text.\n",
     "example": "printf \"\\e]66;s=2;Big\\a\\n\\n\"",
     "family": "osc",
     "gap": null,
@@ -6341,7 +6522,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "The URI is everything after the first `;`, so it may itself contain `;`. The\nhost part must be empty, `localhost`, or the local hostname, and the decoded\npath must be absolute, valid UTF-8 and free of control characters; a URI that\nfails these checks clears the stored directory instead of setting it.\n\nNew tabs, splits and saved layouts use this directory only when it still\nexists on disk, falling back to the child process's own working directory\notherwise.\n",
+    "description": "The URI is everything after the first `;`, so it may itself contain `;`. The\nhost part must be empty, `localhost`, or the local hostname, and the decoded\npath must be absolute, valid UTF-8 and free of control characters; a URI that\nfails these checks clears the stored directory instead of setting it.\n\nThe URI scheme may also be `kitty-shell-cwd://host/path`, which kitty's shell\nintegration is observed to send. The path is taken as written, with no percent-decoding, and\nthe same host, absolute-path and control-character rules apply.\n\nNew tabs, splits and saved layouts use this directory only when it still\nexists on disk, falling back to the child process's own working directory\notherwise.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6394,7 +6575,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Follows revision 0.4 of the Program Status Protocol, which kitty also\nsupports. A program reports with colon-separated `key=value` pairs: `state`\n(required: `idle`, `working`, `blocked`, `done`, `error` or `clear`), and\noptionally `kind` (`permission`, `question` or `auth`, with `blocked`),\n`progress` (0 to 100, with `working` or `blocked`), `app`, `id`, and the\nbase64 text values `title` and `msg`. `OSC 7501 ; ? ST` asks whether the\nterminal supports the protocol and is answered with `OSC 7501 ; ? ST`; the\nreply never carries anything a program reported.\n\nEach report replaces the record with the same `id` completely (no `id` is the\nroot record), and `/` in an `id` makes a record the child of the one before\nthe slash. `clear` removes a record and its children, or every record when it\nnames no `id`. A report that breaks a limit, carries bad base64 or has a\ncontrol character in `title` or `msg` is discarded whole. At most 256 records\nare kept; the least recently updated one is dropped to make room.\n\n`working` and `blocked` records are dropped when the shell process exits and\nwhen a new shell prompt starts (any `OSC 133 ; A`, whether or not it comes from\nfreminal's own shell integration). `idle`, `done` and `error` records are kept.\nA full reset removes every record; a soft reset and switching between the\nprimary and alternate screen leave them alone.\n\nThe most urgent record of each tab's active pane is shown as a badge on the tab\n(error, then blocked, then working, then done), with a tooltip holding the app,\ntitle and message as plain text. A `done` or `error` badge goes away when you\nswitch to the tab, move focus to that pane, or type in it. Nothing is shown outside the freminal\nwindow, and the separate `OSC 9 ; 4` progress bar is unaffected.\n",
+    "description": "Follows revision 0.4 of the Program Status Protocol, which kitty also\nsupports. A program reports with colon-separated `key=value` pairs: `state`\n(required: `idle`, `working`, `blocked`, `done`, `error` or `clear`), and\noptionally `kind` (`permission`, `question` or `auth`, with `blocked`),\n`progress` (0 to 100, with `working` or `blocked`), `app`, `id`, and the\nbase64 text values `title` and `msg`. `OSC 7501 ; ? ST` asks whether the\nterminal supports the protocol and is answered with `OSC 7501 ; ? ST`; the\nreply never carries anything a program reported.\n\nEach report replaces the record with the same `id` completely (no `id` is the\nroot record), and `/` in an `id` makes a record the child of the one before\nthe slash. `clear` removes a record and its children, or every record when it\nnames no `id`. A report that breaks a limit, carries bad base64 or has a\ncontrol character in `title` or `msg` is discarded whole. At most 256 records\nare kept; the least recently updated one is dropped to make room.\n\n`working` and `blocked` records are dropped when the shell process exits and\nwhen a new primary shell prompt starts (`OSC 133 ; A` with no `k` or `k=i`, or\n`OSC 133 ; N` with no `k` or `k=i`, from any tool; `k=s`, `k=c` and `k=r` prompts do not count). `idle`, `done` and `error` records are kept.\nA full reset removes every record; a soft reset and switching between the\nprimary and alternate screen leave them alone.\n\nThe most urgent record of each tab's active pane is shown as a badge on the tab\n(error, then blocked, then working, then done), with a tooltip holding the app,\ntitle and message as plain text. A `done` or `error` badge goes away when you\nswitch to the tab, move focus to that pane, or type in it. Nothing is shown outside the freminal\nwindow, and the separate `OSC 9 ; 4` progress bar is unaffected.\n",
     "example": null,
     "family": "osc",
     "gap": null,
