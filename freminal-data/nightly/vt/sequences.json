@@ -108,7 +108,7 @@
     "concepts": [
       "dcs-apc-limits"
     ],
-    "description": "Supports transmit, put, delete, query (`a=q`), feature queries (`a=q,e=`), animation\n(`a=f`/`a=a`/`a=c`), Unicode placeholders, image numbers (`I=`), relative placements\n(`P`/`Q`/`H`/`V`), storage quotas and z-index layering (below backgrounds, below text, above\ntext). Conforms to kitty 0.51.0 apart from the differences documented in\n`KITTY_PROTOCOL_REFERENCE.md`.\n\nA placement is independent of the text cells under it and survives scrolling, eviction and\nreflow; only `ED 2`, `ED 3`, `RIS` and the alternate-screen `?1049` entry remove it outright, and\n`d=` removes placements by geometry or identity. Formats `f=8`/`f=16` (indexed colour), `f=24`,\n`f=32` and `f=100` (PNG) are supported, each within its own size limit (10000 px per side, 400 MiB\nper transfer, 1 MiB per APC command).\n\nReading a file or shared-memory segment from the host disk (`t=f`, `t=t`, `t=s`) is off by\ndefault and gated by `[security] allow_kitty_file_transfer`; while off, nothing is read, unlinked\nor deleted, and a denied or failed read always answers the same `EBADF` code so a script cannot\ndistinguish why it failed.\n",
+    "description": "Supports transmit, put, delete, query (`a=q`), feature queries (`a=q,e=`), animation\n(`a=f`/`a=a`/`a=c`), Unicode placeholders, image numbers (`I=`), relative placements\n(`P`/`Q`/`H`/`V`), storage quotas and z-index layering (below backgrounds, below text, above\ntext). Conforms to kitty 0.51.0 apart from the differences documented in\n`KITTY_PROTOCOL_REFERENCE.md`.\n\nA placement is independent of the text cells under it and survives scrolling, eviction and\nreflow; only `ED 2`, `ED 3`, `RIS` and the alternate-screen `?1049` entry remove it outright, and\n`d=` removes placements by geometry or identity. Formats `f=8`/`f=16` (indexed colour), `f=24`,\n`f=32` and `f=100` (PNG) are supported, each within its own size limit (10000 px per side, 400 MiB\nper transfer, 1 MiB per APC command).\n\nReading a file or shared-memory segment from the host disk (`t=f`, `t=t`, `t=s`) follows\n`[security] allow_kitty_file_transfer`: `\"ask\"` (the default) asks the user first, `\"allow\"`\nreads without asking and `\"deny\"` refuses. While the user is asked, the pane's later output waits,\nso the image is placed where it arrived; an unanswered request is refused after 30 seconds. A\nquery (`a=q`) of a host medium is refused without asking until the pane is allowed. Until a read\nis allowed nothing is read, unlinked or deleted, and a refused or failed read always answers the\nsame `EBADF` code, so a program cannot tell why it failed.\n",
     "example": null,
     "family": "apc",
     "gap": null,
@@ -165,7 +165,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "What happens depends on `mode` in the `[bell]` config section. `visual` (the\ndefault) flashes the pane that rang, `audio` plays the system beep, `both` does\nboth, and `none` ignores the bell.\n\nThe flash is a translucent overlay on the pane's text area. While the window is\nfocused it fades out over about 150 ms. While the window is unfocused it stays,\nfaintly, until the window is focused again. It is white unless a program has set\na color with OSC 21 `visual_bell`, in which case the flash is tinted with that\ncolor. A tab that is not the one in view shows a bell mark on its label until\nyou switch to it. A visual or audible bell in an unfocused window also asks the\ndesktop for attention, such as a taskbar flash.\n\nThe beep is best effort. On Linux freminal writes the bell character to its own\nstandard error, so you hear it only when freminal was started from a terminal;\nmacOS plays the system alert sound and Windows plays the default system sound.\nNothing flashes or marks the tab in `audio` mode, and nothing beeps in `visual`\nmode. With `on_command_finished = true` in `[bell]`, a finished command (OSC 133\n`D`) rings the bell the same way.\n",
     "example": null,
     "family": "c0",
     "gap": null,
@@ -188,7 +188,7 @@
       }
     ],
     "status": "done",
-    "summary": "Rings the bell: a tab-bar flash, and an audible beep if enabled.",
+    "summary": "Rings the bell: a flash over the pane and a bell mark on its tab, a beep, or both, as the bell setting chooses.",
     "syntax": "BEL (0x07)"
   },
   {
@@ -422,7 +422,7 @@
     "concepts": [
       "c0-in-sequences"
     ],
-    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling, as xterm's `CursorDown` does. At the bottom margin the\nscroll follows the Index rule: with left and right margins narrower than the\nscreen only the cells between them move and nothing enters the scrollback,\neven for a full-screen region; otherwise whole lines scroll. A cursor outside the margins only\nmoves down and nothing scrolls, as in xterm.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.",
+    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling, as xterm's `CursorDown` does. At the bottom margin the\nscroll follows the Index rule: with left and right margins narrower than the\nscreen only the cells between them move and nothing enters the scrollback,\neven for a full-screen region; otherwise whole lines scroll. On the primary\nscreen, when the top margin is the first row (the bottom margin can be\nanywhere), the line scrolled off the top is saved to the scrollback; with a\nlower top margin, or on the alternate screen, it is discarded. A cursor outside the margins only\nmoves down and nothing scrolls, as in xterm.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.",
     "example": null,
     "family": "c0",
     "gap": null,
@@ -787,7 +787,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling, as xterm's `CursorIndex` does. On the bottom margin the\nregion scrolls up. With DECLRMM on and the left and right margins narrower than\nthe screen, only the cells between the margins move, nothing enters the\nscrollback (even when the region is the whole screen), and a wide character\ncrossing a margin is cleared, both halves, on every line the scroll touches.\nOtherwise whole lines scroll, each keeping its double-width setting and wrap\ncontinuation. On a one-row screen the scroll clears the only row. With the\nmargins narrower than the screen, a cursor outside them only moves down and\nnothing scrolls, as in xterm. The 8-bit form (`0x84`) acts only when S8C1T is\nactive, in ANSI mode, and at a UTF-8 character boundary; VT52 mode has no 8-bit\nC1 forms.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.",
+    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling, as xterm's `CursorIndex` does. On the bottom margin the\nregion scrolls up. With DECLRMM on and the left and right margins narrower than\nthe screen, only the cells between the margins move, nothing enters the\nscrollback (even when the region is the whole screen), and a wide character\ncrossing a margin is cleared, both halves, on every line the scroll touches.\nOtherwise whole lines scroll, each keeping its double-width setting and wrap\ncontinuation; on the primary screen, when the top margin is the first row (the\nbottom margin can be anywhere), the line scrolled off the top is saved to the\nscrollback, and in every other case it is discarded. On a one-row screen the scroll clears the only row. With the\nmargins narrower than the screen, a cursor outside them only moves down and\nnothing scrolls, as in xterm. The 8-bit form (`0x84`) acts only when S8C1T is\nactive, in ANSI mode, and at a UTF-8 character boundary; VT52 mode has no 8-bit\nC1 forms.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.",
     "example": null,
     "family": "c1",
     "gap": null,
@@ -810,7 +810,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling (the same rule as Index), and a scroll at the bottom margin\nfollows the Index rule: with left and right margins narrower than the screen\nonly the cells between them move, nothing enters the scrollback, and a wide\ncharacter crossing a margin is cleared, both halves, on every line it touches;\notherwise whole lines scroll. A cursor outside the margins only moves\ndown and nothing scrolls, as in xterm. The 8-bit form (`0x85`) acts only when S8C1T\nis active, in ANSI mode, and at a UTF-8 character boundary.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.",
+    "description": "Below the bottom margin the cursor stops at the last row\nwithout scrolling (the same rule as Index), and a scroll at the bottom margin\nfollows the Index rule: with left and right margins narrower than the screen\nonly the cells between them move, nothing enters the scrollback, and a wide\ncharacter crossing a margin is cleared, both halves, on every line it touches;\notherwise whole lines scroll, and on the primary screen, when the top margin is\nthe first row (the bottom margin can be anywhere), the line scrolled off the top\nis saved to the scrollback, while in every other case it is discarded. A cursor outside the margins only moves\ndown and nothing scrolls, as in xterm. The 8-bit form (`0x85`) acts only when S8C1T\nis active, in ANSI mode, and at a UTF-8 character boundary.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.",
     "example": null,
     "family": "c1",
     "gap": null,
@@ -1582,13 +1582,10 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "In the specification, this changes SGR attributes of every cell in a rectangular area.",
+    "description": "`Pt`, `Pl`, `Pb` and `Pr` are the top row, left column, bottom row and right column, counted from 1;\na missing value or 0 means the default (the first row and column, the last row and column). Values\npast the screen are clamped to it. While origin mode (DECOM) is on, rows and columns count from the\ntop-left corner of the scroll region and are clamped to the scroll margins and, with DECLRMM, to the\nleft and right margins. A rectangle whose top is below its bottom, or whose left is right of its\nright, changes nothing.\n\n`Pm` is any list of SGR codes, applied in order, so colours, underline styles and the colon forms\n(`38:2::r:g:b`) work, not only the attributes the VT510 lists (bold, underline, blink, inverse and\ntheir resets). With no attribute, and for `CSI $ r` alone, the attribute is SGR 0, which resets every\nattribute and colour in the area but keeps an OSC 8 hyperlink. SGR 8 and 28 have no effect, as in\n`CSI m`.\n\nDECSACE (`CSI Ps * x`) chooses the extent. In rectangle mode every cell of the rectangle\nchanges, blank cells included, so a background colour is visible across the whole rectangle. In\nstream mode (the default) the area runs from the left column on the first row to the right column on\nthe last row, wrapping at the screen edge; columns on a row past the last cell written stay\nunchanged, while written blanks (such as an erase with a background colour leaves) change. Only the visible screen is changed, never the scrollback. A wide character, or a row of a\ntext-sizing block, changes when its first (leftmost) cell is inside the area.\n\nThe cursor, the current rendition and the text are unchanged. At most 256 parameter values are read;\nlater ones are dropped and the rest are still applied.\n\nDifferences from xterm: xterm accepts only SGR 0, 1, 4, 5, 7, 8 and their resets, and its SGR 0\nclears only those, leaving colours. With no attribute, and for `CSI $ r` alone, xterm changes no\nattribute (it only marks cells not yet drawn as drawn when the extent is a rectangle), where\nfreminal applies SGR 0, as the VT510 and kitty do. xterm's SGR 8 and 28 conceal and reveal text;\nthey have no effect here, as for `CSI m`. A default corner under origin mode is the corner of the\nscroll region, as in the VT510, where xterm offsets a default value twice. Digits past the\nparameter limit are dropped, where xterm folds them into its last value. On a double-width or\ndouble-height row the columns are storage columns, as in xterm, not the visible half-width\ncolumns. In rectangle mode freminal stores blank cells from the row's current end up to the\nrectangle's right edge, so blanks left of the rectangle on a short row also count as drawn from\nthen on; xterm marks only the cells inside the rectangle. Padding that text writes after a cursor\njump counts as drawn too, where xterm counts it as not drawn.\n\nDifferences from kitty: kitty changes every cell in stream mode, ignores left and right margins,\ndoes not clamp to the bottom margin under origin mode, and ignores a sequence with more than 256\nparameters entirely. When a multi-row stream has its left column right of its right column, kitty\nstill runs it (the first row from the left column to the end, the last row up to the right column);\nfreminal changes nothing, as xterm (`validRect`) and the VT510 do.\n",
     "example": null,
     "family": "csi",
-    "gap": {
-      "importance": "medium",
-      "planned": "v0.13.4"
-    },
+    "gap": null,
     "id": "csi-deccara",
     "mnemonic": "DECCARA",
     "name": "Change Attributes in Rectangular Area",
@@ -1605,10 +1602,16 @@
         "page": "DECCARA.html",
         "section": null,
         "source": "vt510"
+      },
+      {
+        "anchor": "setting-text-styles-colors-in-arbitrary-regions-of-the-screen",
+        "page": null,
+        "section": null,
+        "source": "kitty-deccara"
       }
     ],
-    "status": "missing",
-    "summary": "Not supported; freminal does not recognise this sequence.",
+    "status": "done",
+    "summary": "Changes the text attributes and colours of a rectangular area of the screen without touching the text.",
     "syntax": "CSI Pt ; Pl ; Pb ; Pr ; Pm $ r"
   },
   {
@@ -1747,13 +1750,10 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "In the specification, this selects stream or rectangle extent for DECCARA and DECRARA.",
+    "description": "`Ps` of 2 selects the rectangle: DECCARA changes exactly the cells inside it. Any other value, 0, 1,\na missing value or one too large to read, selects the stream, which is the default: DECCARA changes\ncells from the start position to the end position as if they were text, wrapping at the screen\nedge. The setting is one value for the terminal, kept when switching between the main and alternate\nscreens. A full reset (RIS) returns it to the stream; a soft reset (DECSTR) keeps it, as the VT510\nand xterm do, where kitty resets it too.\n\nDECRQSS with `* x` reports the setting: `DCS 1 $ r 0 * x ST` for the stream and\n`DCS 1 $ r 2 * x ST` for the rectangle, in the VT510's encoding. xterm echoes whatever value it was sent\n(for example 1 or 3), where freminal reports 0 for every value other than 2; kitty reports 1 for\nthe rectangle.\n",
     "example": null,
     "family": "csi",
-    "gap": {
-      "importance": "medium",
-      "planned": "v0.13.4"
-    },
+    "gap": null,
     "id": "csi-decsace",
     "mnemonic": "DECSACE",
     "name": "Select Attribute Change Extent",
@@ -1770,10 +1770,16 @@
         "page": "DECSACE.html",
         "section": null,
         "source": "vt510"
+      },
+      {
+        "anchor": "setting-text-styles-colors-in-arbitrary-regions-of-the-screen",
+        "page": null,
+        "section": null,
+        "source": "kitty-deccara"
       }
     ],
-    "status": "missing",
-    "summary": "Not supported; freminal does not recognise this sequence.",
+    "status": "done",
+    "summary": "Chooses whether DECCARA changes a rectangle of cells or a stream of cells from the start position to the end position.",
     "syntax": "CSI Ps * x"
   },
   {
@@ -1863,7 +1869,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Gated by DECLRMM (`?69`); parameters are 1-based. Confines ICH, DCH, IL, DL, SU, SD,\nmargin-triggered IND/RI/LF/NEL, wrap, and cursor motion to the margins. ECH ignores them and\nerases towards the screen edge. Scrolls are confined only while the margins are narrower than the\nscreen: margins that cover the whole width scroll whole lines, as with DECLRMM off. With narrower\nmargins a scroll moves only the margin columns and saves nothing to the scrollback, even when the\nscroll region is the whole screen. ICH, DCH, IL and DL do nothing while the cursor is outside the\nleft and right margins, and IL and DL move the cursor to the left margin. An index, line feed,\nnext line or autowrap with the cursor outside the margins only moves the cursor down, and a\nreverse index only moves it up; nothing scrolls. Text printed with the cursor right of the\nright margin runs to the screen edge, then wraps to the left margin, as in xterm. A pending wrap\nwaits on the right margin column itself, so the column just after the margin is right of it. A\nresize revalidates the margins: full-width margins follow the new width, margins that no longer\nfit reset to full width, and a still-valid pair is kept. The plain `CSI s` form is ambiguous with\nSCOSC (Save Cursor Position) and is disambiguated by parameter count and by whether DECLRMM is\nenabled; see `csi-scosc.toml`.\n\nSetting the margins homes the cursor, which clears a pending wrap.\n",
+    "description": "Gated by DECLRMM (`?69`); parameters are 1-based. Confines ICH, DCH, IL, DL, SU, SD,\nmargin-triggered IND/RI/LF/NEL, wrap, and cursor motion to the margins. ECH ignores them and\nerases towards the screen edge. Scrolls are confined only while the margins are narrower than the\nscreen: margins that cover the whole width scroll whole lines, as with DECLRMM off. With narrower\nmargins a scroll moves only the margin columns and saves nothing to the scrollback, even when the\nscroll region is the whole screen. ICH, DCH, IL and DL do nothing while the cursor is outside the\nleft and right margins, and IL and DL move the cursor to the left margin. An index, line feed,\nnext line or autowrap with the cursor outside the margins only moves the cursor down, and a\nreverse index only moves it up; nothing scrolls. Text printed with the cursor right of the\nright margin runs to the screen edge, then wraps to the left margin, as in xterm. A pending wrap\nwaits on the right margin column itself, so the column just after the margin is right of it. A\nresize revalidates the margins: full-width margins follow the new width, margins that no longer\nfit reset to full width, and a still-valid pair is kept. With DECLRMM set every `CSI s`, a bare one\nincluded, is DECSLRM; with it reset a bare `CSI s` is SCOSC (Save Cursor Position) and one with\nparameters does nothing; see `csi-scosc.toml`.\n\nA missing or zero left parameter is column 1; a left past the screen leaves the margins unchanged.\nA missing, zero or too-large right\nparameter is the last column. The margins are set, and the cursor homed, only when the right\nmargin is then right of the left one; otherwise nothing changes and the cursor stays. Setting the\nmargins homes the cursor, which clears a pending wrap.\n",
     "example": "printf \"\\e[?69h\\e[5;75s\"",
     "family": "csi",
     "gap": null,
@@ -1982,7 +1988,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Unlike RIS (`ESC c`), DECSTR does not clear screen content, scrollback,\nimages, the palette, the window title, tab stops, or the alternate-screen\nflag, and it does not move the live cursor. `CSI ! p` takes no parameters; a\nparameter string alongside the `!` intermediate is rejected as invalid.\n\nA pending wrap on the live cursor survives it: the next printed character still wraps first. The\ncursor position saved for DECRC is the home position with no pending wrap, so a restore followed\nby printing writes at the top left corner without wrapping.\n",
+    "description": "Unlike RIS (`ESC c`), DECSTR does not clear screen content, scrollback,\nimages, the window title, tab stops, or the alternate-screen flag, and it does\nnot move the live cursor. It resets the palette changed by OSC 4, but keeps the\ndefault, selection and cursor colors set by OSC 10 to 19 and OSC 21, and keeps\nthe color stack. `CSI ! p` takes no parameters; a\nparameter string alongside the `!` intermediate is rejected as invalid.\n\nA pending wrap on the live cursor survives it: the next printed character still wraps first. The\ncursor position saved for DECRC is the home position with no pending wrap, so a restore followed\nby printing writes at the top left corner without wrapping.\n",
     "example": null,
     "family": "csi",
     "gap": null,
@@ -2556,7 +2562,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Shares the DECSC slot used by `ESC 7`: one per screen, saving the\npending-wrap flag, the SGR rendition, DECOM and the character-set state as\nwell as the position. A bare `CSI s` with no parameters is SCOSC; `CSI s`\nwith one or two parameters is DECSLRM (see `csi-decslrm.toml`).\n",
+    "description": "Shares the DECSC slot used by `ESC 7`: one per screen, saving the\npending-wrap flag, the SGR rendition, DECOM and the character-set state as\nwell as the position. With DECLRMM (`?69`) reset a bare `CSI s` is SCOSC and `CSI s` with\nparameters does nothing; with DECLRMM set every `CSI s`, a bare one included, is DECSLRM and\nsaves nothing (see `csi-decslrm.toml`).\n",
     "example": "printf \"\\e[s\"",
     "family": "csi",
     "gap": null,
@@ -2579,13 +2585,13 @@
       }
     ],
     "status": "done",
-    "summary": "Saves the cursor position, ambiguous with DECSLRM and disambiguated by parameter count.",
+    "summary": "Saves the cursor position while left and right margin mode is reset; with it set the same sequence is DECSLRM.",
     "syntax": "CSI s"
   },
   {
     "codes": null,
     "concepts": [],
-    "description": "Scrolls within the DECSTBM top and bottom margins; the lines scrolled out are discarded. With\nDECLRMM on and the left and right margins narrower than the screen, only the cells between those\nmargins move, the blank cells take the current background, and a wide character crossing a margin\nis cleared, both halves, on every line the scroll touches. Otherwise, with DECLRMM off or the\nmargins at the full width, whole lines scroll: each line keeps its double-width setting, its\nwrapped-line continuation and the images on it, and the vacated lines take default attributes (no\nBCE, matching kitty). On a one-row screen the scroll clears the only row (just the cells between\nthe margins when they are narrower than the screen).\n\nLeaves a pending wrap in place: the next printed character still wraps first.\n",
+    "description": "Scrolls within the DECSTBM top and bottom margins; the lines scrolled out at the bottom are discarded. With\nDECLRMM on and the left and right margins narrower than the screen, only the cells between those\nmargins move, the blank cells take the current background, and a wide character crossing a margin\nis cleared, both halves, on every line the scroll touches. Otherwise, with DECLRMM off or the\nmargins at the full width, whole lines scroll: each line keeps its double-width setting, its\nwrapped-line continuation and the images on it, and the vacated lines take default attributes (no\nBCE, matching kitty). On a one-row screen the scroll clears the only row (just the cells between\nthe margins when they are narrower than the screen).\n\nLeaves a pending wrap in place: the next printed character still wraps first.\n",
     "example": "printf \"\\e[2T\"",
     "family": "csi",
     "gap": null,
@@ -2669,7 +2675,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Scrolls within the DECSTBM top and bottom margins; the lines scrolled out are discarded and never\nsaved to the scrollback. With DECLRMM on and the left and right margins narrower than the screen,\nonly the cells between those margins move, the blank cells take the current background, and a wide\ncharacter crossing a margin is cleared, both halves, on every line the scroll touches. Otherwise,\nwith DECLRMM off or the margins at the full width, whole lines scroll: each line keeps its\ndouble-width setting, its wrapped-line continuation and the images on it, and the vacated lines\ntake default attributes (no BCE, matching kitty). On a one-row screen the scroll clears the only\nrow (just the cells between the margins when they are narrower than the screen).\n\nLeaves a pending wrap in place: the next printed character still wraps first.\n",
+    "description": "Scrolls within the DECSTBM top and bottom margins. On the primary screen, when the top margin is\nthe first row (the bottom margin can be anywhere), the lines scrolled out of the top are saved to\nthe scrollback; in every other case they are discarded. With DECLRMM on and the left and right margins narrower than the screen,\nonly the cells between those margins move, the blank cells take the current background, and a wide\ncharacter crossing a margin is cleared, both halves, on every line the scroll touches. Otherwise,\nwith DECLRMM off or the margins at the full width, whole lines scroll: each line keeps its\ndouble-width setting, its wrapped-line continuation and the images on it, and the vacated lines\ntake default attributes (no BCE, matching kitty). On a one-row screen the scroll clears the only\nrow (just the cells between the margins when they are narrower than the screen).\n\nLeaves a pending wrap in place: the next printed character still wraps first.\n",
     "example": "printf \"\\e[2S\"",
     "family": "csi",
     "gap": null,
@@ -2727,13 +2733,10 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "This is a kitty extension to SD (Scroll Down, `CSI Ps T`): the same escape\nwith a trailing `+` intermediate. In the specification it scrolls the\nscreen down Ps lines, filling the newly exposed rows from scrollback instead\nof leaving them blank; if scrollback is empty, or there is none (the\nalternate screen), the newly inserted lines are blank, exactly as plain SD.\n",
-    "example": null,
+    "description": "This is a kitty extension to SD (Scroll Down, `CSI Ps T`): the same escape\nwith a trailing `+` intermediate. On the primary screen, when the top margin\nof the scroll region is the first row (the bottom margin can be anywhere),\nthe region scrolls down Ps lines and the newly exposed top lines are\nrestored from the newest lines of the scrollback, oldest of them first. The\nrestored lines keep their wrapped-line continuation and double-width\nsettings, and selections, prompt marks and command blocks follow their text\ndown through the restored lines. Lines pushed off the bottom of the region\nare discarded. If the scrollback holds fewer lines than requested, the\nremaining new lines are blank and sit above the restored ones; that part\nscrolls exactly like SD, which moves text without moving prompt marks and\ncommand blocks.\n\nImages follow kitty's scroll. When the bottom margin is above the last row,\nan image wholly inside the region moves down and is cut off where it leaves\nthrough the region's bottom, and is removed when nothing of it is left; an\nimage that straddles the region's edge or the top of the screen stays on its\nscreen rows. When the region is the whole screen, images move with their text\nand are not cut off.\n\nA missing or zero Ps means 1. The count is capped at the height of the\nregion, so freminal never restores more lines than the region holds; kitty\nallows a larger count and loses the lines that do not fit.\n\nEverywhere else it is exactly SD: on the alternate screen, with an empty\nscrollback, when the top margin is below the first row, and when partial\nleft and right margins (DECLRMM) confine the scroll. The cursor stays on its\nscreen row, and a pending wrap is kept.\n",
+    "example": "printf \"\\e[2+T\"",
     "family": "csi",
-    "gap": {
-      "importance": "medium",
-      "planned": "v0.13.4"
-    },
+    "gap": null,
     "id": "csi-unscroll",
     "mnemonic": null,
     "name": "Unscroll",
@@ -2746,8 +2749,8 @@
         "source": "kitty-unscroll"
       }
     ],
-    "status": "missing",
-    "summary": "Not supported; freminal does not recognise this sequence, so no scrollback content is restored.",
+    "status": "done",
+    "summary": "Scrolls the screen down Ps lines and fills the new top lines from the newest scrollback lines.",
     "syntax": "CSI Ps + T"
   },
   {
@@ -2831,13 +2834,10 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "In xterm and kitty, this pops the top of the colour stack and restores the dynamic and ANSI palette colours.",
+    "description": "With no parameter or 0 it pops the top of the colour stack and restores the\npalette and dynamic colour overrides saved there; a pop on an empty stack does\nnothing. With a parameter from 1 to 10 it restores that slot without popping:\nthe stack pointer does not move, and nothing happens if the slot was never\nfilled. Several\nparameters are applied one after another, an empty parameter counts as 0, a\nparameter over 10 is ignored, and at most 16 parameters are examined. A\nparameter that is not a plain number makes the whole sequence ignored.\nA pop keeps the stored entry in its slot. Colours saved at their default follow\nthe theme current at the restore.\n",
     "example": null,
     "family": "csi",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.4"
-    },
+    "gap": null,
     "id": "csi-xtpopcolors",
     "mnemonic": "XTPOPCOLORS",
     "name": "Pop Colours From Stack",
@@ -2856,20 +2856,17 @@
         "source": "kitty-color-stack"
       }
     ],
-    "status": "missing",
-    "summary": "Not supported; freminal does not recognise this sequence.",
-    "syntax": "CSI Ps # Q"
+    "status": "done",
+    "summary": "Restores the colours saved on top of the colour stack, or from a numbered slot.",
+    "syntax": "CSI Ps ; … # Q"
   },
   {
     "codes": null,
     "concepts": [],
-    "description": "In xterm and kitty, this pushes the current dynamic and ANSI palette colours onto a stack.",
+    "description": "Pushes the palette and the dynamic colour overrides (default foreground and\nbackground, selection, cursor, the text under the cursor and the visual bell)\nonto a stack of ten. With no parameter or 0 it pushes onto the top of the stack.\nWith a parameter from 1 to 10 it stores into that slot without pushing: the stack\npointer stays where it is, so a later pop without a parameter still restores\nthe entry that was on top. Several parameters are applied one after another, an empty\nparameter counts as 0, a parameter over 10 is ignored, and at most 16 parameters\nare examined. A parameter that is not a plain number makes the whole sequence\nignored. A push onto a full stack is ignored. What is saved\nis the overrides, so a colour at its default follows the theme in effect when it\nis restored. The stack is shared by the main and alternate screens of a pane and\nis cleared by a full reset (RIS); a soft reset (DECSTR) keeps it.\n",
     "example": null,
     "family": "csi",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.4"
-    },
+    "gap": null,
     "id": "csi-xtpushcolors",
     "mnemonic": "XTPUSHCOLORS",
     "name": "Push Colours Onto Stack",
@@ -2888,20 +2885,17 @@
         "source": "kitty-color-stack"
       }
     ],
-    "status": "missing",
-    "summary": "Not supported; freminal does not recognise this sequence.",
-    "syntax": "CSI Ps # P"
+    "status": "done",
+    "summary": "Saves the current colours on the colour stack, or in a numbered slot.",
+    "syntax": "CSI Ps ; … # P"
   },
   {
     "codes": null,
     "concepts": [],
-    "description": "In xterm and kitty, this reports the current entry on the colour-palette stack and how many entries it holds.",
+    "description": "Replies `CSI ? used ; last # Q`. `used` is the stack pointer: the slot number of\nthe entry on top of the stack (1 for the first push), or 0 when the stack is\nempty, so `CSI used # Q` restores the top entry. `last` is the greatest pointer\na push without a slot number has reached since the stack was last cleared by a\nfull reset (RIS); popping does not lower it. Both are at most 10. This is the\nreply xterm sends. xterm's documentation describes it as the current entry and\nthe number of palettes stored, without the `?`; freminal follows xterm's code.\nPushes and pops that name a slot leave both numbers alone. Parameters are\nignored.\n",
     "example": null,
     "family": "csi",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.4"
-    },
+    "gap": null,
     "id": "csi-xtreportcolors",
     "mnemonic": "XTREPORTCOLORS",
     "name": "Report Colour Stack",
@@ -2920,8 +2914,8 @@
         "source": "kitty-color-stack"
       }
     ],
-    "status": "missing",
-    "summary": "Not supported; freminal does not recognise this sequence.",
+    "status": "done",
+    "summary": "Reports the colour stack pointer and the deepest it has been pushed.",
     "syntax": "CSI # R"
   },
   {
@@ -3085,7 +3079,7 @@
     "concepts": [
       "dcs-apc-limits"
     ],
-    "description": "Supports `m` (SGR), `r` (DECSTBM), `SP q` (DECSCUSR) and `\" p` (DECSCL); an unrecognized setting\ngets `DCS 0 $ r ST`. The SGR reply reports an indexed colour as `38;5;n` / `48;5;n` / `58;5;n`\nrather than converting it to RGB.\n",
+    "description": "Supports `m` (SGR), `r` (DECSTBM), `SP q` (DECSCUSR), `\" p` (DECSCL) and `* x` (DECSACE); an\nunrecognized setting gets `DCS 0 $ r ST`. The SGR reply reports an indexed colour as\n`38;5;n` / `48;5;n` / `58;5;n` rather than converting it to RGB. The `* x` reply is\n`DCS 1 $ r 0 * x ST` for the stream and `DCS 1 $ r 2 * x ST` for the rectangle, in the VT510's\nencoding (xterm echoes whatever value it was sent, for example 1 or 3, where freminal reports 0 for\nevery value other than 2; kitty reports 1 for the rectangle).\n",
     "example": null,
     "family": "dcs",
     "gap": null,
@@ -3909,7 +3903,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Only takes effect while `?40` (allow column-mode switching) is also set; otherwise the request\nis ignored, as xterm does.\n",
+    "description": "Only takes effect while `?40` (allow column-mode switching) is also set; otherwise the request\nis ignored, as xterm does.\n\nA switch clears the screen and homes the cursor. It also puts the top, bottom, left and right\nmargins back to the screen edges, turns left and right margin mode (`?69`) off, and makes every\nline on the screen single width, single height. Origin mode is turned off only when the width\nchanges; a switch to the width the screen already has keeps it.\n\nRestoring `?3` with `XTRESTORE` is not a switch: it clears the screen and homes the cursor, and\nonly when the saved width differs from the current one does it resize, which resets every margin and\nturns origin mode off. Left and right margin mode is not touched. Line sizes are kept only when the\nwidth stays the same; a width change rebuilds the rows and loses them.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -4174,7 +4168,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "With this mode on and the margins narrower than the screen, scrolling, inserting\nand deleting lines move only the cells between the margins. With the margins at\nthe full width (the default, or `CSI 1 ; <width> s`) the mode changes nothing\nabout scrolling, inserting or deleting lines: whole lines scroll, as with the\nmode off. While the mode is on, a bare `CSI s` is DECSLRM, not save cursor.\n\nSetting or resetting it does not move the cursor and leaves a pending wrap as it is.\n",
+    "description": "With this mode on and the margins narrower than the screen, scrolling, inserting\nand deleting lines move only the cells between the margins. With the margins at\nthe full width (the default, or `CSI 1 ; <width> s`) the mode changes nothing\nabout scrolling, inserting or deleting lines: whole lines scroll, as with the\nmode off. While the mode is on, a bare `CSI s` is DECSLRM, not save cursor. A column switch\n(`?3h` or `?3l`, with `?40` set) turns the mode off.\n\nSetting or resetting it does not move the cursor and leaves a pending wrap as it is.\n\nSetting it makes every line on the screen single width, single height, including the bottom\nline, each time it is set and when `XTRESTORE` restores it set. Scrollback lines and the other\nscreen (parked by `?47`, `?1047` or `?1049`) keep their size. While it is set, `ESC # 3`, `ESC # 4`, `ESC # 5` and\n`ESC # 6` are ignored. Resetting it changes no line.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -4468,7 +4462,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
+    "description": "Moves the cursor to the top left of the screen and fills every cell with `E`. The top and bottom\nmargins and the left and right margins go back to the edges of the screen (left and right margin\nmode itself stays as it is), every line on the screen becomes single width, single height, and\norigin mode is turned off.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n\nText attributes are reset: bold, faint, italic, every underline style, blink, reverse video and\nstrikethrough are cleared, so text printed afterwards has none of them. The foreground, background\nand underline colours, and an open hyperlink, are kept. Lines in the scrollback and on the other\nscreen are not touched.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -4491,13 +4485,13 @@
       }
     ],
     "status": "done",
-    "summary": "Fills the screen with the letter E and resets the cursor and scroll region, for a screen-alignment test.",
+    "summary": "Fills the screen with the letter E and resets the cursor, margins, line sizes, origin mode and text attributes, for a screen-alignment test.",
     "syntax": "ESC # 8"
   },
   {
     "codes": null,
     "concepts": [],
-    "description": "Pairs with `ESC # 3` for the top half. The auto-wrap column is halved on a\ndouble-height row, and underline and strikethrough are laid out in the\ndoubled glyph box and clipped to this half.\n\nThe same wrap column rules as double-width lines apply (see `ESC # 6`).\n\nWhen the line's size changes to this one, a cursor right of half the screen width moves to that\ncolumn, so it stays near the visible part of the line; a pending wrap stays pending there. A line\nalready of this size, and a line switched back to single width, leave the cursor alone.\n",
+    "description": "Pairs with `ESC # 3` for the top half. The auto-wrap column is halved on a\ndouble-height row, and underline and strikethrough are laid out in the\ndoubled glyph box and clipped to this half.\n\nThe same wrap column rules as double-width lines apply (see `ESC # 6`).\n\nWhen the line's size changes to this one, a cursor right of half the screen width moves to that\ncolumn, so it stays near the visible part of the line; a pending wrap stays pending there. A line\nalready of this size, and a line switched back to single width, leave the cursor alone.\n\nWhile left and right margin mode (`CSI ? 69 h`) is set the control is ignored: the line keeps its\nsize and the cursor does not move.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -4526,7 +4520,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Pairs with `ESC # 4` for the bottom half: a genuine VT100 top/bottom split\nwhere both halves render correctly. The auto-wrap column is halved on a\ndouble-height row, and underline and strikethrough are laid out in the\ndoubled glyph box and clipped to this half.\n\nThe same wrap column rules as double-width lines apply (see `ESC # 6`).\n\nWhen the line's size changes to this one, a cursor right of half the screen width moves to that\ncolumn, so it stays near the visible part of the line; a pending wrap stays pending there. A line\nalready of this size, and a line switched back to single width, leave the cursor alone.\n",
+    "description": "Pairs with `ESC # 4` for the bottom half: a genuine VT100 top/bottom split\nwhere both halves render correctly. The auto-wrap column is halved on a\ndouble-height row, and underline and strikethrough are laid out in the\ndoubled glyph box and clipped to this half.\n\nThe same wrap column rules as double-width lines apply (see `ESC # 6`).\n\nWhen the line's size changes to this one, a cursor right of half the screen width moves to that\ncolumn, so it stays near the visible part of the line; a pending wrap stays pending there. A line\nalready of this size, and a line switched back to single width, leave the cursor alone.\n\nWhile left and right margin mode (`CSI ? 69 h`) is set the control is ignored: the line keeps its\nsize and the cursor does not move.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -4555,7 +4549,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "A glyph wider than the line's remaining span (a wide glyph on a one-column\nor half-width span) is discarded: not written, the cursor does not move,\nand there is no wrap, matching kitty and xterm. The auto-wrap column is\nhalved on a double-width row.\n\nChanging a line's width does not itself clear a pending wrap. Printing on a double-width line\nstops at the halved line end, and text runs from a cursor right of the halved right margin to the\nhalved last column before it wraps, as in xterm; a wrap from a column outside the left and right\nmargins moves down without scrolling. Cursor forward stops at the halved last column too, but\ncursor addressing (`CUP`, `CHA`) still names the unhalved columns, so the cursor can be put on a\ncolumn past the halved line end. Text printed there has no room and is dropped without wrapping;\nonly a pending wrap wraps.\n\nWhen the line's size changes to this one, a cursor right of half the screen width moves to that\ncolumn, so it stays near the visible part of the line; a pending wrap stays pending there. A line\nalready of this size, and a line switched back to single width, leave the cursor alone.\n",
+    "description": "A glyph wider than the line's remaining span (a wide glyph on a one-column\nor half-width span) is discarded: not written, the cursor does not move,\nand there is no wrap, matching kitty and xterm. The auto-wrap column is\nhalved on a double-width row.\n\nChanging a line's width does not itself clear a pending wrap. Printing on a double-width line\nstops at the halved line end, and text runs from a cursor right of the halved right margin to the\nhalved last column before it wraps, as in xterm; a wrap from a column outside the left and right\nmargins moves down without scrolling. Cursor forward stops at the halved last column too, but\ncursor addressing (`CUP`, `CHA`) still names the unhalved columns, so the cursor can be put on a\ncolumn past the halved line end. Text printed there has no room and is dropped without wrapping;\nonly a pending wrap wraps.\n\nWhen the line's size changes to this one, a cursor right of half the screen width moves to that\ncolumn, so it stays near the visible part of the line; a pending wrap stays pending there. A line\nalready of this size, and a line switched back to single width, leave the cursor alone.\n\nWhile left and right margin mode (`CSI ? 69 h`) is set the control is ignored: the line keeps its\nsize and the cursor does not move.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -4700,7 +4694,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Does not move the cursor and leaves a pending wrap as it is.\n\nWhile left and right margin mode (`CSI ? 69 h`) is set the control is ignored: a line that is\nstill double stays double, as in xterm. That is a line from the other screen (parked by `?47`,\n`?1047` or `?1049`) or a scrollback line pulled back by a taller resize.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -4935,7 +4929,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Restores the column count only if DECCOLM had changed it. Also resets IRM,\nDECNRCM, the sixel shared palette, every dynamic colour override, both\nkitty keyboard stacks, any in-flight kitty graphics or iTerm2 image\ntransfer, and returns the cursor style to the configured style. Kitty\nfile-transfer sessions (OSC 5113) are kept. It also returns to the\nprimary screen and discards the contents of the alternate screen. Kept\nacross the reset: the working directory reported by OSC 7 or OSC 9;9,\nalready-queued window and command events, and a partially received escape\nsequence or split UTF-8 character that follows the RIS in the same read.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
+    "description": "Restores the column count only if DECCOLM had changed it. Also resets IRM,\nDECNRCM, the sixel shared palette, the OSC 4 palette, every dynamic colour override, the colour stack, both\nkitty keyboard stacks, any in-flight kitty graphics or iTerm2 image\ntransfer, and returns the cursor style to the configured style. Kitty\nfile-transfer sessions (OSC 5113) are kept. It also returns to the\nprimary screen and discards the contents of the alternate screen. Kept\nacross the reset: the working directory reported by OSC 7 or OSC 9;9,\nalready-queued window and command events, and a partially received escape\nsequence or split UTF-8 character that follows the RIS in the same read.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -5608,7 +5602,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "A set overrides the cursor color used by the renderer; `?` replies\n`OSC 12 ; rgb:RRRR/GGGG/BBBB ST` from the override, or the theme color when\nnone is set. It can appear as the second or later value of an OSC 10 / 11\nchain.\n",
+    "description": "A set overrides the cursor color used by the renderer; `?` replies\n`OSC 12 ; rgb:RRRR/GGGG/BBBB ST` from the override, or the theme color when\nnone is set. If OSC 21 has made the cursor color dynamic, the cursor takes\nthe color of the text under it, and `?` reports that color. It can appear as the second or later value of an\nOSC 10 / 11 chain.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6166,7 +6160,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "A set overrides the color used for selection quads and the command-block\nhover tint; `?` replies `OSC 17 ; rgb:RRRR/GGGG/BBBB ST` from the override,\nor the theme color when none is set.\n",
+    "description": "A set overrides the color used for selection quads and the command-block\nhover tint; `?` replies `OSC 17 ; rgb:RRRR/GGGG/BBBB ST` from the override,\nor the theme color when none is set. If OSC 21 has made the selection\nbackground dynamic, each selected cell takes that cell's own text color as its\nbackground (reverse video, when the selection foreground is dynamic too), and\n`?` reports the theme color because this reply has no way to say \"no single\ncolor\".\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6219,7 +6213,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "A set overrides the foreground used for selected text; `?` replies\n`OSC 19 ; rgb:RRRR/GGGG/BBBB ST` from the override, or the theme color when\nnone is set.\n",
+    "description": "A set overrides the foreground used for selected text; `?` replies\n`OSC 19 ; rgb:RRRR/GGGG/BBBB ST` from the override, or the theme color when\nnone is set. If OSC 21 has made the selection\nforeground dynamic, each selected glyph is drawn in that cell's own background\ncolor (reverse video, when the selection background is dynamic too), and `?`\nreports the theme color because this reply has no way to say \"no single\ncolor\".\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6269,13 +6263,10 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Kitty's extended color-control protocol: a list of `key=value` pairs naming a\ncolor slot (including ones freminal has no override for yet, such as\n`cursor_text` and `visual_bell`) and a `?` query form. A request is currently\nsilently consumed.\n",
+    "description": "Kitty's color-control protocol: one sequence carries any number of\n`key=value` fields, applied in order. A key is a palette index from 0 to 255\nor one of `foreground`, `background`, `selection_background`,\n`selection_foreground`, `cursor`, `cursor_text`, `visual_bell` and\n`transparent_background_color1` to `transparent_background_color7`.\n\n- `key=<color>` sets the color. Any color spec the other color sequences take\n  works. A trailing `@alpha` is accepted on every key and has an effect only on\n  the transparent background keys (see below).\n- A bare `key`, with no `=`, restores the default.\n- An empty `key=` makes the slot dynamic. It is ignored for `foreground`,\n  `background` and palette entries, which have no dynamic form.\n- `key=?` queries the color.\n\nA palette key may be written with leading zeros (`007` is entry 7), and so may\nthe digit of a transparent background key (`transparent_background_color007` is\nslot 7); the reply repeats the key exactly as it was sent.\n\nA dynamic slot follows the screen: a dynamic `selection_background` is the\ncell's own text color and a dynamic `selection_foreground` is the cell's own\nbackground color (reverse video when both are dynamic; a color you set stays\nthat color whatever the cell, and a default is the theme color), the cursor takes the color of the text under it, and the text\nunder the cursor takes the color of the cell's background. A dynamic\n`visual_bell` keeps the usual flash, as the default does; only a color you set\ntints it. `cursor_text` and `visual_bell` have no color by default, so the text\nunder the cursor keeps its own color and the bell flashes as it always has.\n\nThe text under the cursor is recolored only while the cursor is a focused,\nvisible, solid block. A bar or underline cursor, an unfocused (hollow) cursor,\nthe off phase of a blinking cursor, a hidden cursor, a cursor scrolled out of\nview, and a cursor over text scaled by the text-sizing protocol leave the text\nas it is.\n\nA sequence that holds at least one query or unknown key gets one reply,\n`OSC 21 ; key=value ; … ST`, with the fields in request order. Colors are\nreported as 8-bit `rgb:rr/gg/bb`; a set transparent background color is\nreported as `rgb:rr/gg/bb@x.xxxx`, and one that follows the window reports the\ncurrent `background_opacity`. A slot with no single color (dynamic, or\n`cursor_text` and `visual_bell` at their defaults) is reported as `key=` with\nnothing after it. A key freminal does not know is reported as\n`unknown=<name in unpadded base64>`, never echoed back as typed. That includes\nkitty's own window-chrome keys and a transparent key whose number is not 1 to 7\n(`0`, `8`, `10`, `1x`, or no digits).\n\nThe transparent background keys name up to seven colors that are drawn at their\nown opacity. `key=colour@alpha` sets one; an alpha is clamped to the range -1 to\n1, spaces around it are ignored, and a negative, absent or non-numeric alpha\nmakes the color follow `background_opacity`. `key=?` answers an empty value while the slot is unset.\nUnlike kitty, `key=` with an empty value unsets the slot, which also hides a\nconfigured color, and a bare `key` restores the configured color. A cell whose\nbackground is exactly a listed color is drawn at that color's opacity, but only\nwhile `background_opacity` is below 1. A color listed twice multiplies its\nopacities, reverse-video cells stay opaque, and faint cells are drawn at half\nthe listed opacity. If the listed color is the default background, the whole\npane background uses the listed opacity alone, where kitty also multiplies it by\nthe window opacity. While a background image, or an image placed below the\ntext, is shown in the pane, listed cells are blended over whatever is beneath\nthem instead of showing exactly their opacity. The color stack saves and restores the slots; a full reset\nclears them and a soft reset keeps them.\n\nA sequence is limited to 16 KiB and 512 fields; the rest is dropped. A request\nthat carries neither a query nor an unknown key sends no reply. The colors\nsaved by the color stack include the ones set here.\n",
     "example": null,
     "family": "osc",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.4"
-    },
+    "gap": null,
     "id": "osc-21",
     "mnemonic": null,
     "name": "Kitty Color Control",
@@ -6288,8 +6279,8 @@
         "source": "kitty-color-stack"
       }
     ],
-    "status": "missing",
-    "summary": "Not implemented: setting or querying a named color by key has no effect.",
+    "status": "done",
+    "summary": "Sets, resets and queries named colors and palette entries in one sequence, including the transparent background colors.",
     "syntax": "OSC 21 ; key = value ; … ST"
   },
   {
@@ -6328,13 +6319,10 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Kitty's original (pre-xterm) color-stack push, saving the default\nforeground, background, selection and cursor colors and the 256-color\nANSI table so a full-screen app can restore the user's theme on exit.\n",
+    "description": "Kitty's color-stack push, so a full-screen program can restore the user's\ncolors when it exits. It does the same as `CSI # P` with no parameter: the\ncurrent palette and dynamic color overrides (default foreground and\nbackground, selection, cursor, the text under the cursor and the visual bell)\ngo on the top of a stack of ten. What is saved is the overrides, not the\nresulting colors, so a color that was at its default when saved follows the\ntheme in effect when it is restored. A push onto a full stack is ignored.\nThe stack is shared by the main and alternate screens of a pane and is cleared\nby a full reset (RIS); a soft reset (DECSTR) keeps it.\n",
     "example": null,
     "family": "osc",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.4"
-    },
+    "gap": null,
     "id": "osc-30001",
     "mnemonic": null,
     "name": "Kitty Push Colors Onto Stack",
@@ -6347,8 +6335,8 @@
         "source": "kitty-color-stack"
       }
     ],
-    "status": "missing",
-    "summary": "Not implemented: saving the current color theme onto a stack has no effect.",
+    "status": "done",
+    "summary": "Saves the current colors on the color stack.",
     "syntax": "OSC 30001 ST"
   },
   {
@@ -6356,13 +6344,10 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Kitty's original (pre-xterm) color-stack pop, restoring the default\nforeground, background, selection and cursor colors and the 256-color\nANSI table saved by OSC 30001.\n",
+    "description": "Kitty's color-stack pop. It does the same as `CSI # Q` with no parameter: it\nrestores the palette and dynamic color overrides saved by the matching push and\nmoves the stack pointer down. A pop on an empty stack does nothing. The saved\nentry stays in its slot, so `CSI Ps # Q` with a slot number can still restore\nit afterwards. Colors the push saw at their default follow the theme current at\nthe pop.\n",
     "example": null,
     "family": "osc",
-    "gap": {
-      "importance": "low",
-      "planned": "v0.13.4"
-    },
+    "gap": null,
     "id": "osc-30101",
     "mnemonic": null,
     "name": "Kitty Pop Colors From Stack",
@@ -6375,8 +6360,8 @@
         "source": "kitty-color-stack"
       }
     ],
-    "status": "missing",
-    "summary": "Not implemented: restoring colors previously saved with OSC 30001 has no effect.",
+    "status": "done",
+    "summary": "Restores the colors saved on top of the color stack.",
     "syntax": "OSC 30101 ST"
   },
   {
@@ -6384,7 +6369,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Takes any number of `index ; spec` pairs; an odd number of fields drops the\nwhole sequence, and one bad pair is skipped while the rest still apply. A\n`spec` of `?` queries the entry; the reply is\n`OSC 4 ; index ; rgb:RRRR/GGGG/BBBB ST`.\n\nA color `spec` (shared with OSC 10-19) may be `#RGB`, `#RRGGBB`,\n`#RRRGGGBBB`, `#RRRRGGGGBBBB`, `rgb:R/G/B`, `rgbi:R/G/B` (floating point), an\nX11 color name, or a CSS `oklch()` / `lab()` value; prefixes are\ncase-insensitive and surrounding whitespace is trimmed.\n\nBecause cells keep the palette index rather than a resolved color, changing a\npalette entry recolors text already on screen, and the basic ANSI colors\n(0-15) follow a palette override too.\n",
+    "description": "Takes any number of `index ; spec` pairs; an odd number of fields drops the\nwhole sequence, and one bad pair is skipped while the rest still apply. A\n`spec` of `?` queries the entry; the reply is\n`OSC 4 ; index ; rgb:RRRR/GGGG/BBBB ST`.\n\nA color `spec` (shared with OSC 10-19) may be `#RGB`, `#RRGGBB`,\n`#RRRGGGBBB`, `#RRRRGGGGBBBB`, `rgb:R/G/B`, `rgbi:R/G/B` (floating point), an\nX11 color name, or a CSS `oklch()` / `lab()` value; prefixes are\ncase-insensitive and surrounding whitespace is trimmed. A `#` value with fewer\nthan 16 bits per channel keeps its digits as the most significant bits, so\n`#3a7` is `30/a0/70`. An `rgb:` channel of 1, 3 or 4 digits is scaled to 8 bits\nwith rounding (`f` and `ff` are both full intensity, `0ff` is `10`), and an\n`rgbi:` channel is a plain decimal number (an optional sign, digits with an\noptional point, an optional exponent): `inf` and `nan` are rejected.\n\nBecause cells keep the palette index rather than a resolved color, changing a\npalette entry recolors text already on screen, and the basic ANSI colors\n(0-15) follow a palette override too.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6491,7 +6476,7 @@
       "osc-parsing",
       "text-and-width"
     ],
-    "description": "Kitty's text sizing protocol. `meta` is a colon-separated list of `key=value`\npairs and `text` is the text to draw, at most 4096 bytes. The keys are `s`\n(scale, 1 to 7), `w` (width in cells, 0 to 7; 0 lets the terminal work the\nwidth out as it does for ordinary text), `n` and `d` (a fractional scale,\nnumerator and denominator, each 0 to 15, with `d` greater than `n`), and `v`\nand `h` (vertical and horizontal alignment of a fractionally scaled area, 0 to\n2). The text fills a block `s*w` cells wide and `s` cells tall; with `w=0` each\ncharacter gets its own block, `s` cells tall and `s` times its natural width\nwide (a wide character's block is `2s` by `s`). The cursor ends up on the row\nwhere the block starts, `s*w` cells to the right when `w` is non-zero; with\n`w=0` it advances by the sum of the generated blocks' widths (`s=2:w=0` with\n`AB` advances four columns).\n\nA block that does not fit on the line wraps to the next one, or with autowrap\noff backs up to fit; a block larger than the screen is discarded. Writing over\na block follows kitty's rules: a combining character joins the block,\noverwriting the top-left cell erases it, overwriting another cell of its top\nrow turns it into spaces, and text meeting a lower row skips past the block.\nInsert, delete and erase controls (ICH, DCH, ECH, EL, ED, IL, DL) and scrolling\ninside margins erase the blocks they would split. Copying a selection copies a\nblock's text once, and a search finds it once. A window resize keeps a block\nonly if every row of it keeps its columns.\n\nText wider than its `w` cells is shrunk to fit and centred vertically. When the cursor is on any cell\nof a block, it is drawn over the whole block. Freminal does not reply to this\nsequence: a program detects support by asking for the cursor position before\nand after drawing a test string.\n\nDifferences from kitty: `v` or `h` above 2 is treated as 2; text over 4096\nbytes, or with C1 controls or ill-formed UTF-8, is ignored whole; text wider\nthan `w` is shrunk where kitty clips it; a block pushed off the bottom by IL,\nSD or RI is erased at once; a resize erases a block unless every row keeps it\nin the same columns, where kitty moves it; the large cursor shows on every\ncell of a block, where kitty shows it on the top-left cell only; and a scaled\nblock on a double-width line is ignored. Freminal follows the version 0.51.1\nspecification, not kitty's unreleased 1.0 additions such as partial draw.\n\nAfter a block that reaches the last column of the line the cursor stays on that column and a wrap\nis pending, as it does for ordinary text.\n",
+    "description": "Kitty's text sizing protocol. `meta` is a colon-separated list of `key=value`\npairs and `text` is the text to draw, at most 4096 bytes. The keys are `s`\n(scale, 1 to 7), `w` (width in cells, 0 to 7; 0 lets the terminal work the\nwidth out as it does for ordinary text), `n` and `d` (a fractional scale,\nnumerator and denominator, each 0 to 15, with `d` greater than `n`), and `v`\nand `h` (vertical and horizontal alignment of a fractionally scaled area, 0 to\n2). The text fills a block `s*w` cells wide and `s` cells tall; with `w=0` each\ncharacter gets its own block, `s` cells tall and `s` times its natural width\nwide (a wide character's block is `2s` by `s`). The cursor ends up on the row\nwhere the block starts, `s*w` cells to the right when `w` is non-zero; with\n`w=0` it advances by the sum of the generated blocks' widths (`s=2:w=0` with\n`AB` advances four columns).\n\nA block that does not fit on the line wraps to the next one, or with autowrap\noff backs up to fit; a block larger than the screen is discarded. Writing over\na block follows kitty's rules: a combining character joins the block,\noverwriting the top-left cell erases it, overwriting another cell of its top\nrow turns it into spaces, and text meeting a lower row skips past the block.\nInsert, delete and erase controls (ICH, DCH, ECH, EL, ED, IL, DL) and scrolling\ninside margins erase the blocks they would split. Copying a selection copies a\nblock's text once, and the columns a wrapped block left empty at the end of the\nline above are not copied as spaces. A search finds a block once. A window resize keeps a block\nonly if every row of it keeps its columns.\n\nText wider than its `w` cells is shrunk to fit and centred vertically. When the cursor is on any cell\nof a block, it is drawn over the whole block. Freminal does not reply to this\nsequence: a program detects support by asking for the cursor position before\nand after drawing a test string.\n\nDifferences from kitty: `v` or `h` above 2 is treated as 2; text over 4096\nbytes, or with C1 controls or ill-formed UTF-8, is ignored whole; text wider\nthan `w` is shrunk where kitty clips it; a block pushed off the bottom by IL,\nSD or RI is erased at once; a resize erases a block unless every row keeps it\nin the same columns, where kitty moves it; the large cursor shows on every\ncell of a block, where kitty shows it on the top-left cell only; and a scaled\nblock on a double-width line is ignored. Freminal follows the version 0.51.1\nspecification, not kitty's unreleased 1.0 additions such as partial draw.\n\nAfter a block that reaches the last column of the line the cursor stays on that column and a wrap\nis pending, as it does for ordinary text.\n",
     "example": "printf \"\\e]66;s=2;Big\\a\\n\\n\"",
     "family": "osc",
     "gap": null,
@@ -6575,7 +6560,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Follows revision 0.4 of the Program Status Protocol, which kitty also\nsupports. A program reports with colon-separated `key=value` pairs: `state`\n(required: `idle`, `working`, `blocked`, `done`, `error` or `clear`), and\noptionally `kind` (`permission`, `question` or `auth`, with `blocked`),\n`progress` (0 to 100, with `working` or `blocked`), `app`, `id`, and the\nbase64 text values `title` and `msg`. `OSC 7501 ; ? ST` asks whether the\nterminal supports the protocol and is answered with `OSC 7501 ; ? ST`; the\nreply never carries anything a program reported.\n\nEach report replaces the record with the same `id` completely (no `id` is the\nroot record), and `/` in an `id` makes a record the child of the one before\nthe slash. `clear` removes a record and its children, or every record when it\nnames no `id`. A report that breaks a limit, carries bad base64 or has a\ncontrol character in `title` or `msg` is discarded whole. At most 256 records\nare kept; the least recently updated one is dropped to make room.\n\n`working` and `blocked` records are dropped when the shell process exits and\nwhen a new primary shell prompt starts (`OSC 133 ; A` with no `k` or `k=i`, or\n`OSC 133 ; N` with no `k` or `k=i`, from any tool; `k=s`, `k=c` and `k=r` prompts do not count). `idle`, `done` and `error` records are kept.\nA full reset removes every record; a soft reset and switching between the\nprimary and alternate screen leave them alone.\n\nThe most urgent record of each tab's active pane is shown as a badge on the tab\n(error, then blocked, then working, then done), with a tooltip holding the app,\ntitle and message as plain text. A `done` or `error` badge goes away when you\nswitch to the tab, move focus to that pane, or type in it. Nothing is shown outside the freminal\nwindow, and the separate `OSC 9 ; 4` progress bar is unaffected.\n",
+    "description": "Follows revision 0.4 of the Program Status Protocol, which kitty also\nsupports. A program reports with colon-separated `key=value` pairs: `state`\n(required: `idle`, `working`, `blocked`, `done`, `error` or `clear`), and\noptionally `kind` (`permission`, `question` or `auth`, with `blocked`),\n`progress` (0 to 100, with `working` or `blocked`), `app`, `id`, and the\nbase64 text values `title` and `msg`. `OSC 7501 ; ? ST` asks whether the\nterminal supports the protocol and is answered with `OSC 7501 ; ? ST`; the\nreply never carries anything a program reported.\n\nEach report replaces the record with the same `id` completely (no `id` is the\nroot record), and `/` in an `id` makes a record the child of the one before\nthe slash. `clear` removes a record and its children, or every record when it\nnames no `id`. A report that breaks a limit, carries bad base64 or has a\ncontrol character in `title` or `msg` is discarded whole. At most 256 records\nare kept; the least recently updated one is dropped to make room.\n\n`working` and `blocked` records are dropped when the shell process exits and\nwhen a new primary shell prompt starts (`OSC 133 ; A` with no `k` or `k=i`, or\n`OSC 133 ; N` with no `k` or `k=i`, from any tool; `k=s`, `k=c` and `k=r` prompts do not count). `idle`, `done` and `error` records are kept.\nA full reset removes every record; a soft reset and switching between the\nprimary and alternate screen leave them alone.\n\nThe most urgent record across every pane of a tab is shown as a badge on the tab\n(error, then blocked, then working, then done), with a tooltip holding the app,\ntitle and message as plain text. The icon of a blocked badge follows its `kind`: a\nquestion mark, a shield, a padlock, or a hand when there is none. A `done` or `error`\nrecord stops showing when you move focus to its pane or type in it. Switching to a tab\ncounts only for that tab's active pane, so a `done` or `error` in a split next to it keeps\nshowing until you focus that pane or type in it.\n\nA pane that becomes blocked, done or failed while you are not looking at it can also\nraise a notification, which obeys the `[notifications]` settings\n(`routing_program_blocked`, `routing_program_done`, `routing_program_error` and\n`enabled`), and can ask the window manager for the window's attention\n(`program_status_attention`). Each pane does this at most once every 10 seconds. The\nseparate `OSC 9 ; 4` progress bar is unaffected.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6604,7 +6589,7 @@
       }
     ],
     "status": "done",
-    "summary": "Lets a program report whether it is idle, working, blocked on the user, done or failed, and shows it on the tab.",
+    "summary": "Lets a program report whether it is idle, working, blocked on the user, done or failed, and shows it on the tab and in notifications.",
     "syntax": "OSC 7501 ; key=value : key=value ... ST"
   },
   {

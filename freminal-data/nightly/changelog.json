@@ -4012,6 +4012,116 @@
   "unreleased": [
     {
       "advisories": [],
+      "area": "notifications",
+      "details": "Freminal now withdraws its request for attention every time the window gains focus. X11 keeps the\nurgency hint until the program clears it, so it used to stay set after a bell or a permission\nprompt in an unfocused window had been seen.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "On X11, a window flagged for attention by a bell or a permission prompt is no longer left flagged after you focus it."
+    },
+    {
+      "advisories": [],
+      "area": "shell-integration",
+      "details": "With either option on, bash ran freminal's command-start hook inside shell functions too, including\nprompt functions, so a single command could be marked as several and the blocks were wrong. A command\nnow gets one start marker, at its first top-level command.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Command blocks stay correct in bash when `set -T` (functrace) or `extdebug` is on."
+    },
+    {
+      "advisories": [],
+      "area": "shell-integration",
+      "details": "The default shell is a login shell, so bash reads `/etc/profile` and then `~/.bash_profile` (or\n`~/.bash_login`, or `~/.profile`), and reads `~/.bashrc` only if one of those sources it. This is the\nsame as with shell integration off. A shell you set explicitly is a non-login bash, which reads your\nsystem's bashrc and then `~/.bashrc`. On Linux and macOS, which shell gets the integration follows the\nprogram freminal actually starts: the shell a pane `env` `SHELL` names, or your account's login shell\nwhen `SHELL` is unset or does not name an executable.\n\nBash's history is saved to `~/.bash_history` again, as without shell integration (it had been\n`~/.sh_history`, because freminal started bash in a mode that picks that file), the mail check interval\nis back to 60 seconds, and `$0` in a login shell reads `-bash` with bash 5.0 or later. A `HISTFILE` or `MAILCHECK` you export\nor set in a startup file is kept. A top-level `break`, `continue` or `return` in a startup file\nbehaves as it does in bash, and `set -u` in a startup file no longer stops every command from running.\n\nErrors and prompts from your startup files are shown instead of hidden, including errors from your\n`~/.zshenv` in zsh. Your own `ENV` is kept, and an interactive `sh` started inside the shell no longer\nloads freminal's script again. A pane `env` that sets `ENV` or `TERM_PROGRAM` no longer stops your\nstartup files from loading. A startup file that sources freminal's bash script no longer makes bash\ncrash, and a resources folder whose path holds `$`, a backtick or a backslash works.\n\nOn macOS, when your default shell is the built-in `/bin/bash`, it now starts exactly as with shell\nintegration off. Freminal had been starting it with `--posix` and no integration, because that bash\nignores `ENV` in posix mode. To get the integration, install a newer bash and make it your\nshell, or set `[shell] path = \"/bin/bash\"` for a non-login shell that loads it.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": "If you relied on `~/.bashrc` being read in freminal's default shell, source it from `~/.bash_profile`:\n`if [ -f ~/.bashrc ]; then . ~/.bashrc; fi`. If you want the history that was saved in `~/.sh_history`,\nappend it to `~/.bash_history`.\n",
+      "platforms": [],
+      "prs": [],
+      "summary": "With shell integration on, bash is the same kind of shell and reads the same startup files as with it off, including /etc/profile."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "Long grapheme clusters (more than 14 bytes of UTF-8) and the text of text-sizing blocks (OSC 66)\nare stored once per pane. That room used to be freed only when the pane closed, so a program that\nkept drawing new text, such as a clock redrawn with an explicit width, filled it after a few hours.\nNew long clusters then showed as U+FFFD and new blocks were not drawn at all. Text that no row on screen\nor in scrollback holds any more is now freed when room runs low, and after a refusal.\n\nA pane can still run short of room if more distinct long text than it allows is held on screen\nand in scrollback at once. A long grapheme cluster then shows as U+FFFD. A text-sizing block now\nkeeps its size and position and shows U+FFFD as its text, instead of not being drawn at all. Text\nalready drawn as U+FFFD stays that way when room is freed later; a program has to draw it again.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A long session no longer runs out of room for long grapheme clusters or text-sizing block text, so new ones keep drawing."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "`#RGB` keeps its digits as the most significant bits, so `#3a7` is `30/a0/70` rather than `33/aa/77`.\n`rgb:` channels of three or four digits are scaled with rounding, `rgbi:` rejects `inf` and `nan`\ninstead of clamping them, and the color name `debianred` is recognised.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Color values in OSC 4, 10 to 19 and 21 are now read the way the specification describes."
+    },
+    {
+      "advisories": [],
+      "area": "config",
+      "details": "The config file accepts `inf` and huge numbers for this option, and freminal stopped with a panic the\nfirst time it drew a command-block gutter. Such a value now means no command is long enough, so no\nduration labels are shown. A negative value labels every finished command, as zero does.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Setting `command_blocks.duration_threshold_secs` to an infinite or very large value no longer crashes freminal."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "With `?69` (left and right margin mode) set, every `CSI s`, a bare one included, sets the margins:\na bare `CSI s` puts them back to the full width and homes the cursor, and saves nothing. With the\nmode reset a bare `CSI s` still saves the cursor and `CSI s` with parameters does nothing.\n\nSetting the margins now follows xterm's validity rule: a missing, zero or too-large right margin is\nthe last column and the left margin is kept, and a pair whose right margin is not right of its left\nchanges nothing and does not move the cursor. Before, such a pair reset the margins to the full\nwidth and homed the cursor.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "CSI s now follows left and right margin mode as xterm does, and invalid margins no longer reset or move anything."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "`ESC # 8` fills the screen with `E` and moves the cursor home. It now also puts the top, bottom,\nleft and right margins back to the screen edges, makes every line on the screen single width,\nturns origin mode off, and clears bold, faint, italic, underline, blink, reverse video and\nstrikethrough, so text printed afterwards starts from a clean state. Colours are kept.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The screen alignment test (DECALN, ESC # 8) now also resets the margins, line sizes, origin mode and text attributes, as xterm does."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "Any text style or colour works, as in kitty, not only the attributes the VT420 lists. `CSI Ps * x` selects an exact\nrectangle (`2`) or a stream of cells (anything else, the default); a program can read the setting back\nwith `DCS $ q * x ST`. Only the visible screen changes, and the cursor and current colours stay as they\nwere. Previously the sequence was ignored.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "DECCARA, `CSI Pt ; Pl ; Pb ; Pr ; Pm $ r`, now changes the colours and attributes of a rectangle of the screen, and DECSACE, `CSI Ps * x`, selects its extent."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "`CSI ? 3 h` and `CSI ? 3 l` (with `?40` set) already cleared the screen, reset the top and bottom\nmargins and origin mode, and homed the cursor. They now also put the left and right margins back\nto the edges of the new width, turn left and right margin mode off (as the VT510 manual says; xterm\nleaves it on), and make every line on the screen single width, single height. Origin mode is cleared\nonly when the width changes. Restoring `?3` with `XTRESTORE` now clears the screen, homes the\ncursor and resizes only when the saved width differs, as xterm does, instead of acting as a full\ncolumn switch.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Switching between 80 and 132 columns now also turns left and right margin mode off and makes every line single width."
+    },
+    {
+      "advisories": [],
       "area": "terminal",
       "details": "With DECLRMM (`?69`) on and the left and right margins covering the whole width, whether set with\n`CSI 1 ; <width> s` or not set at all, scrolling now moves whole lines, as xterm does. A line\nthat wraps at the bottom of the scroll region stays one logical line, double-width lines move with\ntheir text, sixel and iTerm2 images move with the lines they sit on, and the blank line that\nscrolls in has default attributes. Before, these cases behaved as if the margins were narrow.\n\nWith margins narrower than the screen, a scroll whose region is the whole screen no longer pushes\nlines into the scrollback. Only the cells between the margins move, as in xterm.\n\nInserting or deleting lines (IL, DL) with the cursor on the bottom row of the scroll region now\nclears that row, as xterm does, and removes sixel and iTerm2 images over it. Before, nothing\nhappened.\n\nOn a one-row screen, scrolling up or down and a reverse index now clear the row, and so do an\nindex or an autowrap on the alternate screen or with margins narrower than the screen, or only the\ncells between narrow margins, as xterm does.\n\nWith margins narrower than the screen, a line feed, index, next line or autowrap with the cursor\noutside the margins now moves the cursor without scrolling, and a reverse index with the cursor\noutside the margins only moves it up, as in xterm.\n\nA line that wrapped onto the row below a scrolled, inserted or deleted blank line no longer\ndisappears when the window is resized afterwards: the blank line is kept.\n",
       "issues": [],
@@ -4031,6 +4141,72 @@
       "platforms": [],
       "prs": [],
       "summary": "Pressing Enter on an empty line after a failed command no longer marks the empty prompt as failed in bash and zsh."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "A pane's output pauses while a kitty file transfer (OSC 5113) is partway through a packet, and\nwhile an image request waits for your answer. A program that kept writing during the pause had\nits output stored by freminal without limit, so a fast writer could use a lot of memory. Now\nfreminal stores at most about 1 MiB for the pane and the program waits in its write until the\npause ends. Nothing it wrote is lost.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A program that keeps writing while its pane's output is paused no longer makes freminal's memory grow; it waits until the pane goes on."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "A program in the terminal (or a remote host) could send a symlink whose modification time was far\noutside the range the system can store, and freminal's handling of that pane's output stopped with a\npanic. The time is now clamped or ignored when the system cannot store it, and the symlink is still\ncreated.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A file transfer that sends a symlink with an extreme modification time no longer crashes the pane."
+    },
+    {
+      "advisories": [],
+      "area": "recording",
+      "details": "Older recordings still decode with `sequence_decoder.py`. After a crash the file keeps everything\nup to about the last two seconds and still decodes. If freminal could not keep up with a pane's\noutput, the decoder's `--summary` reports how many events were dropped.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Recordings are compressed, so they take a few times less space on disk."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "OSC 21 names the palette entries `0` to `255`, `foreground`, `background`, `selection_background`,\n`selection_foreground`, `cursor`, `cursor_text` and `visual_bell`, and replies to queries with\n`rgb:rr/gg/bb`. An empty value makes a color dynamic: selected text is drawn in reverse video, the\ncursor takes the color of the text under it, and the text under the cursor takes the cell's\nbackground.\n\n`cursor_text` now recolors the text under a focused, solid block cursor, and `visual_bell` tints the\nvisual-bell flash. Both keep today's look until a program sets them, and a dynamic `visual_bell`\nkeeps the usual flash.\n\nThe color stack works through both kitty's `OSC 30001` and `OSC 30101` and xterm's `CSI Ps # P`,\n`CSI Ps # Q` and `CSI # R`. It holds ten entries, shared by the main and alternate screens of a\npane. The `transparent_background_color1` to `transparent_background_color7` keys are described in\ntheir own entry.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Programs can set, reset and query colors with kitty's OSC 21 and save them on a color stack."
+    },
+    {
+      "advisories": [],
+      "area": "graphics",
+      "details": "Programs such as editor image plugins send kitty graphics as a file path (`t=f`, `t=t`) or a\nshared-memory name (`t=s`) instead of the image itself. These used to be refused by default with\nno sign. Now freminal asks first: a prompt names the tab, the pane and the path, and the pane's\noutput pauses until you answer. **Allow** reads that image, **Allow for this pane** reads it and\nevery later one from the pane until it closes, and **Deny** refuses it and every later one from\nthe pane without asking again. A request left unanswered for 30 seconds is refused. A refused\nimage gets the same reply as an unreadable file, and nothing is read before you allow it. A path\ntoo long to show in full, or one that is not text, is refused without a prompt.\n\n`[security] allow_kitty_file_transfer` now takes `\"ask\"` (the new default), `\"allow\"` or\n`\"deny\"`, and can be changed on the Settings window's Security tab. Existing configs keep their\nmeaning: `true` reads as `\"allow\"` and `false` as `\"deny\"`.\n\nThe first refused image in a pane shows a toast naming that setting. Turn the toast off with\n`[notifications] routing_kitty_file_images = \"disabled\"`. Images sent directly through the\nterminal (`t=d`) are not affected.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Images a program asks the terminal to read from a file or shared memory now show after you allow them, instead of failing silently."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "With `?69` (left and right margin mode) set, `ESC # 3`, `ESC # 4`, `ESC # 5` and `ESC # 6` now\ndo nothing: DEC terminals ignore the double-size controls in this mode, and xterm ignores\n`ESC # 5` too. Setting the mode, and restoring it set with\n`XTRESTORE`, makes every line on the screen single width, single height, including the bottom\nline; the cursor and a pending wrap are not moved. Lines in the scrollback and on the other screen\nkeep their size, and resetting the mode changes no line.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Line-size controls are ignored while left and right margin mode is on, and turning that mode on makes every line on the screen single width."
     },
     {
       "advisories": [],
@@ -4056,6 +4232,17 @@
     },
     {
       "advisories": [],
+      "area": "rendering",
+      "details": "The theme background used to show through it, which made the pane look more opaque and slightly\ntinted.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Below full opacity, a pane whose background was changed by OSC 11 or reverse video now shows that color at the configured opacity."
+    },
+    {
+      "advisories": [],
       "area": "tabs-and-panes",
       "details": "A job that ignores `SIGHUP` (`trap '' HUP`, `disown -h`) and still has the terminal open used to\nkeep a usable terminal after its pane, tab or window closed, and a thread stayed behind waiting\non it. The terminal is now hung up as a real one is when its window closes: the job's reads\nreturn end of file and its writes fail. On macOS, closing a pane also can no longer signal a\nprocess that took over a just-ended child's process id. No error is logged any more when a\nprogram exits while a background job is still writing to its pane. A pane whose program exits\nwhile a background job keeps writing now closes or holds as configured, where before it could\nstay open indefinitely.\n",
       "issues": [],
@@ -4071,13 +4258,35 @@
     {
       "advisories": [],
       "area": "terminal",
-      "details": "The cursor is drawn on the last column once text fills a line, and a cursor position report names that\ncolumn instead of one past it. The next printed character still wraps first, unless something clears\nthe pending wrap the way xterm does.\n\n- Cursor movement, carriage return, line feed, insert and delete, `ECH`, `EL 0`, `ED 0`, `ED 2` and\n  `DECALN` clear a pending wrap (insert and delete leave it while the cursor is outside left and\n  right margins, where they do nothing); tabs, `EL 1`, `EL 2`, `SU` and `SD` leave it in place. `ED 1`\n  leaves it too, except with the cursor on the bottom right cell of the screen, where it clears it\n  as xterm does.\n- Tabs stop at the right margin when left and right margins are set, and a tab from right of the\n  margin moves back to it.\n- Soft reset (`DECSTR`) keeps a pending wrap on the live cursor and saves the home position with no\n  pending wrap.\n- A resize clears a pending wrap and leaves the cursor after the last cell written, as kitty does.\n- Text addressed just right of the right margin prints there and runs to the screen edge before it\n  wraps.\n- Double-width lines wrap at the halved line end, as xterm does, including with margins set.\n- A combining mark, `VS16` or Thai SARA AM that arrives at the start of a wrapped line attaches to\n  the last cell of the line above, also when that line began right of the margin and ran to the screen\n  edge.\n- When a write covers half of a wide character, the other half becomes a space that keeps its own\n  colours and attributes.\n- Restoring a saved cursor brings back a pending wrap even when the margins have changed since the\n  save.\n- Cursor forward stops at the right margin when it starts at or left of it, and at the last column\n  when it starts right of it. Without left and right margins it stops at the halved last column on\n  double-width lines.\n- Switching to the alternate screen with `?1049`, or leaving it with `?1047`, clears a pending wrap,\n  as the screen clear does in xterm; `?47` leaves it alone.\n- With autowrap off, a pending wrap on an inner column writes at the cursor, not at the line end.\n- A carriage return in origin mode goes to the left margin.\n- Without left and right margins, making a line double width or double height moves a cursor that is\n  past half the screen width back onto the line, as xterm does; a pending wrap stays pending. With\n  left and right margins set the line still changes size and the cursor stays where it is (xterm\n  ignores the control there).\n- A resize on the alternate screen settles a pending wrap after the last cell written, as on the\n  primary screen.\n",
+      "details": "The cursor is drawn on the last column once text fills a line, and a cursor position report names that\ncolumn instead of one past it. The next printed character still wraps first, unless something clears\nthe pending wrap the way xterm does.\n\n- Cursor movement, carriage return, line feed, insert and delete, `ECH`, `EL 0`, `ED 0`, `ED 2` and\n  `DECALN` clear a pending wrap (insert and delete leave it while the cursor is outside left and\n  right margins, where they do nothing); tabs, `EL 1`, `EL 2`, `SU` and `SD` leave it in place. `ED 1`\n  leaves it too, except with the cursor on the bottom right cell of the screen, where it clears it\n  as xterm does.\n- Tabs stop at the right margin when left and right margins are set, and a tab from right of the\n  margin moves back to it.\n- Soft reset (`DECSTR`) keeps a pending wrap on the live cursor and saves the home position with no\n  pending wrap.\n- A resize clears a pending wrap and leaves the cursor after the last cell written, as kitty does.\n- Text addressed just right of the right margin prints there and runs to the screen edge before it\n  wraps.\n- Double-width lines wrap at the halved line end, as xterm does, including with margins set.\n- A combining mark, `VS16` or Thai SARA AM that arrives at the start of a wrapped line attaches to\n  the last cell of the line above, also when that line began right of the margin and ran to the screen\n  edge.\n- When a write covers half of a wide character, the other half becomes a space that keeps its own\n  colours and attributes.\n- Restoring a saved cursor brings back a pending wrap even when the margins have changed since the\n  save.\n- Cursor forward stops at the right margin when it starts at or left of it, and at the last column\n  when it starts right of it. Without left and right margins it stops at the halved last column on\n  double-width lines.\n- Switching to the alternate screen with `?1049`, or leaving it with `?1047`, clears a pending wrap,\n  as the screen clear does in xterm; `?47` leaves it alone.\n- With autowrap off, a pending wrap on an inner column writes at the cursor, not at the line end.\n- A carriage return in origin mode goes to the left margin.\n- Without left and right margins, making a line double width or double height moves a cursor that is\n  past half the screen width back onto the line, as xterm does; a pending wrap stays pending. With\n  left and right margins set the control is ignored: the line keeps its size and the cursor stays\n  where it is, as in xterm.\n- A resize on the alternate screen settles a pending wrap after the last cell written, as on the\n  primary screen.\n",
       "issues": [],
       "kind": "fixed",
       "migration": null,
       "platforms": [],
       "prs": [],
       "summary": "The cursor now waits on the last column at the end of a line, and cursor moves, tabs, erases and soft reset treat the pending wrap as xterm does."
+    },
+    {
+      "advisories": [],
+      "area": "notifications",
+      "details": "When a program running in a pane reports through OSC 7501 that it is waiting for you (for\nexample an assistant asking for approval), has finished or has failed, and that pane is not the\nkeyboard-focused pane of a focused window, freminal raises a notification naming the program,\nwhat it said, and the tab and pane. Each pane notifies at most once every 10 seconds. A\nnotification obeys `[notifications] enabled`, which stays `false` by default, and is routed by\nthree new keys: `routing_program_blocked` (default `\"system_when_unfocused\"`),\n`routing_program_done` (default `\"disabled\"`) and `routing_program_error` (default\n`\"system_when_unfocused\"`).\n\nThe new `program_status_attention` key (`\"blocked\"` by default, `\"blocked_or_error\"` or `\"off\"`)\nalso asks the window manager for attention when the window is unfocused or minimised, including a\nwindow on another workspace. It does not depend on `enabled`.\n\nThe tab badge now shows the most urgent status across every pane of the tab instead of only the\nactive pane, and a blocked badge uses a question mark, a shield, a padlock or a hand depending on\nwhat the program is waiting for.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A program that reports it is blocked, done or failed can now notify you, or flag the window, when you are not looking at its pane."
+    },
+    {
+      "advisories": [],
+      "area": "recording",
+      "details": "A recording that was still running when freminal quit could be left without its closing index and\nreported as truncated. Freminal now waits briefly on exit for the recording to be completed.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Quitting freminal while recording now finishes the recording file."
     },
     {
       "advisories": [],
@@ -4092,6 +4301,28 @@
     },
     {
       "advisories": [],
+      "area": "scrollback",
+      "details": "A line feed, wrapping text or `CSI Ps S` (scroll up) at the bottom of a region that starts at the\nfirst row now saves the lines that leave the top, as xterm and kitty do, even when the region\nstops above the last row, for example under a status line. Before, such a region discarded them,\nand scroll up discarded them even for a full-screen region. Regions that start lower, the alternate\nscreen, and regions narrowed by left and right margins still discard them.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Lines scrolled off the top of a scroll region that starts at the first row are now kept in the scrollback."
+    },
+    {
+      "advisories": [],
+      "area": "scrollback",
+      "details": "The view keeps showing the same lines as new output pushes into the history. Once those lines are\ndropped from the scrollback, the view stays at the oldest line still kept. Typing, pasting,\ndropping files onto the pane or scrolling to the end returns to the bottom, as before. So do\nswitching to or from the alternate screen, clearing the scrollback and resetting the terminal.\nMouse reports, focus changes and key releases or lone modifier keys reported to the program do not\nmove the view.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Scrolling back through history now stays put while output arrives, including the prompt redraw a shell does after a resize."
+    },
+    {
+      "advisories": [],
       "area": "terminal",
       "details": "A block taller than one row (OSC 66 with `s` above 1) that does not fit on the current line wraps\nto the next one. When the rows it would land on include a double-width or double-height line, the\nblock is ignored. Before, the wrap still happened first: the cursor moved to the next line, or\nwith left and right margins on the screen scrolled, even though nothing was drawn. Now an ignored\nblock leaves the screen and the cursor as they were.\n",
       "issues": [],
@@ -4103,6 +4334,28 @@
     },
     {
       "advisories": [],
+      "area": "config",
+      "details": "Each entry is `color@opacity`, for example `[\"red@0.5\", \"#00ff00@0.3\"]`; without `@opacity` the\ncolor follows `background_opacity`. At most seven entries are used, a color listed again replaces the earlier entry's opacity in its\nslot, and an entry whose color or opacity is not valid is skipped with a warning. The colors are translucent\nonly while `background_opacity` is below `1`. The option is in the Settings window, previews live\nbefore you apply it, and has a matching home-manager option.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The `[ui] transparent_background_colors` option lists background colors that are drawn at their own opacity."
+    },
+    {
+      "advisories": [],
+      "area": "rendering",
+      "details": "OSC 21 accepts `transparent_background_color1` to `transparent_background_color7`. Setting one to\n`color@alpha` makes every cell whose background is exactly that color use that opacity (from `-1`\nto `1`); a negative, missing or non-numeric alpha follows `background_opacity`. A query answers\n`rgb:rr/gg/bb@x.xxxx`, or nothing when the slot is empty, and a bare key resets the slot to the\nconfigured color. Unlike kitty, `key=` with an empty value clears the slot, which also hides a\nconfigured color.\n\nThe colors take effect only while `background_opacity` is below `1`. A color listed twice multiplies\nits opacities, reverse-video cells stay opaque and faint cells are at half the listed opacity. When\nthe listed color is the default background, the whole pane background uses the listed opacity alone\n(kitty multiplies it by the window opacity). While a background image, or an image placed below the\ntext, is shown in the pane, listed cells are blended over whatever is beneath them instead of\nshowing exactly their opacity. The color stack saves and restores the slots, a full reset clears them and a soft reset\nkeeps them.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Programs can draw chosen background colors at their own opacity with kitty's transparent background color keys."
+    },
+    {
+      "advisories": [],
       "area": "selection",
       "details": "This covers ordinary words, CJK text, emoji, combined characters and text-sizing blocks, in\nscrollback as well as on screen. A fourth quick click clears the line, as in xterm and kitty.\n\nDragging after a double-click with a folded command block in view now extends the selection to\nthe word under the pointer, not to a word on another row. Dragging back past the word or line\nthat was double- or triple-clicked now keeps all of it selected, as in xterm and kitty.\n",
       "issues": [],
@@ -4111,6 +4364,28 @@
       "platforms": [],
       "prs": [],
       "summary": "Triple-clicking on a word wider than one cell now selects the line instead of only clearing the word."
+    },
+    {
+      "advisories": [],
+      "area": "selection",
+      "details": "A triple-click on any row of a line that wrapped across several rows selects all of it, as in\nxterm and kitty, including the parts in scrollback above the view and below it when scrolled\nback, as in kitty. The selection starts at the line's first column, so indentation is kept, and\nends at its last character, so trailing spaces are not selected and the copy has no trailing\nnewline. A triple-click on a line holding only spaces selects nothing, and a line of a single\ncharacter is selected.\n\nA double-click on a one-letter word or a single punctuation character now selects it, as in\nxterm and kitty, instead of selecting nothing.\n\nA double-click on a word that wrapped onto the next row selects the whole word, and dragging\nkeeps the wrapped word or line whole. When part of the word or line is outside the view, the\nrest of the highlight can appear one frame after the click, and a copy made in that frame copies\nonly the part in view. A word does not continue over a wrap where the end of the upper row was\nerased.\n\nCopying a line onto which a text sizing block wrapped no longer inserts spaces for the columns\nthe block left empty at the end of the row above, which the program never wrote.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Triple-click selects the whole line a long line wrapped onto, and double-click selects a word split by the wrap."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "On the main screen, when the scroll region starts at the first row, the newest scrollback lines\nfill the lines that open up at the top. If the scrollback holds fewer lines than requested, the\nrest are blank. Everywhere else, including the alternate screen and while partial left and right\nmargins are set, it scrolls down like `CSI Ps T`.\nThe count is capped at the height of the scroll region, where kitty loses the lines that do not\nfit. The cursor does not move.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Kitty's unscroll sequence, `CSI Ps + T`, scrolls the screen down and restores lines from the scrollback."
     },
     {
       "advisories": [],

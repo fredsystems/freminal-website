@@ -462,6 +462,22 @@
           "values": []
         },
         {
+          "default": "[]",
+          "deprecated": false,
+          "description": "Background colours that are drawn semi-transparent, for interfaces\nthat use more than one background colour (a highlighted line or block\nin an editor, for example). Each entry is a colour with an optional\nopacity, written `color@opacity` as in kitty: `\"red@0.5\"` or\n`\"#00ff00@0.3\"`. Without `@opacity` the colour follows\n`background_opacity`. A cell whose background is exactly one of these\ncolours is drawn with that opacity.\n\nAt most 7 colours are used, filling slots 1 to 7 in order; a colour\nlisted again replaces the earlier entry's opacity in its slot, and\nanything beyond the seventh colour is ignored with a warning. An entry\nthat is not a valid colour, or whose opacity after the `@` is not a\nnumber, is ignored with a warning and the rest still apply. Programs can\nchange each slot at run time with the kitty colour-control sequence.\nThe colours are only translucent while `background_opacity` is below\n`1.0` and the window can show what is behind it. While a background\nimage, or an image placed below the text, is shown in the pane, listed\ncells are blended over whatever is beneath them instead of showing\nexactly their opacity. Default: none.",
+          "home_manager": "programs.freminal.settings.ui.transparent_background_colors",
+          "key": "transparent_background_colors",
+          "settings": [
+            {
+              "group": null,
+              "tab": "UI"
+            }
+          ],
+          "since": "0.13.4",
+          "type": "array of string",
+          "values": []
+        },
+        {
           "default": "true",
           "deprecated": false,
           "description": "Automatically detect plain URLs (http/https/file/ftp/mailto) in\nterminal output and make them clickable, in addition to OSC 8\nhyperlinks. OSC 8 links always take precedence when they overlap\nwith an auto-detected URL. Default: `true`.",
@@ -790,9 +806,9 @@
           ]
         },
         {
-          "default": "false",
+          "default": "\"ask\"",
           "deprecated": false,
-          "description": "Allow applications to make the terminal read local files and shared\nmemory objects via the kitty graphics protocol (`t=f`, `t=t`, `t=s`).\n\nDefault: `false` (such transmissions are refused with the same reply as\nan unreadable file, and nothing is opened, read or deleted).\nWhen `true`, any program writing to the terminal -- including a remote\nhost over `ssh` or untrusted `cat` output -- can make the terminal read\n(and, for `t=t` temporary files and `t=s` shared memory, remove) a path\nof its choosing, and can probe the reply to learn whether it succeeded.\nDirect transmission (`t=d`) is unaffected. On OpenBSD, `t=s` is always\nrefused.",
+          "description": "Whether programs may make the terminal read image files and shared\nmemory objects via the kitty graphics protocol (`t=f`, `t=t`, `t=s`).\n\n- `\"allow\"` -- read them without asking\n- `\"ask\"` -- ask before reading one (default)\n- `\"deny\"` -- refuse every one\n\nA refused image gets the same reply as an unreadable file, and nothing\nis opened, read or deleted. With `\"allow\"`, any program writing to the\nterminal -- including a remote host over `ssh` or untrusted `cat`\noutput -- can make the terminal read (and, for `t=t` temporary files\nand `t=s` shared memory, remove) a path of its choosing, and can probe\nthe reply to learn whether it succeeded. The old values `true` and\n`false` are still accepted and mean `\"allow\"` and `\"deny\"`. Direct\ntransmission (`t=d`) is never affected. On OpenBSD, `t=s` is always\nrefused. This is separate from `kitty_file_transfer` (OSC 5113).",
           "home_manager": "programs.freminal.settings.security.allow_kitty_file_transfer",
           "key": "allow_kitty_file_transfer",
           "settings": [
@@ -802,8 +818,21 @@
             }
           ],
           "since": "0.13.0",
-          "type": "boolean",
-          "values": []
+          "type": "string",
+          "values": [
+            {
+              "description": "Programs may make the terminal read image files and shared-memory\nobjects without asking.",
+              "value": "allow"
+            },
+            {
+              "description": "The terminal asks before reading such an image. You can allow that\nimage, allow every such image from that pane until it closes, or deny,\nwhich also stops further prompts from that pane. Default.",
+              "value": "ask"
+            },
+            {
+              "description": "Every such image is refused.",
+              "value": "deny"
+            }
+          ]
         },
         {
           "default": "\"off\"",
@@ -1569,6 +1598,171 @@
             {
               "description": "Suppressed entirely.",
               "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"toast\"",
+          "deprecated": false,
+          "description": "Routing for the toast shown when images a program sent as files or\nshared memory were blocked in a pane. Default: `\"toast\"`.",
+          "home_manager": "programs.freminal.settings.notifications.routing_kitty_file_images",
+          "key": "routing_kitty_file_images",
+          "settings": [
+            {
+              "group": "Freminal toasts",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.13.4",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast.",
+              "value": "toast"
+            },
+            {
+              "description": "Suppressed entirely.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"system_when_unfocused\"",
+          "deprecated": false,
+          "description": "Routing for the notification shown when a program running in the\nterminal reports that it is blocked waiting for you (for example an\nassistant asking for approval) and you are not looking at its pane,\nmeaning it is not the keyboard-focused pane of a focused window.\nObeys `enabled`. A notification from one pane is shown at most once\nevery 10 seconds. Values: `\"toast\"`, `\"system\"`, `\"both\"`,\n`\"system_when_unfocused\"`, `\"disabled\"`. Default:\n`\"system_when_unfocused\"`.",
+          "home_manager": "programs.freminal.settings.notifications.routing_program_blocked",
+          "key": "routing_program_blocked",
+          "settings": [
+            {
+              "group": "Routing",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.13.4",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast only.",
+              "value": "toast"
+            },
+            {
+              "description": "Desktop notification only.",
+              "value": "system"
+            },
+            {
+              "description": "Both an in-app toast and a desktop notification.",
+              "value": "both"
+            },
+            {
+              "description": "Desktop notification when freminal is unfocused; an in-app toast when\nit is focused.  Default for command-finished events.",
+              "value": "system_when_unfocused"
+            },
+            {
+              "description": "Suppressed entirely: no in-app toast, no desktop notification.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"disabled\"",
+          "deprecated": false,
+          "description": "Routing for the notification shown when a program running in the\nterminal reports that it is done and you are not looking at its pane,\nmeaning it is not the keyboard-focused pane of a focused window.\nObeys `enabled`. A notification from one pane is shown at most once\nevery 10 seconds. Values: `\"toast\"`, `\"system\"`, `\"both\"`,\n`\"system_when_unfocused\"`, `\"disabled\"`. Default: `\"disabled\"`.",
+          "home_manager": "programs.freminal.settings.notifications.routing_program_done",
+          "key": "routing_program_done",
+          "settings": [
+            {
+              "group": "Routing",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.13.4",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast only.",
+              "value": "toast"
+            },
+            {
+              "description": "Desktop notification only.",
+              "value": "system"
+            },
+            {
+              "description": "Both an in-app toast and a desktop notification.",
+              "value": "both"
+            },
+            {
+              "description": "Desktop notification when freminal is unfocused; an in-app toast when\nit is focused.  Default for command-finished events.",
+              "value": "system_when_unfocused"
+            },
+            {
+              "description": "Suppressed entirely: no in-app toast, no desktop notification.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"system_when_unfocused\"",
+          "deprecated": false,
+          "description": "Routing for the notification shown when a program running in the\nterminal reports that it failed and you are not looking at its pane,\nmeaning it is not the keyboard-focused pane of a focused window.\nObeys `enabled`. A notification from one pane is shown at most once\nevery 10 seconds. Values: `\"toast\"`, `\"system\"`, `\"both\"`,\n`\"system_when_unfocused\"`, `\"disabled\"`. Default:\n`\"system_when_unfocused\"`.",
+          "home_manager": "programs.freminal.settings.notifications.routing_program_error",
+          "key": "routing_program_error",
+          "settings": [
+            {
+              "group": "Routing",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.13.4",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast only.",
+              "value": "toast"
+            },
+            {
+              "description": "Desktop notification only.",
+              "value": "system"
+            },
+            {
+              "description": "Both an in-app toast and a desktop notification.",
+              "value": "both"
+            },
+            {
+              "description": "Desktop notification when freminal is unfocused; an in-app toast when\nit is focused.  Default for command-finished events.",
+              "value": "system_when_unfocused"
+            },
+            {
+              "description": "Suppressed entirely: no in-app toast, no desktop notification.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"blocked\"",
+          "deprecated": false,
+          "description": "Ask the window manager for attention (a taskbar flash or an urgent\nworkspace marker) when a program running in the terminal reports that\nit is blocked (or, with `blocked_or_error`, failed) while you are not\nlooking at its pane and the window is unfocused or minimised. At most\nonce every 10 seconds per pane, shared with that pane's notifications.\nDoes not depend on `enabled`. Values: `\"blocked\"`, `\"blocked_or_error\"`,\n`\"off\"`. Default: `\"blocked\"`.",
+          "home_manager": "programs.freminal.settings.notifications.program_status_attention",
+          "key": "program_status_attention",
+          "settings": [
+            {
+              "group": "Routing",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.13.4",
+          "type": "string",
+          "values": [
+            {
+              "description": "Ask for attention only when a program reports it is blocked waiting\nfor you.",
+              "value": "blocked"
+            },
+            {
+              "description": "Ask for attention when a program reports it is blocked, and also when\nit reports that it failed.",
+              "value": "blocked_or_error"
+            },
+            {
+              "description": "Never ask the window manager for attention for program status.",
+              "value": "off"
             }
           ]
         },
