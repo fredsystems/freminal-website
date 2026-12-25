@@ -4012,6 +4012,17 @@
   "unreleased": [
     {
       "advisories": [],
+      "area": "terminal",
+      "details": "The reset was ignored before, so the wheel always sent arrow keys there. The mode is on by\ndefault, so nothing changes for programs that never set it, and a mode query now reports it as\nset.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "CSI ? 1007 l now turns off mouse-wheel-to-arrow-key translation on the alternate screen."
+    },
+    {
+      "advisories": [],
       "area": "notifications",
       "details": "Freminal now withdraws its request for attention every time the window gains focus. X11 keeps the\nurgency hint until the program clears it, so it used to stay set after a bell or a permission\nprompt in an unfocused window had been seen.\n",
       "issues": [],
@@ -4042,6 +4053,28 @@
       "platforms": [],
       "prs": [],
       "summary": "With shell integration on, bash is the same kind of shell and reads the same startup files as with it off, including /etc/profile."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": null,
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A tab with an unseen bell now keeps its normal colours and text, and is marked by its bell icon and a thin warm underline."
+    },
+    {
+      "advisories": [],
+      "area": "shell-integration",
+      "details": "It works in bash, zsh and fish with freminal's shell integration, for a plain left click with no modifier keys,\nand moves the cursor one character at a time like the arrow keys, but without triggering arrow-key bindings\nsuch as accepting an autosuggestion. A click is ignored while a program reports the mouse, on the\nalternate screen, while you are scrolled back, and right after the window gains focus. Other shells get it only\nif they ask for it through OSC 133 (`cl=` or `click_events=`); fish 4.1 and later place their own cursor when\nclicked. Turn it off with `click_to_move_cursor = false` under `[shell_integration]`, or in the Settings window.\nUnlike kitty, freminal does not mute the terminal bell after a click, and a click between the input and a right-hand\nprompt can move the cursor to the end of the input.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Clicking on the line you are typing at the shell prompt now moves the cursor to where you clicked."
     },
     {
       "advisories": [],
@@ -4079,6 +4112,17 @@
     {
       "advisories": [],
       "area": "terminal",
+      "details": "`CSI 3 CAN 1 m` no longer sets a colour: the sequence is cancelled and the text after the cancel\nbyte is printed, as in xterm. No error character is drawn for SUB.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A control sequence interrupted by CAN or SUB is now discarded instead of being applied."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
       "details": "With `?69` (left and right margin mode) set, every `CSI s`, a bare one included, sets the margins:\na bare `CSI s` puts them back to the full width and homes the cursor, and saves nothing. With the\nmode reset a bare `CSI s` still saves the cursor and `CSI s` with parameters does nothing.\n\nSetting the margins now follows xterm's validity rule: a missing, zero or too-large right margin is\nthe last column and the left margin is kept, and a pair whose right margin is not right of its left\nchanges nothing and does not move the cursor. Before, such a pair reset the margins to the full\nwidth and homed the cursor.\n",
       "issues": [],
       "kind": "fixed",
@@ -4086,6 +4130,17 @@
       "platforms": [],
       "prs": [],
       "summary": "CSI s now follows left and right margin mode as xterm does, and invalid margins no longer reset or move anything."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Cursor up and down (CUU, CUD, CNL, CPL) now stop at the scroll region's margins when the cursor is inside it, as in xterm."
     },
     {
       "advisories": [],
@@ -4130,6 +4185,50 @@
       "platforms": [],
       "prs": [],
       "summary": "With left and right margins on, scrolling is confined to columns only when the margins are narrower than the screen."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A cursor style request with a value above 6 (`CSI Ps SP q`) is now ignored instead of switching to a blinking block."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "`CSI 5 r`, `CSI 5;0 r` and `CSI 5;999 r` set the region from line 5 to the last line, as in xterm,\ninstead of resetting to the full screen. A region whose bottom is not below its top is ignored and\nleaves the margins and the cursor where they were. Numbers too long to hold no longer drop the\nsequence, and parameters after the second are ignored, as in xterm.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Setting a scrolling region with no bottom, a zero bottom or a bottom past the screen now runs it down to the last line."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "`CSI c` now answers `CSI ? 65 ; 1 ; 4 ; 17 ; 18 ; 22 c`, dropping the printer port (2) and selective\nerase (6) features freminal does not implement. `CSI > Ps c` is answered only for `Ps` 0 or\nomitted, as xterm does, and now also when parameters follow it (`CSI > 0 ; 1 c`).\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The primary device attributes reply no longer claims a printer port or selective erase, and a secondary request with a non-zero parameter is not answered."
+    },
+    {
+      "advisories": [],
+      "area": "selection",
+      "details": "A double-click word is now a run of Unicode letters and numbers plus the characters of\n`[selection] word_characters` (default `@-./_~?&=%+#`, kitty's default), so `/usr/local/bin`\nand `https://example.com/a?b=1` select whole: a `:` followed by `//` stays in the word.\nSymbols, punctuation, box-drawing characters and emoji outside the set now end a word, where\nbefore every non-ASCII character counted as part of one.\n\n`[selection] word_characters_forward`, empty by default, replaces `word_characters` for the\npart of the word to the right of the clicked character and on the lines below it. Both keys\nare in the Settings window. To get close to the old behavior, set `word_characters = \"_\"`.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Double-clicking selects a whole path or URL, as kitty does, and the characters that count as part of a word are configurable."
     },
     {
       "advisories": [],
@@ -4178,6 +4277,17 @@
     {
       "advisories": [],
       "area": "terminal",
+      "details": "`CSI ? 1015 $ p` used to answer \"not recognised\"; it now answers \"permanently reset\", since freminal\nnever implements the urxvt mouse encoding (use `?1006`). Neither it, DECLL (`CSI Ps q`) nor DECSMBV\n(`CSI Ps SP u`) is logged as an unhandled sequence any more.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Mouse mode `?1015` now answers a mode query as permanently reset, and `CSI Ps q` and `CSI Ps SP u` are ignored quietly."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
       "details": "OSC 21 names the palette entries `0` to `255`, `foreground`, `background`, `selection_background`,\n`selection_foreground`, `cursor`, `cursor_text` and `visual_bell`, and replies to queries with\n`rgb:rr/gg/bb`. An empty value makes a color dynamic: selected text is drawn in reverse video, the\ncursor takes the color of the text under it, and the text under the cursor takes the cell's\nbackground.\n\n`cursor_text` now recolors the text under a focused, solid block cursor, and `visual_bell` tints the\nvisual-bell flash. Both keep today's look until a program sets them, and a dynamic `visual_bell`\nkeeps the usual flash.\n\nThe color stack works through both kitty's `OSC 30001` and `OSC 30101` and xterm's `CSI Ps # P`,\n`CSI Ps # Q` and `CSI # R`. It holds ten entries, shared by the main and alternate screens of a\npane. The `transparent_background_color1` to `transparent_background_color7` keys are described in\ntheir own entry.\n",
       "issues": [],
       "kind": "added",
@@ -4210,6 +4320,28 @@
     },
     {
       "advisories": [],
+      "area": "ui",
+      "details": "Idle tabs have no outline, a tab under the pointer gets a soft fill, and the active tab is a filled\npill. The `retro` style keeps its square tabs and shows a close button on every tab.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Under the `modern` style, the tab bar uses pill-shaped tabs, is shorter, and shows the close button only on the active and hovered tab."
+    },
+    {
+      "advisories": [],
+      "area": "notifications",
+      "details": "A notification service chooses the name and text of its errors, and could repeat a notification's\ntitle or body in them. The log now gives the error's kind, a standard D-Bus error name when the\nerror has one (any other name is logged as `unlisted error name`), and the length of the service's\ndescription instead of its text. On macOS, the notification libraries' own trace and debug\nrecords, which hold whole notifications, are no longer logged, even with `--show-all-debug` or\n`RUST_LOG=trace`.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A failed desktop notification is logged by the kind of error, without the notification service's own error text."
+    },
+    {
+      "advisories": [],
       "area": "shell-integration",
       "details": "In a pane where freminal's own shell integration is not running, the OSC 133 markers other tools send now\nbuild command blocks, with exit codes and the input-mode reset when a command ends. Once freminal's own\nscripts send a marker in a pane, other tools' markers are ignored there, so blocks are never doubled.\nScripts that tag markers with `freminal=1;fid=` keep working for now; use `aid=freminal-<pid>` instead.\nThe `err=` option on a command-finished marker follows the semantic-prompts proposal: any non-empty value\nmarks the command as failed, even `err=0`.\nWorking-directory reports from kitty's shell integration (`kitty-shell-cwd://`) are also understood.\n",
       "issues": [],
@@ -4218,6 +4350,17 @@
       "platforms": [],
       "prs": [],
       "summary": "Command blocks now work with prompt markers from fish, kitty, Starship and other OSC 133 integrations."
+    },
+    {
+      "advisories": [],
+      "area": "notifications",
+      "details": "OSC 777 is rxvt-unicode's extension command. Only `OSC 777 ; notify ; title ; body` is a desktop\nnotification; any other extension name is now ignored instead of being shown as the body of an\nuntitled notification.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "An OSC 777 sequence that is not a `notify` request no longer shows a notification."
     },
     {
       "advisories": [],
@@ -4232,6 +4375,17 @@
     },
     {
       "advisories": [],
+      "area": "terminal",
+      "details": "Programs that read the reply up to BEL, such as the OSC 4, 10 to 19, 21, 22, 52, 99 and 7501\nqueries, no longer wait for a string terminator that never comes. A query that ends with the\nstring terminator is still answered with one.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A reply to an OSC query now ends with BEL when the query did, as xterm does."
+    },
+    {
+      "advisories": [],
       "area": "rendering",
       "details": "The theme background used to show through it, which made the pane look more opaque and slightly\ntinted.\n",
       "issues": [],
@@ -4240,6 +4394,17 @@
       "platforms": [],
       "prs": [],
       "summary": "Below full opacity, a pane whose background was changed by OSC 11 or reverse video now shows that color at the configured opacity."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "`CSI 99999999999 A` (and the same for `B`, `C`, `D`, `E`, `F`, `G`, `H`, `f`, `d` and `` ` ``) now\nsaturates the count at 65535, as in xterm, instead of leaving the cursor where it was. The cursor\nthen moves as far as the usual rules allow: to the edge of the screen or, inside the scroll region,\nits margin, or with a reverse-wrap mode wherever 65535 steps land. A repeat count for `CSI Ps b` is\ncapped the same way.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Cursor movement counts too large for an integer are now capped at 65535 instead of ignoring the whole sequence."
     },
     {
       "advisories": [],
@@ -4324,6 +4489,61 @@
     {
       "advisories": [],
       "area": "terminal",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "SGR 0 no longer ends a hyperlink; only OSC 8 with an empty URI does, as in other terminals."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "Concealed text keeps its background but draws no characters and no underline or strikethrough, and\nselecting it still copies the text. The terminfo entry now declares `invis`, and `sgr` sets conceal.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Concealed text (SGR 8) is now hidden, and SGR 28 shows it again."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "`CSI 53 m` draws an overline and `CSI 55 m` clears it. `CSI 51 m` frames text, `CSI 52 m` circles\neach character and `CSI 54 m` clears either. `CSI 60 m` to `CSI 63 m` draw the ideogram underline,\ndouble underline, overline and double overline, `CSI 64 m` puts a dot above each character, and\n`CSI 65 m` clears them. `CSI 73 m` and `CSI 74 m` draw half-size superscript and subscript text\n(both together centre it), and `CSI 75 m` clears both. All of them use the text color.\n\n`DECRQSS` now reports these attributes and slow and rapid blink, and the terminfo entry declares\n`Smol` (overline), which tmux uses.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Overline, frame, circle, ideogram lines, stress marks, superscript and subscript text attributes are now drawn."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "The string ends at `ESC \\`, at the 8-bit string terminator while 8-bit controls are on, at a\nbare ESC, or at CAN or SUB. The 8-bit introducers `0x98` and `0x9E` do the same while 8-bit\ncontrols are on.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Start-of-string and privacy-message strings (`ESC X`, `ESC ^`) are now consumed and ignored instead of printing their text."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "Right-click a tab and choose **Add Tab to New Group**, then name and colour the group by\nright-clicking its chip. Click the chip to collapse or expand the group. Drag a tab into or out of\na group, or drag the chip to move the whole group. The group colours follow your theme.\n\nSaved layouts keep each window's groups. Three new key actions, `add_tab_to_new_group`,\n`remove_tab_from_group` and `toggle_tab_group_collapsed`, have no default chord; bind them under\n`[keybindings]`.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Tabs can be collected into named, coloured groups that collapse to a single chip in the tab bar."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
       "details": "A block taller than one row (OSC 66 with `s` above 1) that does not fit on the current line wraps\nto the next one. When the rows it would land on include a double-width or double-height line, the\nblock is ignored. Before, the wrap still happened first: the cursor moved to the next line, or\nwith left and right margins on the screen scrolled, even though nothing was drawn. Now an ignored\nblock leaves the screen and the cursor as they were.\n",
       "issues": [],
       "kind": "fixed",
@@ -4331,6 +4551,17 @@
       "platforms": [],
       "prs": [],
       "summary": "A scaled text-sizing block that is ignored because it would cover a double-width or double-height line no longer moves the cursor first."
+    },
+    {
+      "advisories": [],
+      "area": "scrollback",
+      "details": "When a scroll down, a reverse index, an insert or delete of lines, or a scroll inside a scroll region\nsplits a multi-line character (OSC 66) whose top rows are already in the scrollback, the character is\nnow erased on every row, as it is when it is entirely on the screen. Erase and character-editing\ncontrols still clear only its rows on the screen.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A large text-sizing character cut in two by a scroll no longer leaves its top rows behind in the scrollback."
     },
     {
       "advisories": [],

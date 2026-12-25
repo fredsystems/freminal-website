@@ -1103,6 +1103,22 @@
           "since": "0.13.2",
           "type": "boolean",
           "values": []
+        },
+        {
+          "default": "true",
+          "deprecated": false,
+          "description": "When `true`, clicking in a shell prompt's input line moves the shell's\ncursor to the clicked spot.  This works for prompts whose shell asks for\nit through OSC 133: the `cl=` option on the prompt marker (sent by\nfreminal's bash and zsh integration, and by other shells) or kitty's\n`click_events=` (sent by fish 4.1 and later).  It takes a plain left\nclick with no modifier keys, while the running program has mouse\nreporting off.\n\nDefault: `true`.  Takes effect immediately, including in open panes.",
+          "home_manager": "programs.freminal.settings.shell_integration.click_to_move_cursor",
+          "key": "click_to_move_cursor",
+          "settings": [
+            {
+              "group": "Shell Integration",
+              "tab": "Shell Integration"
+            }
+          ],
+          "since": "0.13.4",
+          "type": "boolean",
+          "values": []
         }
       ]
     },
@@ -1930,6 +1946,38 @@
           ],
           "since": "0.13.2",
           "type": "boolean",
+          "values": []
+        },
+        {
+          "default": "\"@-./_~?&=%+#\"",
+          "deprecated": false,
+          "description": "The characters a double-click counts as part of a word, besides\nletters and numbers.\n\nA double-click selects the run of word characters around the clicked\none. Every Unicode letter and number is always a word character; the\ncharacters in this setting are too. A `:` that is directly followed by\n`//` also stays in the word, so a URL such as `https://example.com/a`\nis selected whole. A backslash or a double quote must be escaped in\nthe TOML string. At most 256 distinct characters are used; control\ncharacters and repeats are ignored.\n\nThe part of the word to the right of the clicked character, and the\nlines below it, use `word_characters_forward` instead when that is not\nempty. Default: `\"@-./_~?&=%+#\"`.",
+          "home_manager": "programs.freminal.settings.selection.word_characters",
+          "key": "word_characters",
+          "settings": [
+            {
+              "group": null,
+              "tab": "UI"
+            }
+          ],
+          "since": "0.13.4",
+          "type": "string",
+          "values": []
+        },
+        {
+          "default": "\"\"",
+          "deprecated": false,
+          "description": "The characters that count as part of a word to the right of the\nclicked character and on the lines below it.\n\nWhen not empty, this replaces `word_characters` for that part of the\nword (it does not add to it); letters and numbers always count. Empty\nmeans `word_characters` applies in both directions. At most 256\ndistinct characters are used. Default: `\"\"`.",
+          "home_manager": "programs.freminal.settings.selection.word_characters_forward",
+          "key": "word_characters_forward",
+          "settings": [
+            {
+              "group": null,
+              "tab": "UI"
+            }
+          ],
+          "since": "0.13.4",
+          "type": "string",
           "values": []
         }
       ]

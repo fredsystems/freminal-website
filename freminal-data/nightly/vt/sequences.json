@@ -54,7 +54,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "While set, a received line feed also returns the cursor to the left margin, and the Enter key sends\nCR LF instead of a bare CR.\n",
     "example": null,
     "family": "ansi-mode",
     "gap": null,
@@ -143,7 +143,7 @@
     "example": null,
     "family": "apc",
     "gap": {
-      "importance": "low",
+      "importance": "not-planned",
       "planned": null
     },
     "id": "apc-other",
@@ -159,7 +159,7 @@
       }
     ],
     "status": "stub",
-    "summary": "Logs and ignores any APC command other than kitty graphics.",
+    "summary": "Logs and ignores any APC command other than kitty graphics; freminal deliberately implements no other.",
     "syntax": "APC Pt ST"
   },
   {
@@ -616,7 +616,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Delegated to the APC parser, which dispatches `_G...` to\nthe kitty graphics protocol handler; other APC commands, including kitty's\n`@kitty-...` kitten transport, are consumed silently. The 8-bit form\n(`0x9F`) acts only when S8C1T is active, in ANSI mode, and at a UTF-8\ncharacter boundary.",
+    "description": "Delegated to the APC parser, which dispatches `_G...` to\nthe kitty graphics protocol handler. Any other APC command is ignored, and only its\nlength is logged. (Kitty's `@kitty-...` kitten transport is a DCS, not an APC; see\n[kitty kitten transport](/docs/vt/dcs-kitty-kitten/).) The 8-bit form\n(`0x9F`) acts only when S8C1T is active, in ANSI mode, and at a UTF-8\ncharacter boundary.",
     "example": null,
     "family": "c1",
     "gap": null,
@@ -868,11 +868,37 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Bytes `0x80`-`0x83`, `0x86`, `0x87`, `0x89`-`0x8C`, `0x91`-`0x95` and `0x99` are\nrecognised as C1 controls only while S8C1T is active, in ANSI mode, and at a UTF-8 character\nboundary. They then have no effect: they are not turned into cells and not otherwise acted on.\nWithout S8C1T they are not recognised as controls.",
     "example": null,
     "family": "c1",
     "gap": {
-      "importance": "low",
+      "importance": "not-planned",
+      "planned": null
+    },
+    "id": "c1-other",
+    "mnemonic": null,
+    "name": "Unassigned C1 (8-bit)",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": null,
+        "section": "5.3",
+        "source": "ecma-48"
+      }
+    ],
+    "status": "stub",
+    "summary": "8-bit C1 control bytes that freminal gives no function are consumed and ignored.",
+    "syntax": "0x80-0x83, 0x86, 0x87, 0x89-0x8C, 0x91-0x95, 0x99"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "The string that follows is never printed. It ends at `ESC \\`, at the\n8-bit ST (`0x9C`) while S8C1T is active, at a bare ESC (which starts a new\nescape sequence), or at CAN or SUB (which cancel it). BEL does not end it, and a BEL inside the string is discarded, where xterm rings the bell. The\n8-bit form (`0x9E`) acts only when S8C1T is active, in ANSI mode, and at a UTF-8\ncharacter boundary.",
+    "example": null,
+    "family": "c1",
+    "gap": {
+      "importance": "not-planned",
       "planned": null
     },
     "id": "c1-pm",
@@ -893,8 +919,8 @@
         "source": "xterm-ctlseqs"
       }
     ],
-    "status": "missing",
-    "summary": "Is not recognised.",
+    "status": "stub",
+    "summary": "Consumed and ignored: the string is read up to ST and discarded.",
     "syntax": "ESC ^ (0x9E)"
   },
   {
@@ -929,11 +955,11 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "The string that follows is never printed. It ends at `ESC \\`, at the\n8-bit ST (`0x9C`) while S8C1T is active, at a bare ESC (which starts a new\nescape sequence), or at CAN or SUB (which cancel it). BEL does not end it, and a BEL inside the string is discarded, where xterm rings the bell. The\n8-bit form (`0x98`) acts only when S8C1T is active, in ANSI mode, and at a UTF-8\ncharacter boundary.",
     "example": null,
     "family": "c1",
     "gap": {
-      "importance": "low",
+      "importance": "not-planned",
       "planned": null
     },
     "id": "c1-sos",
@@ -954,8 +980,8 @@
         "source": "xterm-ctlseqs"
       }
     ],
-    "status": "missing",
-    "summary": "Is not recognised.",
+    "status": "stub",
+    "summary": "Consumed and ignored: the string is read up to ST and discarded.",
     "syntax": "ESC X (0x98)"
   },
   {
@@ -1109,7 +1135,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "With DECOM and DECLRMM both set, column Ps is relative to the left margin\nand is clamped to the right margin.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
+    "description": "With DECOM and DECLRMM both set, column Ps is relative to the left margin\nand is clamped to the right margin.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\nA count above 65535 saturates at 65535, as in xterm, instead of the sequence being ignored. The column is then clamped as above: to the last column, or under DECOM with DECLRMM to the right margin.\n",
     "example": "printf \"\\e[10G\"",
     "family": "csi",
     "gap": null,
@@ -1167,7 +1193,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. It moves down like CUD, then goes to the left margin like CR.\n",
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. It moves down like CUD, then goes to the left margin like CR.\nIt stops where CUD does: at the bottom margin when the cursor starts inside the scroll region or\nabove it, and at the last row when it starts below the region.\nA count above 65535 is treated as 65535, as in xterm, so an oversized count still moves the cursor as far as it can go (the edge of the screen or, inside the scroll region, its margin) rather than being ignored.\n",
     "example": "printf \"\\e[2E\"",
     "family": "csi",
     "gap": null,
@@ -1196,7 +1222,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. It moves up like CUU, then goes to the left margin like CR.\n",
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. It moves up like CUU, then goes to the left margin like CR.\nIt stops where CUU does: at the top margin when the cursor starts inside the scroll region or\nbelow it, and at the first row when it starts above the region.\nA count above 65535 is treated as 65535, as in xterm, so an oversized count still moves the cursor as far as it can go (the edge of the screen or, inside the scroll region, its margin) rather than being ignored.\n",
     "example": "printf \"\\e[2F\"",
     "family": "csi",
     "gap": null,
@@ -1225,7 +1251,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Without a reverse-wrap mode the cursor stops at the left margin and stays on\nits row. With `?45` or `?1045` set (each also needs DECAWM on) it wraps to\nthe row above at the left margin instead of stopping. The margins are the\nDECLRMM margins when set, or the full screen width otherwise.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
+    "description": "Without a reverse-wrap mode the cursor stops at the left margin and stays on\nits row. With `?45` or `?1045` set (each also needs DECAWM on) it wraps to\nthe row above at the left margin instead of stopping. The margins are the\nDECLRMM margins when set, or the full screen width otherwise.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\nA count above 65535 saturates at 65535, as in xterm, instead of the sequence being ignored. The move then follows the rules above: it stops at the left margin, or with a reverse-wrap mode keeps wrapping through the region for all 65535 steps, so it lands where that many steps do.\n",
     "example": "printf \"\\e[5D\"",
     "family": "csi",
     "gap": null,
@@ -1254,7 +1280,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\nA cursor inside the scroll region stops at its bottom margin, so `CSI 20 B` from row 7 of a region\nspanning rows 5 to 10 ends on row 10. A cursor below the region stops at the last row, and one above\nit stops at the bottom margin, as xterm's `CursorDown` does. DECOM does not matter, only where the\ncursor is.\nA count above 65535 is treated as 65535, as in xterm, so an oversized count still moves the cursor as far as it can go (the edge of the screen or, inside the scroll region, its margin) rather than being ignored.\n",
     "example": "printf \"\\e[5B\"",
     "family": "csi",
     "gap": null,
@@ -1283,7 +1309,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. From a pending wrap at a right margin the move starts on the margin column and stops there.\nWith left and right margins set the move stops at the right margin, unless the cursor is already\nright of it, when it runs to the last column. Without left and right margins, on a double-width\nline it stops at the halved last column.\n",
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. From a pending wrap at a right margin the move starts on the margin column and stops there.\nWith left and right margins set the move stops at the right margin, unless the cursor is already\nright of it, when it runs to the last column. Without left and right margins, on a double-width\nline it stops at the halved last column.\nA count above 65535 saturates at 65535, as in xterm, instead of the sequence being ignored. The move then follows the rules above, stopping at the right margin or the last column.\n",
     "example": "printf \"\\e[5C\"",
     "family": "csi",
     "gap": null,
@@ -1312,7 +1338,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "With DECOM set, row Pl is relative to the top margin; with DECLRMM also on,\ncolumn Pc is relative to the left margin and clamped to the right margin.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. A column just right of a right margin is right of it, so text printed there runs to the\nscreen edge before it wraps. The column is not halved on a double-width line: a column past the\nhalved line end holds the cursor, and text printed there is dropped.\n",
+    "description": "With DECOM set, row Pl is relative to the top margin; with DECLRMM also on,\ncolumn Pc is relative to the left margin and clamped to the right margin.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. A column just right of a right margin is right of it, so text printed there runs to the\nscreen edge before it wraps. The column is not halved on a double-width line: a column past the\nhalved line end holds the cursor, and text printed there is dropped.\nA count above 65535 saturates at 65535, as in xterm, instead of the sequence being ignored. The position is then clamped as above: to the last row and column, or under DECOM to the scroll region and, with DECLRMM, the margins.\n",
     "example": "printf \"\\e[5;10H\"",
     "family": "csi",
     "gap": null,
@@ -1341,7 +1367,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\nA cursor inside the scroll region stops at its top margin, so `CSI 20 A` from row 8 of a region\nspanning rows 5 to 10 ends on row 5. A cursor above the region stops at the first row, and one below\nit stops at the top margin, as xterm's `CursorUp` does. DECOM does not matter, only where the cursor\nis.\nA count above 65535 is treated as 65535, as in xterm, so an oversized count still moves the cursor as far as it can go (the edge of the screen or, inside the scroll region, its margin) rather than being ignored.\n",
     "example": "printf \"\\e[5A\"",
     "family": "csi",
     "gap": null,
@@ -1370,7 +1396,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "A bare `CSI c` or `CSI 0 c` requests the report; any other parameter is\nignored. The reply identifies the terminal and the feature set it claims.\n",
+    "description": "A bare `CSI c` or `CSI 0 c` requests the report; any other parameter is\nignored. The reply is `CSI ? 65 ; 1 ; 4 ; 17 ; 18 ; 22 c`: a VT500-level\nterminal (65) that claims these features:\n\n- 1: 132 columns\n- 4: sixel graphics\n- 17: terminal state interrogation, backed today by DECRQSS and DECRQM. DECRQPSR (`CSI Ps $ w`,\n  which reports the cursor information, DECCIR, and the tab stops, DECTABSR) and DECRQTSR\n  (`CSI Ps $ u`) are not implemented yet and are planned\n- 18: windowing capability, the DEC windowing extension that adds left and right margins (DECLRMM\n  and DECSLRM)\n- 22: ANSI color\n\nIt does not claim a printer port (2) or selective erase (6), which freminal does not\nimplement. In VT52 mode `ESC Z` answers `ESC / Z` instead.\n",
     "example": null,
     "family": "csi",
     "gap": null,
@@ -1399,7 +1425,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "A request whose first parameter is 0 or omitted is answered with `CSI > 65 ; 0 ; 0 c` (VT525-level,\nfirmware version 0, ROM cartridge 0), whatever parameters follow: `CSI > c`, `CSI > 0 c`,\n`CSI > 0 ; 1 c` and `CSI > ; 5 c` all get it. A request whose first parameter is anything else,\nsuch as `CSI > 1 ; 0 c`, gets no reply, as in xterm.\n",
     "example": null,
     "family": "csi",
     "gap": null,
@@ -1424,32 +1450,6 @@
     "status": "done",
     "summary": "Reports the terminal's emulated model and firmware version.",
     "syntax": "CSI > Ps c"
-  },
-  {
-    "codes": null,
-    "concepts": [],
-    "description": null,
-    "example": null,
-    "family": "csi",
-    "gap": {
-      "importance": "low",
-      "planned": null
-    },
-    "id": "csi-da2-sp-intermediate",
-    "mnemonic": null,
-    "name": "Unassigned (private-marker and SP-intermediate combination)",
-    "number": null,
-    "references": [
-      {
-        "anchor": null,
-        "page": null,
-        "section": "5.4",
-        "source": "ecma-48"
-      }
-    ],
-    "status": "missing",
-    "summary": "Not recognised; freminal's CSI dispatch table has no route for the private-marker-plus-SP-intermediate combination, so the sequence is logged and dropped.",
-    "syntax": "CSI > SP c"
   },
   {
     "codes": null,
@@ -1582,7 +1582,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "`Pt`, `Pl`, `Pb` and `Pr` are the top row, left column, bottom row and right column, counted from 1;\na missing value or 0 means the default (the first row and column, the last row and column). Values\npast the screen are clamped to it. While origin mode (DECOM) is on, rows and columns count from the\ntop-left corner of the scroll region and are clamped to the scroll margins and, with DECLRMM, to the\nleft and right margins. A rectangle whose top is below its bottom, or whose left is right of its\nright, changes nothing.\n\n`Pm` is any list of SGR codes, applied in order, so colours, underline styles and the colon forms\n(`38:2::r:g:b`) work, not only the attributes the VT510 lists (bold, underline, blink, inverse and\ntheir resets). With no attribute, and for `CSI $ r` alone, the attribute is SGR 0, which resets every\nattribute and colour in the area but keeps an OSC 8 hyperlink. SGR 8 and 28 have no effect, as in\n`CSI m`.\n\nDECSACE (`CSI Ps * x`) chooses the extent. In rectangle mode every cell of the rectangle\nchanges, blank cells included, so a background colour is visible across the whole rectangle. In\nstream mode (the default) the area runs from the left column on the first row to the right column on\nthe last row, wrapping at the screen edge; columns on a row past the last cell written stay\nunchanged, while written blanks (such as an erase with a background colour leaves) change. Only the visible screen is changed, never the scrollback. A wide character, or a row of a\ntext-sizing block, changes when its first (leftmost) cell is inside the area.\n\nThe cursor, the current rendition and the text are unchanged. At most 256 parameter values are read;\nlater ones are dropped and the rest are still applied.\n\nDifferences from xterm: xterm accepts only SGR 0, 1, 4, 5, 7, 8 and their resets, and its SGR 0\nclears only those, leaving colours. With no attribute, and for `CSI $ r` alone, xterm changes no\nattribute (it only marks cells not yet drawn as drawn when the extent is a rectangle), where\nfreminal applies SGR 0, as the VT510 and kitty do. xterm's SGR 8 and 28 conceal and reveal text;\nthey have no effect here, as for `CSI m`. A default corner under origin mode is the corner of the\nscroll region, as in the VT510, where xterm offsets a default value twice. Digits past the\nparameter limit are dropped, where xterm folds them into its last value. On a double-width or\ndouble-height row the columns are storage columns, as in xterm, not the visible half-width\ncolumns. In rectangle mode freminal stores blank cells from the row's current end up to the\nrectangle's right edge, so blanks left of the rectangle on a short row also count as drawn from\nthen on; xterm marks only the cells inside the rectangle. Padding that text writes after a cursor\njump counts as drawn too, where xterm counts it as not drawn.\n\nDifferences from kitty: kitty changes every cell in stream mode, ignores left and right margins,\ndoes not clamp to the bottom margin under origin mode, and ignores a sequence with more than 256\nparameters entirely. When a multi-row stream has its left column right of its right column, kitty\nstill runs it (the first row from the left column to the end, the last row up to the right column);\nfreminal changes nothing, as xterm (`validRect`) and the VT510 do.\n",
+    "description": "`Pt`, `Pl`, `Pb` and `Pr` are the top row, left column, bottom row and right column, counted from 1;\na missing value or 0 means the default (the first row and column, the last row and column). Values\npast the screen are clamped to it. While origin mode (DECOM) is on, rows and columns count from the\ntop-left corner of the scroll region and are clamped to the scroll margins and, with DECLRMM, to the\nleft and right margins. A rectangle whose top is below its bottom, or whose left is right of its\nright, changes nothing.\n\n`Pm` is any list of SGR codes, applied in order, so colours, underline styles and the colon forms\n(`38:2::r:g:b`) work, not only the attributes the VT510 lists (bold, underline, blink, inverse and\ntheir resets). With no attribute, and for `CSI $ r` alone, the attribute is SGR 0, which resets every\nattribute and colour in the area but keeps an OSC 8 hyperlink. SGR 8 and 28 conceal and reveal the\ntext in the area, as in `CSI m`.\n\nDECSACE (`CSI Ps * x`) chooses the extent. In rectangle mode every cell of the rectangle\nchanges, blank cells included, so a background colour is visible across the whole rectangle. In\nstream mode (the default) the area runs from the left column on the first row to the right column on\nthe last row, wrapping at the screen edge; columns on a row past the last cell written stay\nunchanged, while written blanks (such as an erase with a background colour leaves) change. Only the visible screen is changed, never the scrollback. A wide character, or a row of a\ntext-sizing block, changes when its first (leftmost) cell is inside the area.\n\nThe cursor, the current rendition and the text are unchanged. At most 256 parameter values are read;\nlater ones are dropped and the rest are still applied.\n\nDifferences from xterm: xterm accepts only SGR 0, 1, 4, 5, 7, 8 and their resets, and its SGR 0\nclears bold, underline, blink and inverse only (its `SGR_MASK` leaves out the invisible bit), leaving\nconcealment and colours. freminal's SGR 0 resets the whole rendition, concealment included, and keeps\nonly the hyperlink. With no attribute, and for `CSI $ r` alone, xterm changes no\nattribute (it only marks cells not yet drawn as drawn when the extent is a rectangle), where\nfreminal applies SGR 0, as the VT510 and kitty do. A default corner under origin mode is the corner of the\nscroll region, as in the VT510, where xterm offsets a default value twice. Digits past the\nparameter limit are dropped, where xterm folds them into its last value. On a double-width or\ndouble-height row the columns are storage columns, as in xterm, not the visible half-width\ncolumns. In rectangle mode freminal stores blank cells from the row's current end up to the\nrectangle's right edge, so blanks left of the rectangle on a short row also count as drawn from\nthen on; xterm marks only the cells inside the rectangle. Padding that text writes after a cursor\njump counts as drawn too, where xterm counts it as not drawn.\n\nDifferences from kitty: kitty changes every cell in stream mode, ignores left and right margins,\ndoes not clamp to the bottom margin under origin mode, and ignores a sequence with more than 256\nparameters entirely. When a multi-row stream has its left column right of its right column, kitty\nstill runs it (the first row from the left column to the end, the last row up to the right column);\nfreminal changes nothing, as xterm (`validRect`) and the VT510 do.\n",
     "example": null,
     "family": "csi",
     "gap": null,
@@ -1624,6 +1624,102 @@
       "importance": "low",
       "planned": null
     },
+    "id": "csi-deccra",
+    "mnemonic": "DECCRA",
+    "name": "Copy Rectangular Area",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": "DECCRA.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
+        "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Pt;Pl;Pb;Pr;Pp;Pt;Pl;Pp-$-v.23D5",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      }
+    ],
+    "status": "missing",
+    "summary": "Not supported; freminal does not recognise this sequence, so it does nothing.",
+    "syntax": "CSI Pt ; Pl ; Pb ; Pr ; Pp ; Pt ; Pl ; Pp $ v"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": null,
+    "example": null,
+    "family": "csi",
+    "gap": {
+      "importance": "low",
+      "planned": null
+    },
+    "id": "csi-decera",
+    "mnemonic": "DECERA",
+    "name": "Erase Rectangular Area",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": "DECERA.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
+        "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Pt;Pl;Pb;Pr-$-z.1FED",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      }
+    ],
+    "status": "missing",
+    "summary": "Not supported; freminal does not recognise this sequence, so it does nothing.",
+    "syntax": "CSI Pt ; Pl ; Pb ; Pr $ z"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": null,
+    "example": null,
+    "family": "csi",
+    "gap": {
+      "importance": "low",
+      "planned": null
+    },
+    "id": "csi-decfra",
+    "mnemonic": "DECFRA",
+    "name": "Fill Rectangular Area",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": "DECFRA.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
+        "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Pc;Pt;Pl;Pb;Pr-$-x.20D9",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      }
+    ],
+    "status": "missing",
+    "summary": "Not supported; freminal does not recognise this sequence, so it does nothing.",
+    "syntax": "CSI Pc ; Pt ; Pl ; Pb ; Pr $ x"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "`CSI Ps q` is accepted and does nothing. It is not DECSCUSR, which needs a space before the `q`.\n",
+    "example": null,
+    "family": "csi",
+    "gap": {
+      "importance": "not-planned",
+      "planned": null
+    },
     "id": "csi-decll",
     "mnemonic": "DECLL",
     "name": "Load LEDs",
@@ -1636,8 +1732,8 @@
         "source": "vt510"
       }
     ],
-    "status": "missing",
-    "summary": "Not supported; freminal does not recognise this sequence, so the keyboard LEDs it would address are never touched.",
+    "status": "stub",
+    "summary": "Recognised and intentionally ignored; freminal has no keyboard LEDs to load.",
     "syntax": "CSI Ps q"
   },
   {
@@ -1817,7 +1913,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "`Ps` 0 (or omitted) restores the configured cursor style, matching kitty,\nGhostty and WezTerm; `Ps` 1 is a blinking block. The SP intermediate is\nrequired: a bare `CSI Ps q` (DECLL) and `CSI Ps \" q` (DECSCA) are\nrecognised and ignored, not accepted as DECSCUSR. Extra cursors set with the\nkitty multiple-cursors shape 29 follow the style this sets.\n",
+    "description": "`Ps` 0 (or omitted) restores the configured cursor style, matching kitty,\nGhostty and WezTerm; `Ps` 1 is a blinking block; `Ps` 2 to 6 are the steady block, blinking\nunderline, steady underline, blinking bar and steady bar. A `Ps` above 6 is ignored and leaves the\nstyle as it was, as in xterm. The SP intermediate is\nrequired: a bare `CSI Ps q` (DECLL) and `CSI Ps \" q` (DECSCA) are\nrecognised and ignored, not accepted as DECSCUSR. Extra cursors set with the\nkitty multiple-cursors shape 29 follow the style this sets.\n",
     "example": "printf \"\\e[2 q\"",
     "family": "csi",
     "gap": null,
@@ -1842,6 +1938,102 @@
     "status": "done",
     "summary": "Sets the text cursor's shape and blink: block, underline or bar, steady or blinking.",
     "syntax": "CSI Ps SP q"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": null,
+    "example": null,
+    "family": "csi",
+    "gap": {
+      "importance": "low",
+      "planned": null
+    },
+    "id": "csi-decsed",
+    "mnemonic": "DECSED",
+    "name": "Selective Erase in Display",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": "DECSED.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
+        "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-?-Ps-J.1CF6",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      }
+    ],
+    "status": "missing",
+    "summary": "Not supported; freminal does not recognise this sequence, so it does nothing.",
+    "syntax": "CSI ? Ps J"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": null,
+    "example": null,
+    "family": "csi",
+    "gap": {
+      "importance": "low",
+      "planned": null
+    },
+    "id": "csi-decsel",
+    "mnemonic": "DECSEL",
+    "name": "Selective Erase in Line",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": "DECSEL.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
+        "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-?-Ps-K.1CF7",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      }
+    ],
+    "status": "missing",
+    "summary": "Not supported; freminal does not recognise this sequence, so it does nothing.",
+    "syntax": "CSI ? Ps K"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": null,
+    "example": null,
+    "family": "csi",
+    "gap": {
+      "importance": "low",
+      "planned": null
+    },
+    "id": "csi-decsera",
+    "mnemonic": "DECSERA",
+    "name": "Selective Erase Rectangular Area",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": "DECSERA.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
+        "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Pt;Pl;Pb;Pr-$-%7B.2011",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      }
+    ],
+    "status": "missing",
+    "summary": "Not supported; freminal does not recognise this sequence, so it does nothing.",
+    "syntax": "CSI Pt ; Pl ; Pb ; Pr $ {"
   },
   {
     "codes": null,
@@ -1898,11 +2090,11 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "`CSI Ps SP u` is accepted and does nothing. It is not SCORC, which has no intermediate.\n",
     "example": null,
     "family": "csi",
     "gap": {
-      "importance": "low",
+      "importance": "not-planned",
       "planned": null
     },
     "id": "csi-decsmbv",
@@ -1923,8 +2115,8 @@
         "source": "vt510"
       }
     ],
-    "status": "missing",
-    "summary": "Not supported; freminal does not recognise this sequence and has no margin bell to set a volume for.",
+    "status": "stub",
+    "summary": "Recognised and intentionally ignored; freminal has no margin bell to set a volume for.",
     "syntax": "CSI Ps SP u"
   },
   {
@@ -1959,7 +2151,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Setting the margins homes the cursor, which clears a pending wrap.\n",
+    "description": "Pt defaults to 1 (a zero Pt is also 1). Pb defaults to the last line: a missing Pb, a zero Pb and\na Pb past the bottom of the screen all mean the last line. So `CSI 5 r`, `CSI 5;0 r` and\n`CSI 5;999 r` all set the region from line 5 to the last line. `CSI r` sets the whole screen.\n\nOnly the first two parameters are read, so `CSI 5;10;3 r` sets lines 5 to 10. A number too long to\nhold saturates at 65535, as in xterm: a bottom that large is past the screen, so it is the last\nline, and a top that large is not above any bottom, so the region is ignored.\n\nA region whose bottom is not below its top (`CSI 10;5 r`, or `CSI 30 r` on a 24-line screen) is\nignored: the margins stay as they were and the cursor does not move.\n\nSetting the margins homes the cursor, which clears a pending wrap.\n",
     "example": "printf \"\\e[5;20r\"",
     "family": "csi",
     "gap": null,
@@ -2116,7 +2308,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Erased cells take only the current background colour (BCE). An erase that\nstarts or ends inside a wide character clears the whole character.\n\n`CSI 22 J` is a kitty extension that first moves the screen into the scrollback; see [move screen to scrollback](/docs/vt/csi-move-to-scrollback/).\n\n`CSI 0 J` and `CSI 2 J` clear a pending wrap: the next printed character is written at the cursor,\nwith no wrap first. `CSI 1 J` and `CSI 3 J` leave it in place, so the next printed character still\nwraps first, except that `CSI 1 J` with the cursor on the last column of the last row clears it,\nas in xterm.\n",
+    "description": "Erased cells take only the current background colour (BCE). An erase that\nstarts or ends inside a wide character clears the whole character.\n\n`CSI 3 J` erases the saved lines (the scrollback) and leaves the visible screen as it is. It also\nremoves every image placement, including images shown on the visible screen. Images kept by virtual\nplacements stay. `CSI 2 J`, `CSI 3 J` and `CSI 22 J` also remove the extra cursors of the\nmultiple-cursors protocol.\n\n`CSI 22 J` is a kitty extension that first moves the screen into the scrollback; see [move screen to scrollback](/docs/vt/csi-move-to-scrollback/).\n\n`CSI 0 J` and `CSI 2 J` clear a pending wrap: the next printed character is written at the cursor,\nwith no wrap first. `CSI 1 J` and `CSI 3 J` leave it in place, so the next printed character still\nwraps first, except that `CSI 1 J` with the cursor on the last column of the last row clears it,\nas in xterm.\n",
     "example": "printf \"\\e[2J\"",
     "family": "csi",
     "gap": null,
@@ -2139,7 +2331,7 @@
       }
     ],
     "status": "done",
-    "summary": "Erases part of the display: 0 to the end, 1 from the start, 2 the whole screen, or 3 the screen plus scrollback, or 22 moves the screen into scrollback.",
+    "summary": "Erases part of the display: 0 to the end, 1 from the start, 2 the whole screen, 3 the saved lines (scrollback) only, or 22 moves the screen into scrollback.",
     "syntax": "CSI Ps J"
   },
   {
@@ -2174,7 +2366,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\nA count above 65535 is treated as 65535, as in xterm, so an oversized count still moves the cursor to the edge rather than being ignored.\n",
     "example": "printf '\\e[10`'",
     "family": "csi",
     "gap": null,
@@ -2203,7 +2395,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\nA count above 65535 is treated as 65535, as in xterm, so an oversized count still moves the cursor to the edge rather than being ignored.\n",
     "example": "printf \"\\e[5;10f\"",
     "family": "csi",
     "gap": null,
@@ -2675,6 +2867,38 @@
   {
     "codes": null,
     "concepts": [],
+    "description": null,
+    "example": null,
+    "family": "csi",
+    "gap": {
+      "importance": "low",
+      "planned": null
+    },
+    "id": "csi-sr",
+    "mnemonic": "SR",
+    "name": "Scroll Right",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": null,
+        "section": "8.3.135",
+        "source": "ecma-48"
+      },
+      {
+        "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Ps-SP-A.1D51",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      }
+    ],
+    "status": "missing",
+    "summary": "Not supported; freminal does not recognise this sequence, so the screen content is never shifted right.",
+    "syntax": "CSI Ps SP A"
+  },
+  {
+    "codes": null,
+    "concepts": [],
     "description": "Scrolls within the DECSTBM top and bottom margins. On the primary screen, when the top margin is\nthe first row (the bottom margin can be anywhere), the lines scrolled out of the top are saved to\nthe scrollback; in every other case they are discarded. With DECLRMM on and the left and right margins narrower than the screen,\nonly the cells between those margins move, the blank cells take the current background, and a wide\ncharacter crossing a margin is cleared, both halves, on every line the scroll touches. Otherwise,\nwith DECLRMM off or the margins at the full width, whole lines scroll: each line keeps its\ndouble-width setting, its wrapped-line continuation and the images on it, and the vacated lines\ntake default attributes (no BCE, matching kitty). On a one-row screen the scroll clears the only\nrow (just the cells between the margins when they are narrower than the screen).\n\nLeaves a pending wrap in place: the next printed character still wraps first.\n",
     "example": "printf \"\\e[2S\"",
     "family": "csi",
@@ -2756,7 +2980,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
+    "description": "Clears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\nA count above 65535 saturates at 65535, as in xterm, instead of the sequence being ignored. The row is then clamped as above: to the last row, or under DECOM to the bottom of the scroll region.\n",
     "example": "printf \"\\e[5d\"",
     "family": "csi",
     "gap": null,
@@ -2808,7 +3032,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "In xterm, this changes how modified keys are encoded. Freminal implements\n`Ps = 4` (modifyOtherKeys), with `Pv` clamped to 0-2; `CSI > 4 m` resets it\nto 0. Level 1 keeps the legacy key table. Level 2 reports any key held with\nCtrl or Alt, and modified Enter, Tab, Backspace and Escape, as\n`CSI 27 ; modifier ; code ~`. The other resources (modifyCursorKeys,\nmodifyFunctionKeys, modifyKeyboard) are accepted but skipped, and none of\nthis applies while a kitty keyboard flag is active.\n",
+    "description": "In xterm, this changes how modified keys are encoded. Freminal implements\n`Ps = 4` (modifyOtherKeys), with `Pv` clamped to 0-2; `CSI > 4 m` resets it\nto 0. Level 1 keeps the legacy key table. Level 2 reports any key held with\nCtrl or Alt, and modified Enter, Tab, Backspace and Escape, as\n`CSI 27 ; modifier ; code ~`. The other resources (modifyCursorKeys,\nmodifyFunctionKeys, modifyKeyboard) are accepted but skipped, and none of\nthis applies while a kitty keyboard flag is active. `CSI > m` with no\nresource is also skipped; it does not reset any resource.\n",
     "example": null,
     "family": "csi",
     "gap": {
@@ -3005,7 +3229,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Follows xterm's behaviour when built without ReGIS support. The reply is\n`CSI ? Pi ; Ps [; Pv…] S`, with value fields present only on success.\nColour-register queries (`Pi = 1`) answer a fixed count of 256; sixel\ngeometry queries (`Pi = 2`) answer the text area's pixel size, clamped to\n4096, once the cell size is known. ReGIS (`Pi = 3`) and any other `Pi` answer\nfailure. A parameter count other than three, or a non-numeric `Pi` or `Pa`,\ngets no reply.\n",
+    "description": "Follows xterm's behaviour when built without ReGIS support. The reply is\n`CSI ? Pi ; Ps [; Pv…] S`, with value fields present only on success.\nColour-register queries (`Pi = 1`) answer a fixed count of 256, for read,\nreset and read-maximum; a set answers failure (status 3). Sixel geometry\nqueries (`Pi = 2`) answer the text area's pixel size, clamped to 4096, once\nthe cell size is known (before that, a read answers failure); a\nread-maximum answers 4096 by 4096, and a reset or set answers failure.\nReGIS (`Pi = 3`) and any other `Pi` answer status 1 (error in `Pi`). For `Pi` 1 or 2, an\nunknown `Pa` answers status 2 (error in `Pa`). A parameter count other than three, or a\nnon-numeric `Pi` or `Pa`, gets no reply.\n",
     "example": null,
     "family": "csi",
     "gap": null,
@@ -3022,7 +3246,7 @@
       }
     ],
     "status": "done",
-    "summary": "Reports or sets a sixel or colour-register graphics attribute.",
+    "summary": "Reports a sixel or colour-register graphics attribute. Every request to set one fails.",
     "syntax": "CSI ? Pi ; Pa ; Pv S"
   },
   {
@@ -3079,7 +3303,7 @@
     "concepts": [
       "dcs-apc-limits"
     ],
-    "description": "Supports `m` (SGR), `r` (DECSTBM), `SP q` (DECSCUSR), `\" p` (DECSCL) and `* x` (DECSACE); an\nunrecognized setting gets `DCS 0 $ r ST`. The SGR reply reports an indexed colour as\n`38;5;n` / `48;5;n` / `58;5;n` rather than converting it to RGB. The `* x` reply is\n`DCS 1 $ r 0 * x ST` for the stream and `DCS 1 $ r 2 * x ST` for the rectangle, in the VT510's\nencoding (xterm echoes whatever value it was sent, for example 1 or 3, where freminal reports 0 for\nevery value other than 2; kitty reports 1 for the rectangle).\n",
+    "description": "Supports `m` (SGR), `r` (DECSTBM), `SP q` (DECSCUSR), `\" p` (DECSCL) and `* x` (DECSACE); an\nunrecognized setting gets `DCS 0 $ r ST`. The SGR reply reports an indexed colour as\n`38;5;n` / `48;5;n` / `58;5;n` rather than converting it to RGB. It also reports slow and rapid\nblink (5, 6), reverse video (7) and concealed text (8, after 7), framed and encircled (51, 52), overlined (53), the ideogram lines and stress marking\n(60 to 64) and superscript and subscript (73, 74), so a program can read back what it set. The\n`* x` reply is `DCS 1 $ r 0 * x ST` for the stream and `DCS 1 $ r 2 * x ST` for the rectangle, in\nthe VT510's encoding (xterm echoes whatever value it was sent, for example 1 or 3, where freminal\nreports 0 for every value other than 2; kitty reports 1 for the rectangle).\n",
     "example": null,
     "family": "dcs",
     "gap": null,
@@ -3102,7 +3326,7 @@
       }
     ],
     "status": "done",
-    "summary": "Reports the terminal's current SGR attributes, scroll margins, cursor style or conformance level for a setting the host names.",
+    "summary": "Reports the terminal's current SGR attributes, scroll margins, cursor style, conformance level or rectangular-area extent (DECSACE) for a setting the host names.",
     "syntax": "DCS $ q Pt ST"
   },
   {
@@ -3225,7 +3449,7 @@
     "concepts": [
       "dcs-apc-limits"
     ],
-    "description": "Each `;`-separated name is hex-decoded and looked up; a known capability answers\n`DCS 1 + r name = value ST`, an unknown one `DCS 0 + r name ST`. A name that is not well-formed\nhex gets a bare `DCS 0 + r ST` with no echo, so a malformed request cannot inject bytes into its\nown reply. At most 64 names are answered per request, and a name over 128 hex characters is\nanswered `DCS 0 + r ST` without being echoed.\n\n`TN` answers the pane's actual `TERM`; `u` answers the kitty keyboard protocol's current flags;\n`query-os-name` (and `query-os_name`) answers the host's `uname -s` equivalent, but kitty's own\n`kitty-query-os_name` is deliberately not answered.\n",
+    "description": "Each `;`-separated name is hex-decoded and looked up; a known capability answers\n`DCS 1 + r name = value ST`, an unknown one `DCS 0 + r name ST`. In the reply the name is the\nrequest's own hex text and the value is hex-encoded too. A name that is not well-formed\nhex gets a bare `DCS 0 + r ST` with no echo, so a malformed request cannot inject bytes into its\nown reply. At most 64 names are answered per request, and a name over 128 hex characters is\nanswered `DCS 0 + r ST` without being echoed.\n\nAmong the capabilities answered is `Smol`, the overline sequence (`CSI 53 m`) that tmux looks for.\n\n`TN` answers the pane's actual `TERM`; `u` answers the kitty keyboard protocol's current flags;\n`query-os-name` (and `query-os_name`) answers the host's `uname -s` equivalent, but kitty's own\n`kitty-query-os_name` is deliberately not answered.\n",
     "example": null,
     "family": "dcs",
     "gap": null,
@@ -3389,7 +3613,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "With `?1005` set, mouse reports keep the `CSI M Cb Cx Cy` framing of the default encoding, but the\nbutton byte and both coordinates are each written as a UTF-8 encoded character. Positions below 95\nare identical to the default encoding. A position at or past 2015 is reported as a single zero\nbyte, as xterm does. Setting `?1006` or `?1016` afterwards selects that encoding instead, and\nsetting `?1005` after them selects UTF-8 again.\n",
+    "description": "With `?1005` set, mouse reports keep the `CSI M Cb Cx Cy` framing of the default encoding, but the\nbutton byte and both coordinates are each written as a UTF-8 encoded character. Positions below 95\nare identical to the default encoding. A position at or past 2015 is reported as a single zero\nbyte, as xterm does. Setting `?1006` or `?1016` afterwards selects that encoding instead, and\nsetting `?1005` after them selects UTF-8 again. Resetting `?1005` selects the default encoding,\nwhichever encoding was active.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -3412,7 +3636,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Only one mouse encoding is active at a time: the last one set wins. Resetting `?1006` selects the\ndefault encoding, whichever encoding was active. So resetting `?1006` while `?1016` is active also\nturns `?1016` off.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -3435,7 +3659,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Set by default. While set, and on the alternate screen with mouse tracking\noff, a wheel tick is sent as an Up or Down cursor key. `CSI ? 1007 l` turns\nthat off: the wheel then does nothing on the alternate screen, which has no\nscrollback. The primary screen and mouse tracking are not affected.\n\nDECRQM reports the mode as set (`?1007;1$y`) until a program resets it\n(`?1007;2$y`). RIS restores it to set; DECSTR and the OSC 133 D input reset\nleave it as it is.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -3458,7 +3682,33 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Setting or resetting `?1015` changes nothing. The urxvt encoding reports a mouse event as `CSI Cb ;\nCx ; Cy M`, which can be mistaken for DL, and its highlight form for SD and the window manipulation\ncontrols; xterm itself does not recommend it. Use `?1006` (SGR) instead. A request for the mode's\nstate (`CSI ? 1015 $ p`) answers `CSI ? 1015 ; 4 $ y`, permanently reset.\n",
+    "example": null,
+    "family": "dec-mode",
+    "gap": {
+      "importance": "not-planned",
+      "planned": null
+    },
+    "id": "dec-mode-1015",
+    "mnemonic": null,
+    "name": "urxvt Mouse Mode",
+    "number": 1015,
+    "references": [
+      {
+        "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-?-Pm-h:Ps-=-1-0-1-5.1F7E",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      }
+    ],
+    "status": "stub",
+    "summary": "Recognised and intentionally ignored; freminal does not implement the urxvt mouse encoding, so it can never be set.",
+    "syntax": "CSI ? 1015 h"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Only one mouse encoding is active at a time: the last one set wins. Resetting `?1016` selects the\ndefault encoding, whichever encoding was active. So resetting `?1016` while `?1006` is active also\nturns `?1006` off.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -3740,7 +3990,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Resetting this mode (`CSI ? 2 l`) enters VT52 mode; `ESC <` returns to ANSI mode. Setting it\nwith `CSI ? 2 h` while already in ANSI mode is a no-op, since the sequence only parses in that\nmode.\n",
+    "description": "Resetting this mode (`CSI ? 2 l`) enters VT52 mode; `ESC <` returns to ANSI mode. Setting it\nwith `CSI ? 2 h` while already in ANSI mode is a no-op, since the sequence only parses in that\nmode.\n\nEach VT52 command freminal implements has its own entry, named \"VT52: ...\" in the escape\nsequences; the commands it does not implement, such as the printer controls, share the\n\"VT52: Other Escape Sequences\" entry.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -4260,7 +4510,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Set: the cursor does not advance past the image. Reset (default): the cursor advances below the\nimage, scrolling if needed.\n",
+    "description": "Set: the image is drawn at the top-left corner of the screen. It is clipped to the visible rows\nand width, the screen does not scroll, and the cursor does not move. Reset (default): the image is\ndrawn at the cursor and the cursor moves to column 1 of the row below the image, scrolling if\nneeded.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -4277,7 +4527,7 @@
       }
     ],
     "status": "done",
-    "summary": "Controls whether the cursor advances past a Sixel image or the image overwrites in place.",
+    "summary": "Set draws a Sixel image at the top-left of the screen without moving the cursor; reset draws it at the cursor and moves the cursor below it.",
     "syntax": "CSI ? 80 h"
   },
   {
@@ -4462,7 +4712,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Moves the cursor to the top left of the screen and fills every cell with `E`. The top and bottom\nmargins and the left and right margins go back to the edges of the screen (left and right margin\nmode itself stays as it is), every line on the screen becomes single width, single height, and\norigin mode is turned off.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n\nText attributes are reset: bold, faint, italic, every underline style, blink, reverse video and\nstrikethrough are cleared, so text printed afterwards has none of them. The foreground, background\nand underline colours, and an open hyperlink, are kept. Lines in the scrollback and on the other\nscreen are not touched.\n",
+    "description": "Moves the cursor to the top left of the screen and fills every cell with `E`. The top and bottom\nmargins and the left and right margins go back to the edges of the screen (left and right margin\nmode itself stays as it is), every line on the screen becomes single width, single height, and\norigin mode is turned off.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n\nText attributes are reset: bold, faint, italic, every underline style, blink, reverse video,\nstrikethrough, overline, framed and encircled, the ideogram lines and stress marking, and\nsuperscript and subscript are cleared, so text printed afterwards has none of them. The foreground, background\nand underline colours, and an open hyperlink, are kept. Lines in the scrollback and on the other\nscreen are not touched.\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -4987,7 +5237,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Enables `0x9B` as the CSI introducer and `0x8E` / `0x8F` as SS2 / SS3.\nEvery CSI or SS3 introducer freminal generates then goes out 8-bit: key\nreports, focus reports, mouse reports and the bracketed-paste markers.\nVT52 mode and Alt-prefixed text stay 7-bit; UTF-8 title and icon replies\nkeep raw UTF-8.\n",
+    "description": "Enables `0x9B` as the CSI introducer and `0x8E` / `0x8F` as SS2 / SS3.\nEvery CSI or SS3 introducer freminal generates then goes out 8-bit: key\nreports, focus reports, mouse reports and the bracketed-paste markers.\nVT52 mode and Alt-prefixed text stay 7-bit; UTF-8 title and icon replies\nkeep raw UTF-8.\n\nThe 8-bit C1 bytes also act on input while it is active, in ANSI mode and at a UTF-8 character\nboundary. That includes `0x98` (SOS) and `0x9E` (PM), which start a string that is read up to its\nterminator and discarded, as the 7-bit `ESC X` and `ESC ^` do (see the SOS and PM entries).\n",
     "example": null,
     "family": "esc",
     "gap": null,
@@ -5209,6 +5459,473 @@
   },
   {
     "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. Each of the two bytes after `Y` is the 0-based\nrow or column plus 32, so a space is 0 and `!` is 1. A coordinate beyond the screen is ignored on\nits own axis: the cursor keeps its current row or column rather than being clamped, so an oversized\nrow moves only the column.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-cursor-address",
+    "mnemonic": null,
+    "name": "VT52: Direct Cursor Address",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-Y-Ps-Ps.707",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Moves the cursor to the given row and column. Applies only in VT52 mode.",
+    "syntax": "ESC Y Line Column (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. The cursor follows the same margin rule as\nCUD: inside the scroll region it stops at the bottom margin, below the region it stops at the bottom\nrow of the screen, and above the region it stops at the bottom margin. It never scrolls.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-cursor-down",
+    "mnemonic": null,
+    "name": "VT52: Cursor Down",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-B.510",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Moves the cursor down one row. Applies only in VT52 mode.",
+    "syntax": "ESC B (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. Behaves like backspace. It stops at the left\nedge of the screen and never wraps onto the row above: entering VT52 mode turns off autowrap,\nreverse wraparound and left and right margins, and nothing in VT52 mode can turn them back on.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-cursor-left",
+    "mnemonic": null,
+    "name": "VT52: Cursor Left",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-D.512",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Moves the cursor left one column. Applies only in VT52 mode.",
+    "syntax": "ESC D (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. The cursor stops at the right edge of the\nscreen and does not wrap; on a double-width row that edge is the last double-width column. Left and\nright margins do not apply: entering VT52 mode turns them off, and nothing in VT52 mode can turn\nthem back on.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-cursor-right",
+    "mnemonic": null,
+    "name": "VT52: Cursor Right",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-C.511",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Moves the cursor right one column. Applies only in VT52 mode.",
+    "syntax": "ESC C (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. The cursor follows the same margin rule as\nCUU: inside the scroll region it stops at the top margin, above the region it stops at the top row\nof the screen, and below the region it stops at the top margin. It never scrolls.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-cursor-up",
+    "mnemonic": null,
+    "name": "VT52: Cursor Up",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-A.50F",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Moves the cursor up one row. Applies only in VT52 mode.",
+    "syntax": "ESC A (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. The cursor does not move.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-erase-line",
+    "mnemonic": null,
+    "name": "VT52: Erase to End of Line",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-K.519",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Erases from the cursor to the end of the line. Applies only in VT52 mode.",
+    "syntax": "ESC K (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. The cursor does not move.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-erase-screen",
+    "mnemonic": null,
+    "name": "VT52: Erase to End of Screen",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-J.518",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Erases from the cursor to the end of the screen. Applies only in VT52 mode.",
+    "syntax": "ESC J (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. Bytes that follow in the same write are already\nparsed as ANSI. The modes and character-set state that entering VT52 mode saved are restored; see\nDECANM.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-exit",
+    "mnemonic": null,
+    "name": "VT52: Exit VT52 Mode",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-lt.5AE",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Leaves VT52 mode and returns to ANSI mode. Applies only in VT52 mode.",
+    "syntax": "ESC < (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. Ends the graphics mode begun by `ESC F`.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-graphics-off",
+    "mnemonic": null,
+    "name": "VT52: Exit Graphics Mode",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-G.515",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Switches back to the ASCII character set. Applies only in VT52 mode.",
+    "syntax": "ESC G (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. Characters are drawn from the DEC special\ngraphics set until `ESC G`.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-graphics-on",
+    "mnemonic": null,
+    "name": "VT52: Enter Graphics Mode",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-F.514",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Switches to the DEC special graphics (line-drawing) character set. Applies only in VT52 mode.",
+    "syntax": "ESC F (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. Does not erase anything.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-home",
+    "mnemonic": null,
+    "name": "VT52: Cursor Home",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-H.516",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Moves the cursor to the top-left corner of the screen. Applies only in VT52 mode.",
+    "syntax": "ESC H (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. The reply is always `ESC / Z`, never the\nANSI-mode primary device attributes. It is written as 7-bit text regardless of the 8-bit C1 setting.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-identify",
+    "mnemonic": null,
+    "name": "VT52: Identify",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-Z.528",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Asks the terminal to identify itself; freminal replies `ESC / Z`, the identification of a VT52 emulated by a VT100. Applies only in VT52 mode.",
+    "syntax": "ESC Z (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. The keypad's operator keys and Enter then send\n`ESC ? x`: `*` sends `ESC ? j`, `+` `ESC ? k`, `,` `ESC ? l`, `-` `ESC ? m`, `/` `ESC ? o`, `=`\n`ESC ? X` and Enter `ESC ? M`. The digit keys and the decimal point are unchanged and send their\ncharacter, as in numeric keypad mode.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-keypad-app",
+    "mnemonic": null,
+    "name": "VT52: Enter Alternate Keypad Mode",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-=.50B",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Switches the numeric keypad to application mode. Applies only in VT52 mode.",
+    "syntax": "ESC = (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. The keypad then sends the characters printed on\nits keys.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-keypad-normal",
+    "mnemonic": null,
+    "name": "VT52: Exit Alternate Keypad Mode",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-gt.5A9",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Switches the numeric keypad back to numeric mode. Applies only in VT52 mode.",
+    "syntax": "ESC > (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. Bytes after ESC that VT52 has no\ncommand for do nothing. That includes the VT52 printer controls (`ESC ^`, `ESC _`, `ESC W`,\n`ESC X`, `ESC ]`, `ESC V`), which freminal does not implement, and the ANSI-only shifts\nsuch as `ESC N` and `ESC n`.\n\nThe characters from space to `/` (`ESC SP`, `ESC (`, `ESC )`, `ESC #` and so on) keep swallowing\nfurther bytes in that range, and the sequence ends at the first byte from `0` to `~`, so\n`ESC ( 0` and similar sequences vanish whole. A C0 control inside\nthe sequence still acts: `ESC` starts a new escape, `CAN` and `SUB` cancel it, and the others are\nexecuted as they are outside a sequence (`ESC BEL` rings the bell, for example).\n",
+    "example": null,
+    "family": "esc",
+    "gap": {
+      "importance": "not-planned",
+      "planned": null
+    },
+    "id": "esc-vt52-other",
+    "mnemonic": null,
+    "name": "VT52: Other Escape Sequences",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h3-VT52-Mode",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "stub",
+    "summary": "Any other command byte after ESC in VT52 mode is consumed and ignored; a C0 control there, such as BEL, is still executed. Applies only in VT52 mode.",
+    "syntax": "ESC followed by any other byte (VT52 mode)"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "Applies only in VT52 mode, which `CSI ? 2 l` enters. Moves the cursor up one row. On the top row of\nthe scrolling region (the top of the screen unless a region is set) the region scrolls down one line\ninstead and a blank line appears at its top. Above the region the cursor moves up and stops at the\ntop of the screen without scrolling.\n",
+    "example": null,
+    "family": "esc",
+    "gap": null,
+    "id": "esc-vt52-reverse-lf",
+    "mnemonic": null,
+    "name": "VT52: Reverse Line Feed",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h4-VT52-Mode:ESC-I.517",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      },
+      {
+        "anchor": "S4.20",
+        "page": "chapter4.html",
+        "section": null,
+        "source": "vt220"
+      }
+    ],
+    "status": "done",
+    "summary": "Moves the cursor up one row, scrolling the scrolling region down if it is already at the top margin. Applies only in VT52 mode.",
+    "syntax": "ESC I (VT52 mode)"
+  },
+  {
+    "codes": null,
     "concepts": [
       "osc-parsing"
     ],
@@ -5262,7 +5979,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "A set overrides the theme's foreground and re-renders; `?` replies\n`OSC 10 ; rgb:RRRR/GGGG/BBBB ST` from the override, or the theme color when\nnone is set. Further values after the first chain onward into OSC 11 and\nOSC 12 (`OSC 10 ; fg ; bg ST` sets both in one sequence).\n",
+    "description": "A set overrides the theme's foreground and re-renders; `?` replies\n`OSC 10 ; rgb:RRRR/GGGG/BBBB ST` from the override, or the theme color when\nnone is set. Further values after the first chain onward into OSC 11 and\nOSC 12 (`OSC 10 ; fg ; bg ST` sets both in one sequence).\n\nThe reply ends with the terminator the query ended with, BEL for BEL and ST for ST.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -5272,7 +5989,7 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-0.1015",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
@@ -5297,7 +6014,7 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-0-4;c.1114",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
@@ -5312,7 +6029,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "A set overrides the theme's background, drawn as a pane-wide fill underneath\nthe cells (so window background opacity still applies); `?` replies\n`OSC 11 ; rgb:RRRR/GGGG/BBBB ST` from the override, or the theme color when\nnone is set. Further values chain onward into OSC 12 and later codes.\n",
+    "description": "A set overrides the theme's background, drawn as a pane-wide fill underneath\nthe cells (so window background opacity still applies); `?` replies\n`OSC 11 ; rgb:RRRR/GGGG/BBBB ST` from the override, or the theme color when\nnone is set. Further values chain onward into OSC 12 and later codes.\n\nThe reply ends with the terminator the query ended with, BEL for BEL and ST for ST.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -5322,7 +6039,7 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-1.1016",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
@@ -5347,7 +6064,7 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-1-0.1073",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
@@ -5372,7 +6089,7 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-1-1.1074",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
@@ -5397,7 +6114,7 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-1-2.1075",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
@@ -5416,7 +6133,7 @@
     "example": null,
     "family": "osc",
     "gap": {
-      "importance": "low",
+      "importance": "not-planned",
       "planned": null
     },
     "id": "osc-113",
@@ -5425,14 +6142,14 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-1-3.1076",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
       }
     ],
     "status": "stub",
-    "summary": "Recognised and ignored; the mouse pointer's color is not customizable.",
+    "summary": "Recognised and ignored; freminal deliberately has no custom pointer color.",
     "syntax": "OSC 113 ST"
   },
   {
@@ -5444,7 +6161,7 @@
     "example": null,
     "family": "osc",
     "gap": {
-      "importance": "low",
+      "importance": "not-planned",
       "planned": null
     },
     "id": "osc-114",
@@ -5453,14 +6170,14 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-1-4.1077",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
       }
     ],
     "status": "stub",
-    "summary": "Recognised and ignored; the mouse pointer's color is not customizable.",
+    "summary": "Recognised and ignored; freminal deliberately has no custom pointer color.",
     "syntax": "OSC 114 ST"
   },
   {
@@ -5472,7 +6189,7 @@
     "example": null,
     "family": "osc",
     "gap": {
-      "importance": "low",
+      "importance": "not-planned",
       "planned": null
     },
     "id": "osc-115",
@@ -5481,14 +6198,14 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-1-5.1078",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
       }
     ],
     "status": "stub",
-    "summary": "Recognised and ignored; freminal has no Tektronix emulation mode.",
+    "summary": "Recognised and ignored; freminal deliberately has no Tektronix emulation mode.",
     "syntax": "OSC 115 ST"
   },
   {
@@ -5500,7 +6217,7 @@
     "example": null,
     "family": "osc",
     "gap": {
-      "importance": "low",
+      "importance": "not-planned",
       "planned": null
     },
     "id": "osc-116",
@@ -5509,14 +6226,14 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-1-6.1079",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
       }
     ],
     "status": "stub",
-    "summary": "Recognised and ignored; freminal has no Tektronix emulation mode.",
+    "summary": "Recognised and ignored; freminal deliberately has no Tektronix emulation mode.",
     "syntax": "OSC 116 ST"
   },
   {
@@ -5534,7 +6251,7 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-1-7.107A",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
@@ -5553,7 +6270,7 @@
     "example": null,
     "family": "osc",
     "gap": {
-      "importance": "low",
+      "importance": "not-planned",
       "planned": null
     },
     "id": "osc-118",
@@ -5562,14 +6279,14 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-1-8.107B",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
       }
     ],
     "status": "stub",
-    "summary": "Recognised and ignored; freminal has no Tektronix emulation mode.",
+    "summary": "Recognised and ignored; freminal deliberately has no Tektronix emulation mode.",
     "syntax": "OSC 118 ST"
   },
   {
@@ -5587,7 +6304,7 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-1-9.107C",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
@@ -5602,7 +6319,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "A set overrides the cursor color used by the renderer; `?` replies\n`OSC 12 ; rgb:RRRR/GGGG/BBBB ST` from the override, or the theme color when\nnone is set. If OSC 21 has made the cursor color dynamic, the cursor takes\nthe color of the text under it, and `?` reports that color. It can appear as the second or later value of an\nOSC 10 / 11 chain.\n",
+    "description": "A set overrides the cursor color used by the renderer; `?` replies\n`OSC 12 ; rgb:RRRR/GGGG/BBBB ST` from the override, or the theme color when\nnone is set. If OSC 21 has made the cursor color dynamic, the cursor takes\nthe color of the text under it, and `?` reports that color. It can appear as the second or later value of an\nOSC 10 / 11 chain.\n\nThe reply ends with the terminator the query ended with, BEL for BEL and ST for ST.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -5612,7 +6329,7 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-2.1017",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
@@ -5631,7 +6348,7 @@
     "example": null,
     "family": "osc",
     "gap": {
-      "importance": "low",
+      "importance": "not-planned",
       "planned": null
     },
     "id": "osc-13",
@@ -5640,14 +6357,14 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-3.1018",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
       }
     ],
     "status": "stub",
-    "summary": "Recognised and ignored; the mouse pointer's color is not customizable.",
+    "summary": "Recognised and ignored; freminal deliberately has no custom pointer color.",
     "syntax": "OSC 13 ; spec ST"
   },
   {
@@ -5656,7 +6373,7 @@
       "osc-parsing",
       "osc-133-freminal"
     ],
-    "description": "Starts a new command block. `k=i` (the default) is a primary prompt; `k=s`\n(secondary or continuation), `k=c` and `k=r` (right-hand prompt) describe other\nprompts and never start a block. `aid=<id>` names the command, at most 128\nbytes; a marker whose `aid` is longer or is not valid UTF-8 is dropped whole.\n\nA repeated `A` while the open block has not started its output (a prompt\nredraw) changes nothing. An `A` that arrives after the output started and\nbefore any `D` closes that block with no exit code, so shells that never send\n`D` still get tidy blocks.\n\nFreminal's own shell integration sends `aid=freminal-<pid>`. Until a marker\nlike that is seen in a pane, markers from other tools drive the blocks; from\nthen on only freminal's do. See the concept page for details.\n\nA primary `A`, from any emitter, also tells the program-status feature that a\nnew prompt has started, which removes `working` and `blocked` program-status\nrecords (see `OSC 7501`).\n\nThe proposal's fresh-line behaviour (moving to a new line first when the cursor\nis not in the first column) is not implemented.\n",
+    "description": "Starts a new command block. `k=i` (the default) is a primary prompt; `k=s`\n(secondary or continuation), `k=c` and `k=r` (right-hand prompt) describe other\nprompts and never start a block. `aid=<id>` names the command, at most 128\nbytes; a marker whose `aid` is longer or is not valid UTF-8 is dropped whole.\n\nA repeated `A` while the open block has not started its output (a prompt\nredraw) changes nothing. An `A` that arrives after the output started and\nbefore any `D` closes that block with no exit code, so shells that never send\n`D` still get tidy blocks.\n\nFreminal's own shell integration sends `aid=freminal-<pid>`. Until a marker\nlike that is seen in a pane, markers from other tools drive the blocks; from\nthen on only freminal's do. See the concept page for details.\n\nA primary `A`, from any emitter, also tells the program-status feature that a\nnew prompt has started, which removes `working` and `blocked` program-status\nrecords (see `OSC 7501`).\n\nThe proposal's fresh-line behaviour (moving to a new line first when the cursor\nis not in the first column) is not implemented.\n\nTwo options ask freminal to act on a click in the prompt. A prompt that carries\nneither gets no click handling. A third, `freminal_move_keys=1`, only changes\nwhich keys `cl=` sends.\n\n- `cl=<value>` asks for cursor keys. Any non-empty value is treated as `line`,\n  as the proposal allows: a click on the input line the cursor is on is\n  answered with that many Left or Right key presses, encoded as freminal encodes\n  those keys under the pane's current modes. The click position counts glyphs,\n  so a wide character or a grapheme cluster counts once, and it is held to the\n  input: not before the cell where `B` was seen, and not past the end of the\n  input. `m`, `v` and `w` (movement across lines, and up and down) are not\n  implemented, so a click on another line does nothing.\n- `click_events=1` or `click_events=2` asks for the click itself, for a shell\n  that places its own cursor (fish 4.1 and later do). Freminal sends one SGR\n  mouse press, `CSI < 0 ; col ; row M`, 1-based. With `1` the row is the screen\n  row; with `2` it is the row relative to the top line of the prompt. A click\n  on or below the prompt row is reported. Any other `click_events` value is\n  ignored.\n\n- `freminal_move_keys=1` is a freminal-private option. It is honoured only on a\n  marker from freminal's own integration (the `aid=freminal-<pid>` form, or the\n  legacy `freminal=1 ; fid=` form) that also carries `cl=`. Emitters should put\n  it last: another terminal may drop the options that follow one it does not\n  know. Freminal accepts any order. Instead of arrow keys, freminal then sends `CSI 64976 u` for\n  a move left and `CSI 64977 u` for a move right. These two byte pairs are a\n  private contract between freminal and its own shell scripts, which bind them to\n  move-only cursor actions; U+FDD0 and U+FDD1 are Unicode noncharacters, so no\n  keyboard layout produces them and no key encoding freminal has emits them. They\n  are sent as plain 7-bit `CSI` whatever DECCKM, the kitty keyboard flags or S8C1T\n  say, because the scripts bind those exact bytes. The point is that a click never\n  runs the user's own Left or Right bindings, such as accepting an autosuggestion.\n  Each key moves the shell's cursor by one glyph (a grapheme cluster), the unit\n  freminal counts for arrow keys too. It asks for nothing on its own, is ignored together with `click_events` (which\n  wins) and on a marker from any other tool, and any value but `1` is ignored.\n\nWhen both `cl=` and `click_events=` are present, `click_events` wins. Each `A`\nreplaces what the previous one asked for, so a prompt that stops asking stops\nbeing clickable. A `k=r` prompt leaves the request alone. `move-keys=` and\n`special_key=` are not implemented and are ignored.\n\nThe click is a left press and release on one cell, with no modifier, that did\nnot dismiss a selection and is not part of a double or triple click. It acts\nonly on the primary screen at the live bottom of a running, active pane with the\ncursor shown and no mouse reporting, and not within about 1.5 double-click\nintervals of the window gaining focus. The `[shell_integration]\nclick_to_move_cursor = false` option (the default is `true`) turns it off for every shell.\n\nDifferences from kitty: freminal acts only on prompts that ask with `cl=` or\n`click_events=`, while kitty also moves the cursor for prompts that do not.\nFreminal does not mute bells after sending keys; it holds the click inside the\ninput instead. A right prompt (zsh `RPROMPT`) is not visible to that clamp, so a\nclick between the input and the right prompt may move the cursor to the end of\nthe input, where the shell can beep.\n\nThe key count comes from the cursor position freminal last saw, so a second\nclick before the shell has redrawn can land off by the first move; kitty has the same\nlimitation. With `click_events=2`, a click above the newest prompt marker (the\nprimary prompt's rows while a secondary `k=s` prompt is showing) is not\nreported, while kitty reports it relative to the primary prompt.\n\nFreminal's own scripts send `cl=line;freminal_move_keys=1` after `aid` in bash\nand zsh. In fish they send `click_events=1` from fish 4.1, `cl=line;freminal_move_keys=1`\nfor fish 3.1 to 4.0.x, and plain `cl=line` for older fish, which then gets arrow\nkeys. bash writes the option as a reference to a variable it does not export, so a\nchild bash that inherits the exported prompt without the script asks for arrows. zsh\nwrites it literally, so a child zsh that inherits an exported `PROMPT` without the\nscript sends the private keys with nothing bound to them and types stray characters\non a click.\n\nA click over a greyed autosuggestion moves the cursor to the end of the input: the\nsuggestion is part of the line Freminal sees, but it is not accepted, and the shell\nmay beep.\n",
     "example": null,
     "family": "osc",
     "gap": {
@@ -5695,7 +6412,7 @@
     ],
     "status": "partial",
     "summary": "Marks the start of a shell prompt for command-block tracking.",
-    "syntax": "OSC 133 ; A [ ; aid=id ] [ ; k=kind ] ST"
+    "syntax": "OSC 133 ; A [ ; aid=id ] [ ; k=kind ] [ ; cl=value ] [ ; click_events=1|2 ] [ ; freminal_move_keys=1 ] ST"
   },
   {
     "codes": null,
@@ -5919,7 +6636,7 @@
       "osc-parsing",
       "osc-133-freminal"
     ],
-    "description": "Works like `A`, but first closes the innermost open command block with the same\n`aid`, and any block opened after it, with no exit code. Shells use it to start\na prompt without sending `D` for the previous command.\n\nThe proposal's fresh-line behaviour is not implemented.\n",
+    "description": "Works like `A`, but first closes the innermost open command block with the same\n`aid`, and any block opened after it, with no exit code. Shells use it to start\na prompt without sending `D` for the previous command.\n\nThe `cl=`, `click_events=` and `freminal_move_keys=` options work as they do on\n`A`: they ask freminal to turn a click in the prompt into cursor keys or a click\nreport (see `OSC 133 ; A`), and the new prompt replaces whatever the previous one asked for.\n\nThe proposal's fresh-line behaviour is not implemented.\n",
     "example": null,
     "family": "osc",
     "gap": {
@@ -5946,7 +6663,7 @@
     ],
     "status": "partial",
     "summary": "Starts a new prompt like A, first finishing the open command with the same aid.",
-    "syntax": "OSC 133 ; N [ ; aid=id ] [ ; k=kind ] ST"
+    "syntax": "OSC 133 ; N [ ; aid=id ] [ ; k=kind ] [ ; cl=value ] [ ; click_events=1|2 ] [ ; freminal_move_keys=1 ] ST"
   },
   {
     "codes": null,
@@ -6020,7 +6737,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Supports both the single-sequence `File=` form and the multipart\n`MultipartFile=` / `FilePart=` / `FileEnd` form. In the single-sequence form\nthe arguments are `key=value` pairs separated by semicolons, a colon ends\nthem, and the base64-encoded file contents follow the colon:\n`OSC 1337 ; File=inline=1;width=auto : base64 ST`. A `File=` sequence with no\ncolon is ignored. Arguments (name, size, width, height, aspect ratio, inline,\ncursor) use the shared bounded key-value tokenizer.\n",
+    "description": "Supports both the single-sequence `File=` form and the multipart\n`MultipartFile=` / `FilePart=` / `FileEnd` form. In the single-sequence form\nthe arguments are `key=value` pairs separated by semicolons, a colon ends\nthem, and the base64-encoded file contents follow the colon:\n`OSC 1337 ; File=inline=1;width=auto : base64 ST`. A `File=` sequence with no\ncolon is ignored. Only images with `inline=1` are displayed; without it (the default, which is\niTerm2's download form) the sequence is ignored. The recognised arguments are name, size, width,\nheight, aspect ratio, inline and cursor; at most 64 arguments are read, and any after that are\nignored.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6045,6 +6762,34 @@
     "status": "done",
     "summary": "Displays an image inline in the terminal, in one sequence or as multipart chunks.",
     "syntax": "OSC 1337 ; File=args : base64 ST"
+  },
+  {
+    "codes": null,
+    "concepts": [
+      "osc-parsing"
+    ],
+    "description": "Only `File=`, `MultipartFile=`, `FilePart=` and `FileEnd` are acted on (see the iTerm2\nInline Image entry). Any other OSC 1337 sub-command, such as `SetMark`, `CurrentDir=` or\n`SetUserVar=`, is read to its terminator and ignored: it changes nothing and nothing is written\nback.",
+    "example": null,
+    "family": "osc",
+    "gap": {
+      "importance": "low",
+      "planned": null
+    },
+    "id": "osc-1337-other",
+    "mnemonic": null,
+    "name": "iTerm2 Other Sub-Commands",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": null,
+        "section": "Proprietary Escape Codes",
+        "source": "iterm2-escape-codes"
+      }
+    ],
+    "status": "stub",
+    "summary": "iTerm2 proprietary sub-commands other than the file and image transfer ones are consumed and ignored.",
+    "syntax": "OSC 1337 ; command ST"
   },
   {
     "codes": null,
@@ -6080,7 +6825,7 @@
     "example": null,
     "family": "osc",
     "gap": {
-      "importance": "low",
+      "importance": "not-planned",
       "planned": null
     },
     "id": "osc-14",
@@ -6089,14 +6834,14 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-4.1019",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
       }
     ],
     "status": "stub",
-    "summary": "Recognised and ignored; the mouse pointer's color is not customizable.",
+    "summary": "Recognised and ignored; freminal deliberately has no custom pointer color.",
     "syntax": "OSC 14 ; spec ST"
   },
   {
@@ -6108,7 +6853,7 @@
     "example": null,
     "family": "osc",
     "gap": {
-      "importance": "low",
+      "importance": "not-planned",
       "planned": null
     },
     "id": "osc-15",
@@ -6117,14 +6862,14 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-5.101A",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
       }
     ],
     "status": "stub",
-    "summary": "Recognised and ignored; freminal has no Tektronix emulation mode.",
+    "summary": "Recognised and ignored; freminal deliberately has no Tektronix emulation mode.",
     "syntax": "OSC 15 ; spec ST"
   },
   {
@@ -6136,7 +6881,7 @@
     "example": null,
     "family": "osc",
     "gap": {
-      "importance": "low",
+      "importance": "not-planned",
       "planned": null
     },
     "id": "osc-16",
@@ -6145,14 +6890,14 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-6.101B",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
       }
     ],
     "status": "stub",
-    "summary": "Recognised and ignored; freminal has no Tektronix emulation mode.",
+    "summary": "Recognised and ignored; freminal deliberately has no Tektronix emulation mode.",
     "syntax": "OSC 16 ; spec ST"
   },
   {
@@ -6160,7 +6905,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "A set overrides the color used for selection quads and the command-block\nhover tint; `?` replies `OSC 17 ; rgb:RRRR/GGGG/BBBB ST` from the override,\nor the theme color when none is set. If OSC 21 has made the selection\nbackground dynamic, each selected cell takes that cell's own text color as its\nbackground (reverse video, when the selection foreground is dynamic too), and\n`?` reports the theme color because this reply has no way to say \"no single\ncolor\".\n",
+    "description": "A set overrides the color used for selection quads and the command-block\nhover tint; `?` replies `OSC 17 ; rgb:RRRR/GGGG/BBBB ST` from the override,\nor the theme color when none is set. If OSC 21 has made the selection\nbackground dynamic, each selected cell takes that cell's own text color as its\nbackground (reverse video, when the selection foreground is dynamic too), and\n`?` reports the theme color because this reply has no way to say \"no single\ncolor\".\n\nThe reply ends with the terminator the query ended with, BEL for BEL and ST for ST.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6170,7 +6915,7 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-7.101C",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
@@ -6189,7 +6934,7 @@
     "example": null,
     "family": "osc",
     "gap": {
-      "importance": "low",
+      "importance": "not-planned",
       "planned": null
     },
     "id": "osc-18",
@@ -6198,14 +6943,14 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-8.101D",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
       }
     ],
     "status": "stub",
-    "summary": "Recognised and ignored; freminal has no Tektronix emulation mode.",
+    "summary": "Recognised and ignored; freminal deliberately has no Tektronix emulation mode.",
     "syntax": "OSC 18 ; spec ST"
   },
   {
@@ -6213,7 +6958,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "A set overrides the foreground used for selected text; `?` replies\n`OSC 19 ; rgb:RRRR/GGGG/BBBB ST` from the override, or the theme color when\nnone is set. If OSC 21 has made the selection\nforeground dynamic, each selected glyph is drawn in that cell's own background\ncolor (reverse video, when the selection background is dynamic too), and `?`\nreports the theme color because this reply has no way to say \"no single\ncolor\".\n",
+    "description": "A set overrides the foreground used for selected text; `?` replies\n`OSC 19 ; rgb:RRRR/GGGG/BBBB ST` from the override, or the theme color when\nnone is set. If OSC 21 has made the selection\nforeground dynamic, each selected glyph is drawn in that cell's own background\ncolor (reverse video, when the selection background is dynamic too), and `?`\nreports the theme color because this reply has no way to say \"no single\ncolor\".\n\nThe reply ends with the terminator the query ended with, BEL for BEL and ST for ST.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6223,7 +6968,7 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-1-9.101E",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
@@ -6248,7 +6993,7 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-2.FB9",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
@@ -6263,7 +7008,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Kitty's color-control protocol: one sequence carries any number of\n`key=value` fields, applied in order. A key is a palette index from 0 to 255\nor one of `foreground`, `background`, `selection_background`,\n`selection_foreground`, `cursor`, `cursor_text`, `visual_bell` and\n`transparent_background_color1` to `transparent_background_color7`.\n\n- `key=<color>` sets the color. Any color spec the other color sequences take\n  works. A trailing `@alpha` is accepted on every key and has an effect only on\n  the transparent background keys (see below).\n- A bare `key`, with no `=`, restores the default.\n- An empty `key=` makes the slot dynamic. It is ignored for `foreground`,\n  `background` and palette entries, which have no dynamic form.\n- `key=?` queries the color.\n\nA palette key may be written with leading zeros (`007` is entry 7), and so may\nthe digit of a transparent background key (`transparent_background_color007` is\nslot 7); the reply repeats the key exactly as it was sent.\n\nA dynamic slot follows the screen: a dynamic `selection_background` is the\ncell's own text color and a dynamic `selection_foreground` is the cell's own\nbackground color (reverse video when both are dynamic; a color you set stays\nthat color whatever the cell, and a default is the theme color), the cursor takes the color of the text under it, and the text\nunder the cursor takes the color of the cell's background. A dynamic\n`visual_bell` keeps the usual flash, as the default does; only a color you set\ntints it. `cursor_text` and `visual_bell` have no color by default, so the text\nunder the cursor keeps its own color and the bell flashes as it always has.\n\nThe text under the cursor is recolored only while the cursor is a focused,\nvisible, solid block. A bar or underline cursor, an unfocused (hollow) cursor,\nthe off phase of a blinking cursor, a hidden cursor, a cursor scrolled out of\nview, and a cursor over text scaled by the text-sizing protocol leave the text\nas it is.\n\nA sequence that holds at least one query or unknown key gets one reply,\n`OSC 21 ; key=value ; … ST`, with the fields in request order. Colors are\nreported as 8-bit `rgb:rr/gg/bb`; a set transparent background color is\nreported as `rgb:rr/gg/bb@x.xxxx`, and one that follows the window reports the\ncurrent `background_opacity`. A slot with no single color (dynamic, or\n`cursor_text` and `visual_bell` at their defaults) is reported as `key=` with\nnothing after it. A key freminal does not know is reported as\n`unknown=<name in unpadded base64>`, never echoed back as typed. That includes\nkitty's own window-chrome keys and a transparent key whose number is not 1 to 7\n(`0`, `8`, `10`, `1x`, or no digits).\n\nThe transparent background keys name up to seven colors that are drawn at their\nown opacity. `key=colour@alpha` sets one; an alpha is clamped to the range -1 to\n1, spaces around it are ignored, and a negative, absent or non-numeric alpha\nmakes the color follow `background_opacity`. `key=?` answers an empty value while the slot is unset.\nUnlike kitty, `key=` with an empty value unsets the slot, which also hides a\nconfigured color, and a bare `key` restores the configured color. A cell whose\nbackground is exactly a listed color is drawn at that color's opacity, but only\nwhile `background_opacity` is below 1. A color listed twice multiplies its\nopacities, reverse-video cells stay opaque, and faint cells are drawn at half\nthe listed opacity. If the listed color is the default background, the whole\npane background uses the listed opacity alone, where kitty also multiplies it by\nthe window opacity. While a background image, or an image placed below the\ntext, is shown in the pane, listed cells are blended over whatever is beneath\nthem instead of showing exactly their opacity. The color stack saves and restores the slots; a full reset\nclears them and a soft reset keeps them.\n\nA sequence is limited to 16 KiB and 512 fields; the rest is dropped. A request\nthat carries neither a query nor an unknown key sends no reply. The colors\nsaved by the color stack include the ones set here.\n",
+    "description": "Kitty's color-control protocol: one sequence carries any number of\n`key=value` fields, applied in order. A key is a palette index from 0 to 255\nor one of `foreground`, `background`, `selection_background`,\n`selection_foreground`, `cursor`, `cursor_text`, `visual_bell` and\n`transparent_background_color1` to `transparent_background_color7`.\n\n- `key=<color>` sets the color. Any color spec the other color sequences take\n  works. A trailing `@alpha` is accepted on every key and has an effect only on\n  the transparent background keys (see below).\n- A bare `key`, with no `=`, restores the default.\n- An empty `key=` makes the slot dynamic. It is ignored for `foreground`,\n  `background` and palette entries, which have no dynamic form.\n- `key=?` queries the color.\n\nA palette key may be written with leading zeros (`007` is entry 7), and so may\nthe digit of a transparent background key (`transparent_background_color007` is\nslot 7); the reply repeats the key exactly as it was sent.\n\nA dynamic slot follows the screen: a dynamic `selection_background` is the\ncell's own text color and a dynamic `selection_foreground` is the cell's own\nbackground color (reverse video when both are dynamic; a color you set stays\nthat color whatever the cell, and a default is the theme color), the cursor takes the color of the text under it, and the text\nunder the cursor takes the color of the cell's background. A dynamic\n`visual_bell` keeps the usual flash, as the default does; only a color you set\ntints it. `cursor_text` and `visual_bell` have no color by default, so the text\nunder the cursor keeps its own color and the bell flashes as it always has.\n\nThe text under the cursor is recolored only while the cursor is a focused,\nvisible, solid block. A bar or underline cursor, an unfocused (hollow) cursor,\nthe off phase of a blinking cursor, a hidden cursor, a cursor scrolled out of\nview, and a cursor over text scaled by the text-sizing protocol leave the text\nas it is.\n\nA sequence that holds at least one query or unknown key gets one reply,\n`OSC 21 ; key=value ; … ST`, with the fields in request order. Colors are\nreported as 8-bit `rgb:rr/gg/bb`; a set transparent background color is\nreported as `rgb:rr/gg/bb@x.xxxx`, and one that follows the window reports the\ncurrent `background_opacity`. A slot with no single color (dynamic, or\n`cursor_text` and `visual_bell` at their defaults) is reported as `key=` with\nnothing after it. A key freminal does not know is reported as\n`unknown=<name in unpadded base64>`, never echoed back as typed. That includes\nkitty's own window-chrome keys and a transparent key whose number is not 1 to 7\n(`0`, `8`, `10`, `1x`, or no digits).\n\nThe transparent background keys name up to seven colors that are drawn at their\nown opacity. `key=colour@alpha` sets one; an alpha is clamped to the range -1 to\n1, spaces around it are ignored, and a negative, absent or non-numeric alpha\nmakes the color follow `background_opacity`. `key=?` answers an empty value while the slot is unset.\nUnlike kitty, `key=` with an empty value unsets the slot, which also hides a\nconfigured color, and a bare `key` restores the configured color. A cell whose\nbackground is exactly a listed color is drawn at that color's opacity, but only\nwhile `background_opacity` is below 1. A color listed twice multiplies its\nopacities, reverse-video cells stay opaque, and faint cells are drawn at half\nthe listed opacity. If the listed color is the default background, the whole\npane background uses the listed opacity alone, where kitty also multiplies it by\nthe window opacity. While a background image, or an image placed below the\ntext, is shown in the pane, listed cells are blended over whatever is beneath\nthem instead of showing exactly their opacity. The color stack saves and restores the slots; a full reset\nclears them and a soft reset keeps them.\n\nA sequence is limited to 16 KiB and 512 fields; the rest is dropped. A request\nthat carries neither a query nor an unknown key sends no reply. The colors\nsaved by the color stack include the ones set here.\n\nThe reply ends with the terminator the query ended with, BEL for BEL and ST for ST.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6288,7 +7033,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "The first byte chooses the operation: `=` or no prefix sets (replacing the\ntop of a 16-entry stack), `>` pushes, `<` pops, and `?` queries, always\nreplying with the current shape, its support and the default/grabbed shapes.\nNames are the standard CSS cursor names plus kitty's legacy aliases; an\nunknown name is ignored.\n\nThe shape only applies over terminal content — the command-block gutter, a\nfold placeholder and URL hover take precedence — and each screen (main and\nalternate) keeps its own stack, which persists across screen switches and is\ncleared by a full reset.\n",
+    "description": "The first byte chooses the operation: `=` or no prefix sets (replacing the\ntop of a 16-entry stack), `>` pushes, `<` pops, and `?` queries. Names are the standard CSS cursor names plus\nkitty's legacy aliases; an unknown name in a set or push is ignored, and at most 64 names\n(empty ones included) are read from one sequence, the rest being dropped.\n\nA query replies `OSC 22 ; item , item ... ST`, one item per name asked about, in order. A\nsupported name answers `1` and an unsupported or unknown one `0`. `__current__` answers the\nCSS name of the shape on top of the screen's stack, or `0` when none is set, and `__default__`\nand `__grabbed__` answer `default`. A query with no names is one empty name, so it answers\n`22;0`. Names past the 64th are not answered, so a long query gets at most 64 items.\n\nThe shape only applies over terminal content — the command-block gutter, a\nfold placeholder and URL hover take precedence — and each screen (main and\nalternate) keeps its own stack, which persists across screen switches and is\ncleared by a full reset.\n\nThe reply ends with the terminator the query ended with, BEL for BEL and ST for ST.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6369,7 +7114,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Takes any number of `index ; spec` pairs; an odd number of fields drops the\nwhole sequence, and one bad pair is skipped while the rest still apply. A\n`spec` of `?` queries the entry; the reply is\n`OSC 4 ; index ; rgb:RRRR/GGGG/BBBB ST`.\n\nA color `spec` (shared with OSC 10-19) may be `#RGB`, `#RRGGBB`,\n`#RRRGGGBBB`, `#RRRRGGGGBBBB`, `rgb:R/G/B`, `rgbi:R/G/B` (floating point), an\nX11 color name, or a CSS `oklch()` / `lab()` value; prefixes are\ncase-insensitive and surrounding whitespace is trimmed. A `#` value with fewer\nthan 16 bits per channel keeps its digits as the most significant bits, so\n`#3a7` is `30/a0/70`. An `rgb:` channel of 1, 3 or 4 digits is scaled to 8 bits\nwith rounding (`f` and `ff` are both full intensity, `0ff` is `10`), and an\n`rgbi:` channel is a plain decimal number (an optional sign, digits with an\noptional point, an optional exponent): `inf` and `nan` are rejected.\n\nBecause cells keep the palette index rather than a resolved color, changing a\npalette entry recolors text already on screen, and the basic ANSI colors\n(0-15) follow a palette override too.\n",
+    "description": "Takes any number of `index ; spec` pairs; an odd number of fields drops the\nwhole sequence, and one bad pair is skipped while the rest still apply. A\n`spec` of `?` queries the entry; the reply is\n`OSC 4 ; index ; rgb:RRRR/GGGG/BBBB ST`.\n\nA color `spec` (shared with OSC 10-19) may be `#RGB`, `#RRGGBB`,\n`#RRRGGGBBB`, `#RRRRGGGGBBBB`, `rgb:R/G/B`, `rgbi:R/G/B` (floating point), an\nX11 color name, or a CSS `oklch()` / `lab()` value; prefixes are\ncase-insensitive and surrounding whitespace is trimmed. A `#` value with fewer\nthan 16 bits per channel keeps its digits as the most significant bits, so\n`#3a7` is `30/a0/70`. An `rgb:` channel of 1, 3 or 4 digits is scaled to 8 bits\nwith rounding (`f` and `ff` are both full intensity, `0ff` is `10`), and an\n`rgbi:` channel is a plain decimal number (an optional sign, digits with an\noptional point, an optional exponent): `inf` and `nan` are rejected.\n\nBecause cells keep the palette index rather than a resolved color, changing a\npalette entry recolors text already on screen, and the basic ANSI colors\n(0-15) follow a palette override too.\n\nThe reply ends with the terminator the query ended with, BEL for BEL and ST for ST.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6379,7 +7124,7 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-4;c;spec.123F",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
@@ -6425,7 +7170,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "`Pc` names where to write or read; `Pd` is the base64 payload, or `?` to query\nit back. Each `Pc` character is read on its own, as kitty does: `c` and `s` are\nthe clipboard and `p` is the PRIMARY selection (X11 and Wayland). An empty `Pc`\nis the clipboard. A write goes to every distinct location named; a query is\nanswered once per distinct location, in the order named, each reply carrying\n`c` or `p`. `q` (secondary selection), the cut buffers `0` to `7` and any other\ncharacter are recognised and dropped, because freminal has none of them (xterm\nhas); when nothing supported remains, the sequence does nothing. A location\nthe platform lacks (PRIMARY on macOS and Windows) ignores a write and answers a\nquery with an empty payload.\n\nData is stored as the decoded bytes, unchanged, as `text/plain`, and data that\ndecodes to nothing clears the location. A selection that can only carry text\nignores a write whose bytes are not valid UTF-8, since they cannot be stored\nunchanged. A payload that is not valid base64 (a bad character, misplaced\npadding or a dangling single character) discards the write; trailing padding is\noptional. Queries read text.\n\nA write is governed by `[security] allow_clipboard_write` (`active_pane` by\ndefault — only the focused window's active pane may set the clipboard;\n`all`; or `off`) and is capped at 1 MiB of decoded bytes; a write over the cap\nis dropped whole, never truncated, and shows no error. A query is answered only\nwhen `[security] allow_clipboard_read` is enabled (off by default); a denied\nquery gets an empty reply per location. The reply text itself is cut at\n100 KiB.\n",
+    "description": "`Pc` names where to write or read; `Pd` is the base64 payload, or `?` to query\nit back. Each `Pc` character is read on its own, as kitty does: `c` and `s` are\nthe clipboard and `p` is the PRIMARY selection (X11 and Wayland). An empty `Pc`\nis the clipboard. A write goes to every distinct location named; a query is\nanswered once per distinct location, in the order named, each reply carrying\n`c` or `p`. `q` (secondary selection), the cut buffers `0` to `7` and any other\ncharacter are recognised and dropped, because freminal has none of them (xterm\nhas); when nothing supported remains, the sequence does nothing. A location\nthe platform lacks (PRIMARY on macOS and Windows) ignores a write and answers a\nquery with an empty payload.\n\nData is stored as the decoded bytes, unchanged, as `text/plain`, and data that\ndecodes to nothing clears the location. A selection that can only carry text\nignores a write whose bytes are not valid UTF-8, since they cannot be stored\nunchanged. A payload that is not valid base64 (a bad character, misplaced\npadding or a dangling single character) discards the write; trailing padding is\noptional. Queries read text.\n\nA write is governed by `[security] allow_clipboard_write` (`active_pane` by\ndefault — only the focused window's active pane may set the clipboard;\n`all`; or `off`) and is capped at 1 MiB of decoded bytes; a write over the cap\nis dropped whole, never truncated, and shows no error. A query is answered only\nwhen `[security] allow_clipboard_read` is enabled (off by default); a denied\nquery gets an empty reply per location. The reply text itself is cut at\n100 KiB.\n\nThe reply to a query, denied or answered, ends with the terminator the query ended with, BEL for BEL and ST for ST.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6435,7 +7180,7 @@
     "number": null,
     "references": [
       {
-        "anchor": "h3-Operating-System-Commands",
+        "anchor": "h4-Operating-System-Commands:OSC-Ps;Pt-ST:Ps-=-5-2.101B",
         "page": null,
         "section": null,
         "source": "xterm-ctlseqs"
@@ -6476,7 +7221,7 @@
       "osc-parsing",
       "text-and-width"
     ],
-    "description": "Kitty's text sizing protocol. `meta` is a colon-separated list of `key=value`\npairs and `text` is the text to draw, at most 4096 bytes. The keys are `s`\n(scale, 1 to 7), `w` (width in cells, 0 to 7; 0 lets the terminal work the\nwidth out as it does for ordinary text), `n` and `d` (a fractional scale,\nnumerator and denominator, each 0 to 15, with `d` greater than `n`), and `v`\nand `h` (vertical and horizontal alignment of a fractionally scaled area, 0 to\n2). The text fills a block `s*w` cells wide and `s` cells tall; with `w=0` each\ncharacter gets its own block, `s` cells tall and `s` times its natural width\nwide (a wide character's block is `2s` by `s`). The cursor ends up on the row\nwhere the block starts, `s*w` cells to the right when `w` is non-zero; with\n`w=0` it advances by the sum of the generated blocks' widths (`s=2:w=0` with\n`AB` advances four columns).\n\nA block that does not fit on the line wraps to the next one, or with autowrap\noff backs up to fit; a block larger than the screen is discarded. Writing over\na block follows kitty's rules: a combining character joins the block,\noverwriting the top-left cell erases it, overwriting another cell of its top\nrow turns it into spaces, and text meeting a lower row skips past the block.\nInsert, delete and erase controls (ICH, DCH, ECH, EL, ED, IL, DL) and scrolling\ninside margins erase the blocks they would split. Copying a selection copies a\nblock's text once, and the columns a wrapped block left empty at the end of the\nline above are not copied as spaces. A search finds a block once. A window resize keeps a block\nonly if every row of it keeps its columns.\n\nText wider than its `w` cells is shrunk to fit and centred vertically. When the cursor is on any cell\nof a block, it is drawn over the whole block. Freminal does not reply to this\nsequence: a program detects support by asking for the cursor position before\nand after drawing a test string.\n\nDifferences from kitty: `v` or `h` above 2 is treated as 2; text over 4096\nbytes, or with C1 controls or ill-formed UTF-8, is ignored whole; text wider\nthan `w` is shrunk where kitty clips it; a block pushed off the bottom by IL,\nSD or RI is erased at once; a resize erases a block unless every row keeps it\nin the same columns, where kitty moves it; the large cursor shows on every\ncell of a block, where kitty shows it on the top-left cell only; and a scaled\nblock on a double-width line is ignored. Freminal follows the version 0.51.1\nspecification, not kitty's unreleased 1.0 additions such as partial draw.\n\nAfter a block that reaches the last column of the line the cursor stays on that column and a wrap\nis pending, as it does for ordinary text.\n",
+    "description": "Kitty's text sizing protocol. `meta` is a colon-separated list of `key=value`\npairs and `text` is the text to draw, at most 4096 bytes. The keys are `s`\n(scale, 1 to 7), `w` (width in cells, 0 to 7; 0 lets the terminal work the\nwidth out as it does for ordinary text), `n` and `d` (a fractional scale,\nnumerator and denominator, each 0 to 15, with `d` greater than `n`), and `v`\nand `h` (vertical and horizontal alignment of a fractionally scaled area, 0 to\n2). The text fills a block `s*w` cells wide and `s` cells tall; with `w=0` each\ncharacter gets its own block, `s` cells tall and `s` times its natural width\nwide (a wide character's block is `2s` by `s`). The cursor ends up on the row\nwhere the block starts, `s*w` cells to the right when `w` is non-zero; with\n`w=0` it advances by the sum of the generated blocks' widths (`s=2:w=0` with\n`AB` advances four columns).\n\nA block that does not fit on the line wraps to the next one, or with autowrap\noff backs up to fit; a block larger than the screen is discarded. Writing over\na block follows kitty's rules: a combining character joins the block,\noverwriting the top-left cell erases it, overwriting another cell of its top\nrow turns it into spaces, and text meeting a lower row skips past the block.\nInsert, delete and erase controls (ICH, DCH, ECH, EL, ED, IL, DL) and scrolling\ninside margins erase the blocks they would split. A block that IL, DL or a\nscroll splits is erased on every row, including rows already in the\nscrollback; the character and erase controls clear only its rows on the\nscreen. Copying a selection copies a\nblock's text once, and the columns a wrapped block left empty at the end of the\nline above are not copied as spaces. A search finds a block once. A window resize keeps a block\nonly if every row of it keeps its columns.\n\nText wider than its `w` cells is shrunk to fit and centred vertically. When the cursor is on any cell\nof a block, it is drawn over the whole block. Freminal does not reply to this\nsequence: a program detects support by asking for the cursor position before\nand after drawing a test string.\n\nDifferences from kitty: `v` or `h` above 2 is treated as 2; text over 4096\nbytes, or with C1 controls or ill-formed UTF-8, is ignored whole; text wider\nthan `w` is shrunk where kitty clips it; a block pushed off the bottom by IL,\nSD or RI is erased at once; a resize erases a block unless every row keeps it\nin the same columns, where kitty moves it; the large cursor shows on every\ncell of a block, where kitty shows it on the top-left cell only; and a scaled\nblock on a double-width line is ignored. Freminal follows the version 0.51.1\nspecification, not kitty's unreleased 1.0 additions such as partial draw.\n\nAfter a block that reaches the last column of the line the cursor stays on that column and a wrap\nis pending, as it does for ordinary text.\n",
     "example": "printf \"\\e]66;s=2;Big\\a\\n\\n\"",
     "family": "osc",
     "gap": null,
@@ -6560,7 +7305,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "Follows revision 0.4 of the Program Status Protocol, which kitty also\nsupports. A program reports with colon-separated `key=value` pairs: `state`\n(required: `idle`, `working`, `blocked`, `done`, `error` or `clear`), and\noptionally `kind` (`permission`, `question` or `auth`, with `blocked`),\n`progress` (0 to 100, with `working` or `blocked`), `app`, `id`, and the\nbase64 text values `title` and `msg`. `OSC 7501 ; ? ST` asks whether the\nterminal supports the protocol and is answered with `OSC 7501 ; ? ST`; the\nreply never carries anything a program reported.\n\nEach report replaces the record with the same `id` completely (no `id` is the\nroot record), and `/` in an `id` makes a record the child of the one before\nthe slash. `clear` removes a record and its children, or every record when it\nnames no `id`. A report that breaks a limit, carries bad base64 or has a\ncontrol character in `title` or `msg` is discarded whole. At most 256 records\nare kept; the least recently updated one is dropped to make room.\n\n`working` and `blocked` records are dropped when the shell process exits and\nwhen a new primary shell prompt starts (`OSC 133 ; A` with no `k` or `k=i`, or\n`OSC 133 ; N` with no `k` or `k=i`, from any tool; `k=s`, `k=c` and `k=r` prompts do not count). `idle`, `done` and `error` records are kept.\nA full reset removes every record; a soft reset and switching between the\nprimary and alternate screen leave them alone.\n\nThe most urgent record across every pane of a tab is shown as a badge on the tab\n(error, then blocked, then working, then done), with a tooltip holding the app,\ntitle and message as plain text. The icon of a blocked badge follows its `kind`: a\nquestion mark, a shield, a padlock, or a hand when there is none. A `done` or `error`\nrecord stops showing when you move focus to its pane or type in it. Switching to a tab\ncounts only for that tab's active pane, so a `done` or `error` in a split next to it keeps\nshowing until you focus that pane or type in it.\n\nA pane that becomes blocked, done or failed while you are not looking at it can also\nraise a notification, which obeys the `[notifications]` settings\n(`routing_program_blocked`, `routing_program_done`, `routing_program_error` and\n`enabled`), and can ask the window manager for the window's attention\n(`program_status_attention`). Each pane does this at most once every 10 seconds. The\nseparate `OSC 9 ; 4` progress bar is unaffected.\n",
+    "description": "Follows revision 0.4 of the Program Status Protocol, which kitty also\nsupports. A program reports with colon-separated `key=value` pairs: `state`\n(required: `idle`, `working`, `blocked`, `done`, `error` or `clear`), and\noptionally `kind` (`permission`, `question` or `auth`, with `blocked`),\n`progress` (0 to 100, with `working` or `blocked`), `app`, `id`, and the\nbase64 text values `title` and `msg`. `OSC 7501 ; ? ST` asks whether the\nterminal supports the protocol and is answered with `OSC 7501 ; ? ST`; the\nreply never carries anything a program reported.\n\nEach report replaces the record with the same `id` completely (no `id` is the\nroot record), and `/` in an `id` makes a record the child of the one before\nthe slash. `clear` removes a record and its children, or every record when it\nnames no `id`. A report that breaks a limit, carries bad base64 or has a\ncontrol character in `title` or `msg` is discarded whole. At most 256 records\nare kept; the least recently updated one is dropped to make room.\n\n`working` and `blocked` records are dropped when the shell process exits and\nwhen a new primary shell prompt starts (`OSC 133 ; A` with no `k` or `k=i`, or\n`OSC 133 ; N` with no `k` or `k=i`, from any tool; `k=s`, `k=c` and `k=r` prompts do not count). `idle`, `done` and `error` records are kept.\nA full reset removes every record; a soft reset and switching between the\nprimary and alternate screen leave them alone.\n\nThe most urgent record across every pane of a tab is shown as a badge on the tab\n(error, then blocked, then working, then done), with a tooltip holding the app,\ntitle and message as plain text. The icon of a blocked badge follows its `kind`: a\nquestion mark, a shield, a padlock, or a hand when there is none. A `done` or `error`\nrecord stops showing when you move focus to its pane or type in it. Switching to a tab\ncounts only for that tab's active pane, so a `done` or `error` in a split next to it keeps\nshowing until you focus that pane or type in it.\n\nA pane that becomes blocked, done or failed while you are not looking at it can also\nraise a notification, which obeys the `[notifications]` settings\n(`routing_program_blocked`, `routing_program_done`, `routing_program_error` and\n`enabled`), and can ask the window manager for the window's attention\n(`program_status_attention`). Each pane does this at most once every 10 seconds. The\nseparate `OSC 9 ; 4` progress bar is unaffected.\n\nThe reply ends with the terminator the query ended with, BEL for BEL and ST for ST.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6597,13 +7342,10 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "OSC 777 is rxvt-unicode's way of passing a command to one of its Perl\nextensions, named by the first parameter. Freminal implements the one prefix\nthat other terminals have adopted, `notify`: `OSC 777 ; notify ; title ; body\nST` shows a notification with the given title and body. The body is everything\nafter the second semicolon, so it may itself contain semicolons; with no body\nthe notification has only a title. A sequence with no text at all is ignored.\n\nFreminal does not run rxvt-unicode extensions, so any other prefix is not\ntreated as a command for an extension: the whole text after `OSC 777 ;`,\nprefix included, is shown as the body of a notification with no title, where a\nterminal without that extension would ignore it. The text must be valid\nUTF-8, or the sequence is ignored.\n\nNotifications are opt-in. They are shown only when `[notifications] enabled`\nand `osc_777` are on (both are needed; `osc_777` defaults to on and `enabled`\nto off), and `routing_osc_text` chooses where they appear.\n",
+    "description": "OSC 777 is rxvt-unicode's way of passing a command to one of its Perl\nextensions, named by the first parameter. Freminal implements the one prefix\nthat other terminals have adopted, `notify`: `OSC 777 ; notify ; title ; body\nST` shows a notification with the given title and body. The body is everything\nafter the second semicolon, so it may itself contain semicolons; with no body\nthe notification has only a title. A sequence with no text at all is ignored.\n\nFreminal does not run rxvt-unicode extensions, so a sequence whose first\nparameter is anything other than `notify` is ignored, as in a terminal\nwithout that extension. The text must be valid UTF-8, or the sequence is\nignored.\n\nNotifications are opt-in. They are shown only when `[notifications] enabled`\nand `osc_777` are on (both are needed; `osc_777` defaults to on and `enabled`\nto off), and `routing_osc_text` chooses where they appear.\n",
     "example": null,
     "family": "osc",
-    "gap": {
-      "importance": "low",
-      "planned": null
-    },
+    "gap": null,
     "id": "osc-777",
     "mnemonic": null,
     "name": "rxvt-unicode Extension Command (Desktop Notification)",
@@ -6616,8 +7358,8 @@
         "source": "urxvtperl"
       }
     ],
-    "status": "partial",
-    "summary": "Shows a desktop notification with a title and a body; other rxvt-unicode extension prefixes are shown as plain notifications instead of being ignored.",
+    "status": "done",
+    "summary": "Shows a desktop notification with a title and a body; any other rxvt-unicode extension name is ignored.",
     "syntax": "OSC 777 ; notify ; title ; body ST"
   },
   {
@@ -6625,7 +7367,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "`params` is a `:`-separated list; only an `id=` item is read, which groups\nadjacent links so they highlight together on hover. An empty URI, or no `;`\nat all, ends the current link.\n\nOnly a few schemes actually open on click: `http`, `https`, `ftp` (with\n`//`), `mailto`, and a local `file` URI (an absolute path, no UNC form, and\nno launcher such as `.desktop`, `.exe`, `.sh` or an executable file on\nUnix). Every other scheme is refused, and there is no confirmation prompt.\n",
+    "description": "`params` is a `:`-separated list; only an `id=` item is read, which groups\nadjacent links so they highlight together on hover. An empty URI, or no `;`\nat all, ends the current link. SGR 0 does not end a link; only `OSC 8 ; ;`, a soft reset (DECSTR) or\na full reset (RIS) does.\n\nOnly a few schemes actually open on click: `http`, `https`, `ftp` (with\n`//`), `mailto`, and a local `file` URI (an absolute path, no UNC form, and\nno launcher such as `.desktop`, `.exe`, `.sh` or an executable file on\nUnix). Every other scheme is refused, and there is no confirmation prompt.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6681,7 +7423,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "`state` is `0` (clear), `1` (in progress), `2` (error), `3` (indeterminate) or\n`4` (paused); `progress` is a percentage. States `2`-`4` keep the previous\npercentage when it is omitted. The indeterminate state is shown as a static\nband rather than an animation. A bar that goes 15 seconds without an update\nis hidden automatically, and it is cleared on a full reset. A malformed\nprogress report is discarded; it is never shown as a notification.\n",
+    "description": "`state` is `0` (clear), `1` (in progress), `2` (error), `3` (indeterminate) or\n`4` (paused); `progress` is a percentage. States `2`-`4` keep the previous\npercentage when it is omitted. The indeterminate state is shown as a static\nband rather than an animation. A bar that goes 15 seconds without an update\nis hidden automatically, and it is cleared on a full reset and on a soft reset (DECSTR). A\nmalformed progress report is discarded; it is never shown as a notification.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6691,10 +7433,16 @@
     "number": null,
     "references": [
       {
+        "anchor": "ConEmu_specific_OSC",
+        "page": null,
+        "section": null,
+        "source": "conemu-ansi-escape-codes"
+      },
+      {
         "anchor": "change-progress-state-(osc-94)",
         "page": null,
         "section": null,
-        "source": "conemu"
+        "source": "ghostty-conemu-osc"
       }
     ],
     "status": "done",
@@ -6732,7 +7480,7 @@
       "osc-parsing",
       "osc-99"
     ],
-    "description": "Conformant with kitty 0.49.2: colon-separated `key=value` metadata (id,\npayload type, icon, buttons, focus, expiry and more) followed by the\npayload, reassembled across chunked sequences. The deliberate\ndifferences from kitty are listed in freminal's kitty protocol reference.\n",
+    "description": "Conformant with kitty 0.49.2: colon-separated `key=value` metadata (id,\npayload type, icon, buttons, focus, expiry and more) followed by the\npayload, reassembled across chunked sequences. The deliberate\ndifferences from kitty are listed in freminal's kitty protocol reference.\n\nThe reply to a `p=?` query ends with the terminator the query ended with, BEL for BEL and ST for ST; the activation, close and alive reports are not replies to a query and always end with ST.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -6759,9 +7507,37 @@
     "syntax": "OSC 99 ; metadata ; payload ST"
   },
   {
+    "codes": null,
+    "concepts": [
+      "osc-parsing"
+    ],
+    "description": "An OSC sequence with a number freminal has no meaning for (for example 3, 5, 6, 50,\n105, 106 or 633) is read up to its terminator like any other OSC sequence, then dropped. It changes\nnothing on screen and nothing is written back to the application. The size limits described in the\nOSC parsing page still apply while the string is read.",
+    "example": null,
+    "family": "osc",
+    "gap": {
+      "importance": "not-planned",
+      "planned": null
+    },
+    "id": "osc-other",
+    "mnemonic": null,
+    "name": "Unassigned OSC Numbers",
+    "number": null,
+    "references": [
+      {
+        "anchor": "h3-Operating-System-Commands",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      }
+    ],
+    "status": "stub",
+    "summary": "An OSC string whose number freminal does not know is consumed to its terminator and ignored.",
+    "syntax": "OSC Ps ; Pt ST"
+  },
+  {
     "codes": "0",
     "concepts": [],
-    "description": null,
+    "description": "`CSI m` with no parameter is the same. Colours, weight, decorations, blink, reverse video and\nconcealment all return to the default. An open OSC 8 hyperlink is not part of the rendition, so\nSGR 0 does not end it: a link ends only at `OSC 8 ; ;` (or at a soft or full reset).\n",
     "example": null,
     "family": "sgr",
     "gap": null,
@@ -7195,13 +7971,10 @@
   {
     "codes": "28",
     "concepts": [],
-    "description": null,
+    "description": "Clears the concealed attribute for the text written after it. Text already written as concealed\nstays concealed; only a DECCARA with SGR 28 changes cells already on the screen. SGR 0 also clears\nthe attribute, and a DECRQSS `m` reply stops reporting `8`.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "not-planned",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-28",
     "mnemonic": null,
     "name": "Reveal",
@@ -7212,10 +7985,16 @@
         "page": null,
         "section": "8.3.117",
         "source": "ecma-48"
+      },
+      {
+        "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Pm-m.1CA7",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
       }
     ],
-    "status": "stub",
-    "summary": "Reverses conceal (SGR 8); freminal recognises this but conceal already has no visual effect to reverse.",
+    "status": "done",
+    "summary": "Reverses conceal (SGR 8): the text that follows is drawn again.",
     "syntax": "CSI 28 m"
   },
   {
@@ -7548,14 +8327,13 @@
   },
   {
     "codes": "51",
-    "concepts": [],
-    "description": null,
+    "concepts": [
+      "sgr-decorations"
+    ],
+    "description": "Consecutive framed cells share one rectangle: the left edge is drawn where the framing starts and the right edge where it ends, so the result does not depend on how the text was split into runs. The frame uses the foreground color. SGR 52 replaces it (the two share one state, the last one wins); SGR 54 and SGR 0 clear it. Inside a text-sizing block taller than one row the frame is one rectangle round the whole block, with no line between its rows.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "low",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-51",
     "mnemonic": null,
     "name": "Framed",
@@ -7568,20 +8346,19 @@
         "source": "ecma-48"
       }
     ],
-    "status": "stub",
-    "summary": "Draws a frame around following text; freminal recognises this but does not render it.",
+    "status": "done",
+    "summary": "Draws a rectangle around following text.",
     "syntax": "CSI 51 m"
   },
   {
     "codes": "52",
-    "concepts": [],
-    "description": null,
+    "concepts": [
+      "sgr-decorations"
+    ],
+    "description": "Each character gets its own ellipse inscribed in the cells it occupies; a double-width character gets a wide ellipse. The ring uses the foreground color. SGR 51 replaces it (the two share one state, the last one wins); SGR 54 and SGR 0 clear it. Inside a text-sizing block taller than one row each character gets one ellipse at the block's size, spanning its rows. A ligature (one glyph the font draws for several characters) still gets one ellipse per character.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "low",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-52",
     "mnemonic": null,
     "name": "Encircled",
@@ -7594,20 +8371,19 @@
         "source": "ecma-48"
       }
     ],
-    "status": "stub",
-    "summary": "Draws a circle around following text; freminal recognises this but does not render it.",
+    "status": "done",
+    "summary": "Draws an ellipse around each following character.",
     "syntax": "CSI 52 m"
   },
   {
     "codes": "53",
-    "concepts": [],
-    "description": null,
+    "concepts": [
+      "sgr-decorations"
+    ],
+    "description": "A line of the font's stroke thickness along the top of the cell, in the foreground color. SGR 55 and SGR 0 clear it. The `Smol` terminfo capability (also answered by XTGETTCAP) advertises this sequence.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "low",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-53",
     "mnemonic": null,
     "name": "Overlined",
@@ -7618,22 +8394,27 @@
         "page": null,
         "section": "8.3.117",
         "source": "ecma-48"
+      },
+      {
+        "anchor": "graphic-rendition-sgr",
+        "page": null,
+        "section": null,
+        "source": "wezterm-escape-sequences"
       }
     ],
-    "status": "stub",
-    "summary": "Draws a line above following text; freminal recognises this but does not render it.",
+    "status": "done",
+    "summary": "Draws a line above following text.",
     "syntax": "CSI 53 m"
   },
   {
     "codes": "54",
-    "concepts": [],
-    "description": null,
+    "concepts": [
+      "sgr-decorations"
+    ],
+    "description": "Clears the single state that SGR 51 and SGR 52 share.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "low",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-54",
     "mnemonic": null,
     "name": "Neither Framed Nor Encircled",
@@ -7646,20 +8427,19 @@
         "source": "ecma-48"
       }
     ],
-    "status": "stub",
-    "summary": "Cancels framed (SGR 51) and encircled (SGR 52); freminal recognises this but neither has a visual effect to cancel.",
+    "status": "done",
+    "summary": "Cancels framed (SGR 51) and encircled (SGR 52).",
     "syntax": "CSI 54 m"
   },
   {
     "codes": "55",
-    "concepts": [],
-    "description": null,
+    "concepts": [
+      "sgr-decorations"
+    ],
+    "description": "Clears the overline. It does not clear an overline drawn by the ideogram attributes (SGR 62 and 63); SGR 65 clears those.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "low",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-55",
     "mnemonic": null,
     "name": "Not Overlined",
@@ -7670,10 +8450,16 @@
         "page": null,
         "section": "8.3.117",
         "source": "ecma-48"
+      },
+      {
+        "anchor": "graphic-rendition-sgr",
+        "page": null,
+        "section": null,
+        "source": "wezterm-escape-sequences"
       }
     ],
-    "status": "stub",
-    "summary": "Cancels overlined (SGR 53); freminal recognises this but overline already has no visual effect to cancel.",
+    "status": "done",
+    "summary": "Cancels overlined (SGR 53).",
     "syntax": "CSI 55 m"
   },
   {
@@ -7747,14 +8533,13 @@
   },
   {
     "codes": "60",
-    "concepts": [],
-    "description": null,
+    "concepts": [
+      "sgr-decorations"
+    ],
+    "description": "In horizontal text, ECMA-48 describes this as an underline; freminal draws it as a single underline. Horizontal writing only: freminal draws no side lines. The line uses the foreground color, not the underline color from SGR 58. SGR 65 and SGR 0 clear it. Last of SGR 60 and 61 wins.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "not-planned",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-60",
     "mnemonic": null,
     "name": "Ideogram Underline or Right Side Line",
@@ -7767,20 +8552,19 @@
         "source": "ecma-48"
       }
     ],
-    "status": "stub",
-    "summary": "Draws an ideogram underline or right-side line; freminal recognises this but does not render it.",
+    "status": "done",
+    "summary": "Draws a single underline, as SGR 4 does.",
     "syntax": "CSI 60 m"
   },
   {
     "codes": "61",
-    "concepts": [],
-    "description": null,
+    "concepts": [
+      "sgr-decorations"
+    ],
+    "description": "In horizontal text, ECMA-48 describes this as a double underline; freminal draws it as one. Horizontal writing only: freminal draws no side lines. The line uses the foreground color, not the underline color from SGR 58. SGR 65 and SGR 0 clear it. Last of SGR 60 and 61 wins.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "not-planned",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-61",
     "mnemonic": null,
     "name": "Ideogram Double Underline, or Double Line on the Right Side",
@@ -7793,20 +8577,19 @@
         "source": "ecma-48"
       }
     ],
-    "status": "stub",
-    "summary": "Draws an ideogram double underline or double right-side line; freminal recognises this but does not render it.",
+    "status": "done",
+    "summary": "Draws a double underline, as SGR 21 does.",
     "syntax": "CSI 61 m"
   },
   {
     "codes": "62",
-    "concepts": [],
-    "description": null,
+    "concepts": [
+      "sgr-decorations"
+    ],
+    "description": "In horizontal text, ECMA-48 describes this as an overline; freminal draws it as a single overline. Horizontal writing only: freminal draws no side lines. The line uses the foreground color, not the underline color from SGR 58. SGR 65 and SGR 0 clear it. Last of SGR 62 and 63 wins.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "not-planned",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-62",
     "mnemonic": null,
     "name": "Ideogram Overline or Left Side Line",
@@ -7819,20 +8602,19 @@
         "source": "ecma-48"
       }
     ],
-    "status": "stub",
-    "summary": "Draws an ideogram overline or left-side line; freminal recognises this but does not render it.",
+    "status": "done",
+    "summary": "Draws a single overline, as SGR 53 does.",
     "syntax": "CSI 62 m"
   },
   {
     "codes": "63",
-    "concepts": [],
-    "description": null,
+    "concepts": [
+      "sgr-decorations"
+    ],
+    "description": "In horizontal text, ECMA-48 describes this as a double overline; freminal draws two lines along the top of the cell, spaced like a double underline. Horizontal writing only: freminal draws no side lines. The line uses the foreground color, not the underline color from SGR 58. SGR 65 and SGR 0 clear it. Last of SGR 62 and 63 wins.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "not-planned",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-63",
     "mnemonic": null,
     "name": "Ideogram Double Overline, or Double Line on the Left Side",
@@ -7845,20 +8627,19 @@
         "source": "ecma-48"
       }
     ],
-    "status": "stub",
-    "summary": "Draws an ideogram double overline or double left-side line; freminal recognises this but does not render it.",
+    "status": "done",
+    "summary": "Draws a double overline.",
     "syntax": "CSI 63 m"
   },
   {
     "codes": "64",
-    "concepts": [],
-    "description": null,
+    "concepts": [
+      "sgr-decorations"
+    ],
+    "description": "A small filled dot centred above each character (centred across a double-width one), inside the top of the cell and in the foreground color. Its diameter follows the font's stroke thickness and is a square on very small cells. If an overline is also drawn, the dot sits just below it, with a one-pixel gap. SGR 65 and SGR 0 clear it. Inside a text-sizing block taller than one row there is one dot per character inside the top of the block, on its top row, at the block's scale. A ligature (one glyph the font draws for several characters) still gets one dot per character.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "not-planned",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-64",
     "mnemonic": null,
     "name": "Ideogram Stress Marking",
@@ -7871,20 +8652,19 @@
         "source": "ecma-48"
       }
     ],
-    "status": "stub",
-    "summary": "Applies ideogram stress marking; freminal recognises this but does not render it.",
+    "status": "done",
+    "summary": "Draws a dot above each following character.",
     "syntax": "CSI 64 m"
   },
   {
     "codes": "65",
-    "concepts": [],
-    "description": null,
+    "concepts": [
+      "sgr-decorations"
+    ],
+    "description": "Clears the ideogram underline, the ideogram overline and the stress marking together. It does not clear SGR 4, 21 or 53.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "not-planned",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-65",
     "mnemonic": null,
     "name": "No Ideogram Attributes",
@@ -7897,8 +8677,8 @@
         "source": "ecma-48"
       }
     ],
-    "status": "stub",
-    "summary": "Resets the effects of SGR 60 through 64; freminal recognises this but none of them have a visual effect to reset.",
+    "status": "done",
+    "summary": "Cancels SGR 60 through 64.",
     "syntax": "CSI 65 m"
   },
   {
@@ -7932,92 +8712,116 @@
   },
   {
     "codes": "73",
-    "concepts": [],
-    "description": null,
+    "concepts": [
+      "sgr-decorations"
+    ],
+    "description": "Characters are drawn at half size, left-aligned in their cell. If both SGR 73 and SGR 74 are set, the small characters are centred vertically. Text inside a text-sizing block keeps the block's own scale, and SGR 73/74 have no effect there. Decorations such as underline stay on the full-size cell. SGR 0 clears it. SGR 75 clears it.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "not-planned",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-73",
     "mnemonic": null,
     "name": "Superscript",
     "number": null,
     "references": [
       {
-        "anchor": "text-attributes-and-rendering",
+        "anchor": "user-content-text-attributes-and-rendering",
         "page": null,
         "section": null,
         "source": "mintty-tips"
+      },
+      {
+        "anchor": "graphic-rendition-sgr",
+        "page": null,
+        "section": null,
+        "source": "wezterm-escape-sequences"
+      },
+      {
+        "anchor": "fractional-scaling",
+        "page": null,
+        "section": null,
+        "source": "kitty-text-sizing"
       }
     ],
-    "status": "stub",
-    "summary": "Renders following text as superscript; freminal recognises this but does not render it.",
+    "status": "done",
+    "summary": "Draws following text at half size, aligned to the top of the cell.",
     "syntax": "CSI 73 m"
   },
   {
     "codes": "74",
-    "concepts": [],
-    "description": null,
+    "concepts": [
+      "sgr-decorations"
+    ],
+    "description": "Characters are drawn at half size, left-aligned in their cell. If both SGR 73 and SGR 74 are set, the small characters are centred vertically. Text inside a text-sizing block keeps the block's own scale, and SGR 73/74 have no effect there. Decorations such as underline stay on the full-size cell. SGR 0 clears it. SGR 75 clears it.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "not-planned",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-74",
     "mnemonic": null,
     "name": "Subscript",
     "number": null,
     "references": [
       {
-        "anchor": "text-attributes-and-rendering",
+        "anchor": "user-content-text-attributes-and-rendering",
         "page": null,
         "section": null,
         "source": "mintty-tips"
+      },
+      {
+        "anchor": "graphic-rendition-sgr",
+        "page": null,
+        "section": null,
+        "source": "wezterm-escape-sequences"
+      },
+      {
+        "anchor": "fractional-scaling",
+        "page": null,
+        "section": null,
+        "source": "kitty-text-sizing"
       }
     ],
-    "status": "stub",
-    "summary": "Renders following text as subscript; freminal recognises this but does not render it.",
+    "status": "done",
+    "summary": "Draws following text at half size, aligned to the bottom of the cell.",
     "syntax": "CSI 74 m"
   },
   {
     "codes": "75",
-    "concepts": [],
-    "description": null,
+    "concepts": [
+      "sgr-decorations"
+    ],
+    "description": "Clears both flags, returning following text to normal size and position.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "not-planned",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-75",
     "mnemonic": null,
     "name": "Neither Superscript Nor Subscript",
     "number": null,
     "references": [
       {
-        "anchor": "text-attributes-and-rendering",
+        "anchor": "user-content-text-attributes-and-rendering",
         "page": null,
         "section": null,
         "source": "mintty-tips"
+      },
+      {
+        "anchor": "graphic-rendition-sgr",
+        "page": null,
+        "section": null,
+        "source": "wezterm-escape-sequences"
       }
     ],
-    "status": "stub",
-    "summary": "Cancels superscript (SGR 73) and subscript (SGR 74); freminal recognises this but neither has a visual effect to cancel.",
+    "status": "done",
+    "summary": "Cancels superscript (SGR 73) and subscript (SGR 74).",
     "syntax": "CSI 75 m"
   },
   {
     "codes": "8",
     "concepts": [],
-    "description": null,
+    "description": "Concealed text keeps its cell and its background colour, including the swapped colours under reverse\nvideo (SGR 7). No glyph is drawn, and neither is any decoration: underline, strikethrough, overline,\nframing, ideogram lines and stress marks are all left out. The cursor, the selection highlight and\nURL hover are drawn as usual. The characters stay in the buffer, so selecting concealed text and\ncopying it copies the text, as in xterm. Superscript and subscript text and text-sizing blocks are\nhidden the same way. SGR 28 reveals the text, and SGR 0 clears the attribute.\n\nCells hold the attribute, so a program that reads the screen back, or scrolls it, sees the same\nstate. A DECRQSS `m` reply reports concealment as `8` after reverse video's `7` (xterm's order).\nDECCARA applies SGR 8 and 28 as well, since it takes any SGR list. The terminfo entry declares `invis`\nand the conceal part of `sgr`.\n",
     "example": null,
     "family": "sgr",
-    "gap": {
-      "importance": "not-planned",
-      "planned": null
-    },
+    "gap": null,
     "id": "sgr-8",
     "mnemonic": null,
     "name": "Conceal or Hide",
@@ -8028,10 +8832,16 @@
         "page": null,
         "section": "8.3.117",
         "source": "ecma-48"
+      },
+      {
+        "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Pm-m.1CA7",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
       }
     ],
-    "status": "stub",
-    "summary": "Marks following text as concealed; freminal recognises this but the text stays visible.",
+    "status": "done",
+    "summary": "Hides the text that follows: the cells keep their background but draw no glyph and no decoration.",
     "syntax": "CSI 8 m"
   },
   {

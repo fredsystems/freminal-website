@@ -180,6 +180,24 @@
     "label": "Rename Tab"
   },
   {
+    "action": "add_tab_to_new_group",
+    "defaults": [],
+    "description": "Put the active tab in a new group and open the group editor.",
+    "label": "Add Tab to New Group"
+  },
+  {
+    "action": "remove_tab_from_group",
+    "defaults": [],
+    "description": "Take the active tab out of its group.",
+    "label": "Remove Tab from Group"
+  },
+  {
+    "action": "toggle_tab_group_collapsed",
+    "defaults": [],
+    "description": "Collapse the active tab's group (a collapsed group is expanded from its chip).",
+    "label": "Collapse Tab's Group"
+  },
+  {
     "action": "copy",
     "defaults": [
       {

@@ -6,12 +6,6 @@
     "url": "https://ecma-international.org/publications-and-standards/standards/ecma-48/"
   },
   {
-    "id": "dec-std-070",
-    "kind": "specification",
-    "title": "DEC STD 070 Video Systems Reference Manual (EL-SM070-00, Rev. H, December 1991)",
-    "url": "https://bitsavers.org/pdf/dec/standards/EL-SM070-00_DEC_STD_070_Video_Systems_Reference_Manual_Dec91.pdf"
-  },
-  {
     "id": "vt510",
     "kind": "specification",
     "title": "VT510 Video Terminal Programmer Information (EK-VT510-RM, 1st edition, November 1993)",
@@ -28,12 +22,6 @@
     "kind": "de-facto",
     "title": "XTerm Control Sequences (ctlseqs.txt)",
     "url": "https://invisible-island.net/xterm/ctlseqs/ctlseqs.html"
-  },
-  {
-    "id": "xterm-source",
-    "kind": "de-facto",
-    "title": "XTerm — Terminal Emulator for the X Window System (source distribution)",
-    "url": "https://invisible-island.net/xterm/xterm.html"
   },
   {
     "id": "kitty-keyboard",
@@ -174,7 +162,7 @@
     "url": "https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda"
   },
   {
-    "id": "conemu",
+    "id": "ghostty-conemu-osc",
     "kind": "de-facto",
     "title": "Ghostty: ConEmu Extensions (OSC 9;n)",
     "url": "https://ghostty.org/docs/vt/osc/conemu"
@@ -190,6 +178,12 @@
     "kind": "de-facto",
     "title": "Semantic prompts (OSC 133) proposal, Per Bothner",
     "url": "https://gitlab.freedesktop.org/Per_Bothner/specifications/-/blob/master/proposals/semantic-prompts.md"
+  },
+  {
+    "id": "wezterm-escape-sequences",
+    "kind": "de-facto",
+    "title": "WezTerm: escape sequences (graphic rendition, SGR 53, 55 and 73-75)",
+    "url": "https://wezterm.org/escape-sequences.html"
   },
   {
     "id": "wezterm-shell-integration",
