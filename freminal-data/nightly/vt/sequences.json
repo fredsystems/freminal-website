@@ -1396,7 +1396,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "A bare `CSI c` or `CSI 0 c` requests the report; any other parameter is\nignored. The reply is `CSI ? 65 ; 1 ; 4 ; 17 ; 18 ; 22 c`: a VT500-level\nterminal (65) that claims these features:\n\n- 1: 132 columns\n- 4: sixel graphics\n- 17: terminal state interrogation, backed today by DECRQSS and DECRQM. DECRQPSR (`CSI Ps $ w`,\n  which reports the cursor information, DECCIR, and the tab stops, DECTABSR) and DECRQTSR\n  (`CSI Ps $ u`) are not implemented yet and are planned\n- 18: windowing capability, the DEC windowing extension that adds left and right margins (DECLRMM\n  and DECSLRM)\n- 22: ANSI color\n\nIt does not claim a printer port (2) or selective erase (6), which freminal does not\nimplement. In VT52 mode `ESC Z` answers `ESC / Z` instead.\n",
+    "description": "A bare `CSI c` or `CSI 0 c` requests the report; any other parameter is\nignored. The reply is `CSI ? 65 ; 1 ; 4 ; 17 ; 18 ; 22 c`: a VT500-level\nterminal (65) that claims these features:\n\n- 1: 132 columns\n- 4: sixel graphics\n- 17: terminal state interrogation, backed by DECRQM, DECRQSS, DECRQPSR (`CSI Ps $ w`, which\n  reports the cursor information and the tab stops) and DECRSPS (which restores them), the same set\n  xterm backs it with. DECRQTSR (`CSI Ps $ u`) and DECRSTS are deliberately not implemented, as in\n  xterm\n- 18: windowing capability, the DEC windowing extension that adds left and right margins (DECLRMM\n  and DECSLRM)\n- 22: ANSI color\n\nIt does not claim a printer port (2) or selective erase (6), which freminal does not\nimplement. In VT52 mode `ESC Z` answers `ESC / Z` instead.\n",
     "example": null,
     "family": "csi",
     "gap": null,
@@ -1819,6 +1819,85 @@
     "status": "done",
     "summary": "Reports whether a standard ANSI mode is set, reset, or not recognised.",
     "syntax": "CSI Pa $p"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "`CSI 1 $ w` answers with the cursor information report (DECCIR):\n`DCS 1 $ u Pr ; Pc ; Pp ; Srend ; Satt ; Sflag ; Pgl ; Pgr ; Scss ; Sdesig ST`. A terminal with\ndefault state answers `ESC P 1 $ u 1;1;1;@;@;@;0;2;@;BBBB ESC \\`. The fields are:\n\n- `Pr` and `Pc`: the cursor's row and column, absolute and 1-based. Unlike CPR, origin mode (DECOM)\n  and the left and right margins do not change them. A cursor with a pending wrap reports the column\n  last written: the line's last column, which is the right margin, or the screen edge for text\n  written right of the margin.\n- `Pp`: the page, always 1, because freminal has one page.\n- `Srend`: the rendition of the next character written, as `@` plus bit 4 (8) reverse video, bit 3\n  (4) blink, bit 2 (2) underline and bit 1 (1) bold. The underline bit is set for every underline\n  style, not only for SGR 4 (xterm sets it for SGR 4 alone).\n- `Satt`: the selective-erase attribute, always `@`, because selective erase is not supported.\n- `Sflag`: `@` plus bit 4 (8) a pending wrap, bit 3 (4) a pending SS3, bit 2 (2) a pending SS2 and\n  bit 1 (1) origin mode.\n- `Pgl` and `Pgr`: the slot (0 to 3) invoked into GL and into GR.\n- `Scss`: which slots hold a 96-character set, always `@`, because every supported set has 94\n  characters.\n- `Sdesig`: the set designated in G0, G1, G2 and G3, one final character each and no separators:\n  `B` (ASCII), `A` (United Kingdom) or `0` (DEC Special Graphics).\n\n`CSI 2 $ w` answers with the tab stop report (DECTABSR): `DCS 2 $ u c / c / ... ST`, the 1-based\ncolumn of every tab stop inside the current width, separated by `/`; with no stop set the reply is\n`DCS 2 $ u ST`. The list is never truncated (xterm stops after 26 stops).\n\nPs 0, any other value and an omitted Ps get no reply. Only the first parameter is read; later\n`;`-separated values are ignored. The reply is framed like every other reply (7-bit or 8-bit\ncontrols, as S8C1T selects) and comes after any reply already written for an earlier request. A\nrequest the GUI answers, such as an allowed OSC 52 clipboard read, can be answered after it.\nDECRSPS restores either report.\n",
+    "example": null,
+    "family": "csi",
+    "gap": null,
+    "id": "csi-decrqpsr",
+    "mnemonic": "DECRQPSR",
+    "name": "Request Presentation State Report",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": "DECRQPSR.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
+        "anchor": null,
+        "page": "DECCIR.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
+        "anchor": null,
+        "page": "DECTABSR.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
+        "anchor": null,
+        "page": null,
+        "section": "5.13.2",
+        "source": "dec-std-070"
+      },
+      {
+        "anchor": "h4-Functions-using-CSI-_-ordered-by-the-final-character-lparen-s-rparen:CSI-Ps-$-w.1D08",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      }
+    ],
+    "status": "done",
+    "summary": "Reports the cursor information (Ps 1) or the tab stops (Ps 2) in a form DECRSPS can restore.",
+    "syntax": "CSI Ps $ w"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "The terminal state report this sequence requests has a device-specific format that DEC tells\nsoftware not to rely on, so freminal does not answer it. xterm does not answer it either.\n",
+    "example": null,
+    "family": "csi",
+    "gap": {
+      "importance": "not-planned",
+      "planned": null
+    },
+    "id": "csi-decrqtsr",
+    "mnemonic": "DECRQTSR",
+    "name": "Request Terminal State Report",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": "DECRQTSR.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
+        "anchor": null,
+        "page": null,
+        "section": "5.13.2",
+        "source": "dec-std-070"
+      }
+    ],
+    "status": "stub",
+    "summary": "Recognised and ignored; freminal sends no reply.",
+    "syntax": "CSI Ps $ u"
   },
   {
     "codes": null,
@@ -3331,6 +3410,73 @@
   },
   {
     "codes": null,
+    "concepts": [],
+    "description": "The data is a report from DECRQPSR with its first `u` changed to `t`: `DCS 1 $ t` takes the cursor\ninformation report (DECCIR) and `DCS 2 $ t` the tab stop report (DECTABSR). Any other Ps is\nignored. A restore is never answered.\n\nA cursor information restore applies the fields in order, row and column, page, rendition,\nselective-erase attribute, flags, GL, GR, set sizes and the four designators, and stops at the\nfirst invalid field. Fields applied before it stay applied. The row and column must be on the\nscreen and the page must be 1.\n\n- The rendition sets or clears reverse video, blink, underline and bold. A restored underline is\n  a single underline, and a clear underline bit removes every underline style. A set blink bit\n  keeps the current blink rate, or blinks slowly if text was not blinking. The invisible bit can\n  turn concealment on, but a restore never turns it off.\n- The selective-erase attribute is read and ignored.\n- The flags set the pending SS2 or SS3, and origin mode without moving the cursor. The pending\n  wrap flag is restored as xterm does, on whatever column the cursor is on.\n- A designator for a set freminal does not have becomes ASCII. This is what xterm's restore does.\n  It differs from freminal's own designating escape sequence, which leaves the slot unchanged for\n  a set it does not know.\n\nPlacing the cursor settles a pending wrap, so a restore that stops at any field after the row has\nalready settled one; xterm leaves its wrap flag alone until the flags field.\n\nA tab stop restore clears every tab stop, then sets each column listed. It accepts every column\nfrom 1 to the width of the screen, so a report from DECRQPSR restores to the same stops. xterm\nrefuses column 1 and every column past 1024.\n",
+    "example": null,
+    "family": "dcs",
+    "gap": null,
+    "id": "dcs-decrsps",
+    "mnemonic": "DECRSPS",
+    "name": "Restore Presentation State",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": "DECRSPS.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
+        "anchor": null,
+        "page": null,
+        "section": "5.13.2",
+        "source": "dec-std-070"
+      },
+      {
+        "anchor": "h4-Device-Control-functions:DCS-Ps-$-t-Pt-ST.EE8",
+        "page": null,
+        "section": null,
+        "source": "xterm-ctlseqs"
+      }
+    ],
+    "status": "done",
+    "summary": "Restores the cursor information (Ps 1) or the tab stops (Ps 2) from a DECRQPSR report.",
+    "syntax": "DCS Ps $ t D...D ST"
+  },
+  {
+    "codes": null,
+    "concepts": [],
+    "description": "DECRSTS restores a terminal state report (DECTSR). That report has a device-specific format which\nDEC tells software not to rely on, and freminal does not send one, as xterm does not. The sequence\nis consumed with no reply and no change to the terminal. Any Ps, including none, is accepted.\n",
+    "example": null,
+    "family": "dcs",
+    "gap": {
+      "importance": "not-planned",
+      "planned": null
+    },
+    "id": "dcs-decrsts",
+    "mnemonic": "DECRSTS",
+    "name": "Restore Terminal State",
+    "number": null,
+    "references": [
+      {
+        "anchor": null,
+        "page": "DECRSTS.html",
+        "section": null,
+        "source": "vt510"
+      },
+      {
+        "anchor": null,
+        "page": null,
+        "section": "5.13.2",
+        "source": "dec-std-070"
+      }
+    ],
+    "status": "stub",
+    "summary": "Recognised and ignored; freminal restores no terminal state from it.",
+    "syntax": "DCS Ps $ p D...D ST"
+  },
+  {
+    "codes": null,
     "concepts": [
       "dcs-apc-limits"
     ],
@@ -3567,7 +3713,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "Motion with no button held is reported as xterm reports it: button code 3 (\"no button\") plus the\nmotion bit and any modifier bits. Under SGR (`?1006`) and SGR-pixel (`?1016`) coordinates that is\n`CSI < 35 ; x ; y M`, with the uppercase final byte of a press; under the default and UTF-8\n(`?1005`) encodings it is `CSI M` with `Cb` = 67.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -6373,7 +6519,7 @@
       "osc-parsing",
       "osc-133-freminal"
     ],
-    "description": "Starts a new command block. `k=i` (the default) is a primary prompt; `k=s`\n(secondary or continuation), `k=c` and `k=r` (right-hand prompt) describe other\nprompts and never start a block. `aid=<id>` names the command, at most 128\nbytes; a marker whose `aid` is longer or is not valid UTF-8 is dropped whole.\n\nA repeated `A` while the open block has not started its output (a prompt\nredraw) changes nothing. An `A` that arrives after the output started and\nbefore any `D` closes that block with no exit code, so shells that never send\n`D` still get tidy blocks.\n\nFreminal's own shell integration sends `aid=freminal-<pid>`. Until a marker\nlike that is seen in a pane, markers from other tools drive the blocks; from\nthen on only freminal's do. See the concept page for details.\n\nA primary `A`, from any emitter, also tells the program-status feature that a\nnew prompt has started, which removes `working` and `blocked` program-status\nrecords (see `OSC 7501`).\n\nThe proposal's fresh-line behaviour (moving to a new line first when the cursor\nis not in the first column) is not implemented.\n\nTwo options ask freminal to act on a click in the prompt. A prompt that carries\nneither gets no click handling. A third, `freminal_move_keys=1`, only changes\nwhich keys `cl=` sends.\n\n- `cl=<value>` asks for cursor keys. Any non-empty value is treated as `line`,\n  as the proposal allows: a click on the input line the cursor is on is\n  answered with that many Left or Right key presses, encoded as freminal encodes\n  those keys under the pane's current modes. The click position counts glyphs,\n  so a wide character or a grapheme cluster counts once, and it is held to the\n  input: not before the cell where `B` was seen, and not past the end of the\n  input. `m`, `v` and `w` (movement across lines, and up and down) are not\n  implemented, so a click on another line does nothing.\n- `click_events=1` or `click_events=2` asks for the click itself, for a shell\n  that places its own cursor (fish 4.1 and later do). Freminal sends one SGR\n  mouse press, `CSI < 0 ; col ; row M`, 1-based. With `1` the row is the screen\n  row; with `2` it is the row relative to the top line of the prompt. A click\n  on or below the prompt row is reported. Any other `click_events` value is\n  ignored.\n\n- `freminal_move_keys=1` is a freminal-private option. It is honoured only on a\n  marker from freminal's own integration (the `aid=freminal-<pid>` form, or the\n  legacy `freminal=1 ; fid=` form) that also carries `cl=`. Emitters should put\n  it last: another terminal may drop the options that follow one it does not\n  know. Freminal accepts any order. Instead of arrow keys, freminal then sends `CSI 64976 u` for\n  a move left and `CSI 64977 u` for a move right. These two byte pairs are a\n  private contract between freminal and its own shell scripts, which bind them to\n  move-only cursor actions; U+FDD0 and U+FDD1 are Unicode noncharacters, so no\n  keyboard layout produces them and no key encoding freminal has emits them. They\n  are sent as plain 7-bit `CSI` whatever DECCKM, the kitty keyboard flags or S8C1T\n  say, because the scripts bind those exact bytes. The point is that a click never\n  runs the user's own Left or Right bindings, such as accepting an autosuggestion.\n  Each key moves the shell's cursor by one glyph (a grapheme cluster), the unit\n  freminal counts for arrow keys too. It asks for nothing on its own, is ignored together with `click_events` (which\n  wins) and on a marker from any other tool, and any value but `1` is ignored.\n\nWhen both `cl=` and `click_events=` are present, `click_events` wins. Each `A`\nreplaces what the previous one asked for, so a prompt that stops asking stops\nbeing clickable. A `k=r` prompt leaves the request alone. `move-keys=` and\n`special_key=` are not implemented and are ignored.\n\nThe click is a left press and release on one cell, with no modifier, that did\nnot dismiss a selection and is not part of a double or triple click. It acts\nonly on the primary screen at the live bottom of a running, active pane with the\ncursor shown and no mouse reporting, and not within about 1.5 double-click\nintervals of the window gaining focus. The `[shell_integration]\nclick_to_move_cursor = false` option (the default is `true`) turns it off for every shell.\n\nDifferences from kitty: freminal acts only on prompts that ask with `cl=` or\n`click_events=`, while kitty also moves the cursor for prompts that do not.\nFreminal does not mute bells after sending keys; it holds the click inside the\ninput instead. A right prompt (zsh `RPROMPT`) is not visible to that clamp, so a\nclick between the input and the right prompt may move the cursor to the end of\nthe input, where the shell can beep.\n\nThe key count comes from the cursor position freminal last saw, so a second\nclick before the shell has redrawn can land off by the first move; kitty has the same\nlimitation. With `click_events=2`, a click above the newest prompt marker (the\nprimary prompt's rows while a secondary `k=s` prompt is showing) is not\nreported, while kitty reports it relative to the primary prompt.\n\nFreminal's own scripts send `cl=line;freminal_move_keys=1` after `aid` in bash\nand zsh. In fish they send `click_events=1` from fish 4.1, `cl=line;freminal_move_keys=1`\nfor fish 3.1 to 4.0.x, and plain `cl=line` for older fish, which then gets arrow\nkeys. bash writes the option as a reference to a variable it does not export, so a\nchild bash that inherits the exported prompt without the script asks for arrows. zsh\nwrites it literally, so a child zsh that inherits an exported `PROMPT` without the\nscript sends the private keys with nothing bound to them and types stray characters\non a click.\n\nA click over a greyed autosuggestion moves the cursor to the end of the input: the\nsuggestion is part of the line Freminal sees, but it is not accepted, and the shell\nmay beep.\n",
+    "description": "Starts a new command block. `k=i` (the default) is a primary prompt; `k=s`\n(secondary or continuation), `k=c` and `k=r` (right-hand prompt) describe other\nprompts and never start a block. `aid=<id>` names the command, at most 128\nbytes; a marker whose `aid` is longer or is not valid UTF-8 is dropped whole.\n\nA repeated `A` while the open block has not started its output (a prompt\nredraw) changes nothing. An `A` that arrives after the output started and\nbefore any `D` closes that block with no exit code, so shells that never send\n`D` still get tidy blocks.\n\nFreminal's own shell integration sends `aid=freminal-<pid>`. Until a marker\nlike that is seen in a pane, markers from other tools drive the blocks; from\nthen on only freminal's do. See the concept page for details.\n\nA primary `A`, from any emitter, also tells the program-status feature that a\nnew prompt has started, which removes `working` and `blocked` program-status\nrecords (see `OSC 7501`).\n\nUnlike the proposal, freminal does not do a fresh-line first (moving to a new\nline when the cursor is not in the first column), as kitty, foot, Konsole and\nContour do not either: the prompt is shown exactly as the shell drew it, and a\nline break the shell did not print would move it. A shell that wants one can\nsend `OSC 133 ; L` before it.\n\nTwo options ask freminal to act on a click in the prompt. A prompt that carries\nneither gets no click handling. A third, `freminal_move_keys=1`, only changes\nwhich keys `cl=` sends.\n\n- `cl=<value>` asks for cursor keys. Any non-empty value is treated as `line`,\n  as the proposal allows: a click on the logical input line the cursor is on is\n  answered with that many Left or Right key presses, encoded as freminal encodes\n  those keys under the pane's current modes. Rows joined by soft wraps count as\n  one line. The click position counts glyphs, so a wide character or a grapheme\n  cluster counts once, and it is held to the input: not before the cell where\n  `B` was seen, and not past the end of the input. `m`, `v` and `w` (movement\n  across lines, and up and down) are not implemented, so a click on another\n  logical line does nothing.\n- `click_events=1` or `click_events=2` asks for the click itself, for a shell\n  that places its own cursor (fish 4.1 and later do). Freminal sends one SGR\n  mouse press, `CSI < 0 ; col ; row M`, 1-based. With `1` the row is the screen\n  row; with `2` it is the row relative to the top line of the prompt. A click\n  on or below the prompt row is reported. Any other `click_events` value is\n  ignored.\n\n- `freminal_move_keys=1` is a freminal-private option. It is honoured only on a\n  marker from freminal's own integration (the `aid=freminal-<pid>` form, or the\n  legacy `freminal=1 ; fid=` form) that also carries `cl=`. Emitters should put\n  it last: another terminal may drop the options that follow one it does not\n  know. Freminal accepts any order. Instead of arrow keys, freminal then sends `CSI 64976 u` for\n  a move left and `CSI 64977 u` for a move right. These two byte pairs are a\n  private contract between freminal and its own shell scripts, which bind them to\n  move-only cursor actions; U+FDD0 and U+FDD1 are Unicode noncharacters, so no\n  keyboard layout produces them and no key encoding freminal has emits them. They\n  are sent as plain 7-bit `CSI` whatever DECCKM, the kitty keyboard flags or S8C1T\n  say, because the scripts bind those exact bytes. The point is that a click never\n  runs the user's own Left or Right bindings, such as accepting an autosuggestion.\n  Each key moves the shell's cursor by one glyph (a grapheme cluster), the unit\n  freminal counts for arrow keys too. It asks for nothing on its own, is ignored together with `click_events` (which\n  wins) and on a marker from any other tool, and any value but `1` is ignored.\n\nWhen both `cl=` and `click_events=` are present, `click_events` wins. Each `A`\nreplaces what the previous one asked for, so a prompt that stops asking stops\nbeing clickable. A `k=r` prompt leaves the request alone. `move-keys=` and\n`special_key=` are not implemented and are ignored.\n\nThe click is a left press and release on one cell, with no modifier, that did\nnot dismiss a selection and is not part of a double or triple click. It acts\nonly on the primary screen at the live bottom of a running, active pane with the\ncursor shown and no mouse reporting, and not within about 1.5 double-click\nintervals of the window gaining focus. The `[shell_integration]\nclick_to_move_cursor = false` option (the default is `true`) turns it off for every shell.\n\nDifferences from kitty: freminal acts only on prompts that ask with `cl=` or\n`click_events=`, while kitty also moves the cursor for prompts that do not.\nFreminal does not mute bells after sending keys; it holds the click inside the\ninput instead. A right prompt (zsh `RPROMPT`) is not visible to that clamp, so a\nclick between the input and the right prompt may move the cursor to the end of\nthe input, where the shell can beep.\n\nThe key count comes from the cursor position freminal last saw, so a second\nclick before the shell has redrawn can land off by the first move; kitty has the same\nlimitation. With `click_events=2`, a click above the newest prompt marker (the\nprimary prompt's rows while a secondary `k=s` prompt is showing) is not\nreported, while kitty reports it relative to the primary prompt.\n\nFreminal's own scripts send `cl=line;freminal_move_keys=1` after `aid` in bash\nand zsh. In fish they send `click_events=1` from fish 4.1, `cl=line;freminal_move_keys=1`\nfor fish 3.1 to 4.0.x, and plain `cl=line` for older fish, which then gets arrow\nkeys. bash writes the option as a reference to a variable it does not export, so a\nchild bash that inherits the exported prompt without the script asks for arrows. zsh\nwrites it literally, so a child zsh that inherits an exported `PROMPT` without the\nscript sends the private keys with nothing bound to them and types stray characters\non a click.\n\nA click over a greyed autosuggestion moves the cursor to the end of the input: the\nsuggestion is part of the line Freminal sees, but it is not accepted, and the shell\nmay beep.\n",
     "example": null,
     "family": "osc",
     "gap": {
@@ -6607,13 +6753,10 @@
       "osc-parsing",
       "osc-133-freminal"
     ],
-    "description": "Freminal accepts the marker and does nothing with it.\n",
+    "description": "Moves to the start of the next line, as CR LF would, unless the cursor is\nalready where a CR would put it (column 1, or the left margin when left and\nright margins and origin mode are on) with no wrap pending. The marker carries\nno `aid` and is not subject to the rule that ignores other tools' markers once\nfreminal's own have been seen, so any program can send it. Freminal's own shell\nintegration does not send it.\n",
     "example": null,
     "family": "osc",
-    "gap": {
-      "importance": "low",
-      "planned": null
-    },
+    "gap": null,
     "id": "osc-133-l",
     "mnemonic": "FTCS_FRESH_LINE",
     "name": "Fresh Line",
@@ -6626,7 +6769,7 @@
         "source": "semantic-prompts"
       }
     ],
-    "status": "stub",
+    "status": "done",
     "summary": "Asks the terminal to start a new line unless the cursor is already at the start of one.",
     "syntax": "OSC 133 ; L ST"
   },
@@ -6636,7 +6779,7 @@
       "osc-parsing",
       "osc-133-freminal"
     ],
-    "description": "Works like `A`, but first closes the innermost open command block with the same\n`aid`, and any block opened after it, with no exit code. Shells use it to start\na prompt without sending `D` for the previous command.\n\nThe `cl=`, `click_events=` and `freminal_move_keys=` options work as they do on\n`A`: they ask freminal to turn a click in the prompt into cursor keys or a click\nreport (see `OSC 133 ; A`), and the new prompt replaces whatever the previous one asked for.\n\nThe proposal's fresh-line behaviour is not implemented.\n",
+    "description": "Works like `A`, but first closes the innermost open command block with the same\n`aid`, and any block opened after it, with no exit code. Shells use it to start\na prompt without sending `D` for the previous command.\n\nThe `cl=`, `click_events=` and `freminal_move_keys=` options work as they do on\n`A`: they ask freminal to turn a click in the prompt into cursor keys or a click\nreport (see `OSC 133 ; A`), and the new prompt replaces whatever the previous one asked for.\n`cl=` acts on the logical line the cursor is on, where rows joined by soft wraps count as one\nline; a click on another logical line does nothing, because `m`, `v` and `w` (movement across\nlines, and up and down) are not implemented. `click_events=` reports any qualifying click on or\nbelow the prompt row. `move-keys=` and `special_key=` are not implemented and are ignored.\n\nUnlike the proposal, freminal does not do a fresh-line first, as kitty, foot,\nKonsole and Contour do not either: the prompt is shown exactly as the shell drew\nit, and a line break the shell did not print would move it. A shell that wants\none can send `OSC 133 ; L` before it.\n",
     "example": null,
     "family": "osc",
     "gap": {
@@ -7221,7 +7364,7 @@
       "osc-parsing",
       "text-and-width"
     ],
-    "description": "Kitty's text sizing protocol. `meta` is a colon-separated list of `key=value`\npairs and `text` is the text to draw, at most 4096 bytes. The keys are `s`\n(scale, 1 to 7), `w` (width in cells, 0 to 7; 0 lets the terminal work the\nwidth out as it does for ordinary text), `n` and `d` (a fractional scale,\nnumerator and denominator, each 0 to 15, with `d` greater than `n`), and `v`\nand `h` (vertical and horizontal alignment of a fractionally scaled area, 0 to\n2). The text fills a block `s*w` cells wide and `s` cells tall; with `w=0` each\ncharacter gets its own block, `s` cells tall and `s` times its natural width\nwide (a wide character's block is `2s` by `s`). The cursor ends up on the row\nwhere the block starts, `s*w` cells to the right when `w` is non-zero; with\n`w=0` it advances by the sum of the generated blocks' widths (`s=2:w=0` with\n`AB` advances four columns).\n\nA block that does not fit on the line wraps to the next one, or with autowrap\noff backs up to fit; a block larger than the screen is discarded. Writing over\na block follows kitty's rules: a combining character joins the block,\noverwriting the top-left cell erases it, overwriting another cell of its top\nrow turns it into spaces, and text meeting a lower row skips past the block.\nInsert, delete and erase controls (ICH, DCH, ECH, EL, ED, IL, DL) and scrolling\ninside margins erase the blocks they would split. A block that IL, DL or a\nscroll splits is erased on every row, including rows already in the\nscrollback; the character and erase controls clear only its rows on the\nscreen. Copying a selection copies a\nblock's text once, and the columns a wrapped block left empty at the end of the\nline above are not copied as spaces. A search finds a block once. A window resize keeps a block\nonly if every row of it keeps its columns.\n\nText wider than its `w` cells is shrunk to fit and centred vertically. When the cursor is on any cell\nof a block, it is drawn over the whole block. Freminal does not reply to this\nsequence: a program detects support by asking for the cursor position before\nand after drawing a test string.\n\nDifferences from kitty: `v` or `h` above 2 is treated as 2; text over 4096\nbytes, or with C1 controls or ill-formed UTF-8, is ignored whole; text wider\nthan `w` is shrunk where kitty clips it; a block pushed off the bottom by IL,\nSD or RI is erased at once; a resize erases a block unless every row keeps it\nin the same columns, where kitty moves it; the large cursor shows on every\ncell of a block, where kitty shows it on the top-left cell only; and a scaled\nblock on a double-width line is ignored. Freminal follows the version 0.51.1\nspecification, not kitty's unreleased 1.0 additions such as partial draw.\n\nAfter a block that reaches the last column of the line the cursor stays on that column and a wrap\nis pending, as it does for ordinary text.\n",
+    "description": "Kitty's text sizing protocol. `meta` is a colon-separated list of `key=value`\npairs and `text` is the text to draw, at most 4096 bytes. The keys are `s`\n(scale, 1 to 7), `w` (width in cells, 0 to 7; 0 lets the terminal work the\nwidth out as it does for ordinary text), `n` and `d` (a fractional scale,\nnumerator and denominator, each 0 to 15, with `d` greater than `n`), and `v`\nand `h` (vertical and horizontal alignment of a fractionally scaled area, 0 to\n2). The text fills a block `s*w` cells wide and `s` cells tall; with `w=0` each\ncharacter gets its own block, `s` cells tall and `s` times its natural width\nwide (a wide character's block is `2s` by `s`). The cursor ends up on the row\nwhere the block starts, `s*w` cells to the right when `w` is non-zero; with\n`w=0` it advances by the sum of the generated blocks' widths (`s=2:w=0` with\n`AB` advances four columns).\n\nA block that does not fit on the line wraps to the next one, or with autowrap\noff backs up to fit; a block larger than the screen is discarded. Writing over\na block follows kitty's rules: a combining character joins the block,\noverwriting the top-left cell erases it, overwriting another cell of its top\nrow turns it into spaces, and text meeting a lower row skips past the block.\nInsert, delete and erase controls (ICH, DCH, ECH, EL, ED, IL, DL) and scrolling\ninside margins erase the blocks they would split. Every such erase, and text\nthat takes a block apart, does so on every row: its rows already in the\nscrollback go too, so no part of it is left behind. Copying a selection copies a\nblock's text once, and the columns a wrapped block left empty at the end of the\nline above are not copied as spaces. A search finds a block once. A window resize keeps a block\nonly if every row of it keeps its columns.\n\nText wider than its `w` cells is shrunk to fit and centred vertically. When the cursor is on any cell\nof a block, it is drawn over the whole block. Freminal does not reply to this\nsequence: a program detects support by asking for the cursor position before\nand after drawing a test string.\n\nDifferences from kitty: `v` or `h` above 2 is treated as 2; text over 4096\nbytes, or with C1 controls or ill-formed UTF-8, is ignored whole; text wider\nthan `w` is shrunk where kitty clips it; a block pushed off the bottom by IL,\nSD or RI is erased at once; a resize erases a block unless every row keeps it\nin the same columns, where kitty moves it; the large cursor shows on every\ncell of a block, where kitty shows it on the top-left cell only; and a scaled\nblock on a double-width line is ignored. Freminal follows the version 0.51.1\nspecification, not kitty's unreleased 1.0 additions such as partial draw.\n\nAfter a block that reaches the last column of the line the cursor stays on that column and a wrap\nis pending, as it does for ordinary text.\n",
     "example": "printf \"\\e]66;s=2;Big\\a\\n\\n\"",
     "family": "osc",
     "gap": null,

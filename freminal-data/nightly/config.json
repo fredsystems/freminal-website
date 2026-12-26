@@ -1545,7 +1545,7 @@
         {
           "default": "\"toast\"",
           "deprecated": false,
-          "description": "Routing for the recording started/stopped toast. Default:\n`\"toast\"`.",
+          "description": "Routing for the recording started/stopped/failed toast. Default:\n`\"toast\"`.",
           "home_manager": "programs.freminal.settings.notifications.routing_recording",
           "key": "routing_recording",
           "settings": [
@@ -1623,6 +1623,31 @@
           "description": "Routing for the toast shown when images a program sent as files or\nshared memory were blocked in a pane. Default: `\"toast\"`.",
           "home_manager": "programs.freminal.settings.notifications.routing_kitty_file_images",
           "key": "routing_kitty_file_images",
+          "settings": [
+            {
+              "group": "Freminal toasts",
+              "tab": "Notifications"
+            }
+          ],
+          "since": "0.13.4",
+          "type": "string",
+          "values": [
+            {
+              "description": "In-app toast.",
+              "value": "toast"
+            },
+            {
+              "description": "Suppressed entirely.",
+              "value": "disabled"
+            }
+          ]
+        },
+        {
+          "default": "\"toast\"",
+          "deprecated": false,
+          "description": "Routing for the toast shown when Reset Terminal is used in a pane whose\nprogram has exited and is being held open: the reset does nothing there,\nand the toast says so. Values: `\"toast\"`, `\"disabled\"`. Default:\n`\"toast\"`.",
+          "home_manager": "programs.freminal.settings.notifications.routing_held_pane_reset",
+          "key": "routing_held_pane_reset",
           "settings": [
             {
               "group": "Freminal toasts",

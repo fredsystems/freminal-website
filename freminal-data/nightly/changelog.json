@@ -4189,6 +4189,17 @@
     {
       "advisories": [],
       "area": "terminal",
+      "details": "`CSI 1 $ w` reports the cursor position, rendition, character sets and related state, and\n`CSI 2 $ w` reports every tab stop. Sending a report back to the terminal with its first `u`\nchanged to `t` restores that state. Device attributes now back their \"terminal state\ninterrogation\" claim with these reports, as xterm does. The terminal state report (DECRQTSR) is\nrecognised and not answered.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Programs can now read back the cursor information and tab stops (DECRQPSR) and restore them (DECRSPS)."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
       "details": null,
       "issues": [],
       "kind": "fixed",
@@ -4265,6 +4276,17 @@
     },
     {
       "advisories": [],
+      "area": "shell-integration",
+      "details": "Fish now gets your own `XDG_DATA_DIRS` back once the integration has loaded, or has it unset again\nif you had none. A fish started from inside a freminal fish loads no integration, as with bash and\nzsh.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Programs started from fish after startup no longer inherit freminal's directory in `XDG_DATA_DIRS`."
+    },
+    {
+      "advisories": [],
       "area": "recording",
       "details": "Older recordings still decode with `sequence_decoder.py`. After a crash the file keeps everything\nup to about the last two seconds and still decodes. If freminal could not keep up with a pane's\noutput, the decoder's `--summary` reports how many events were dropped.\n",
       "issues": [],
@@ -4273,6 +4295,17 @@
       "platforms": [],
       "prs": [],
       "summary": "Recordings are compressed, so they take a few times less space on disk."
+    },
+    {
+      "advisories": [],
+      "area": "notifications",
+      "details": "The toast can be turned off with `routing_held_pane_reset = \"disabled\"` in the `[notifications]`\nsection of `config.toml`, or in Settings. The default is `\"toast\"`.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Reset Terminal in a pane whose program has exited shows a toast over that pane saying so, instead of silently doing nothing."
     },
     {
       "advisories": [],
@@ -4331,6 +4364,39 @@
     },
     {
       "advisories": [],
+      "area": "mouse",
+      "details": "With all-motion tracking (`?1003`) and SGR (`?1006`) or SGR-pixel (`?1016`) coordinates, moving\nthe pointer with no button held now sends `CSI < 35 ; x ; y M` (button code 3 plus the motion\nbit, with the modifier bits added) instead of a lowercase `m` report carrying the last button\nreleased, which programs could read as a button release.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Pointer motion with no button held is reported as xterm reports it in SGR mouse mode."
+    },
+    {
+      "advisories": [],
+      "area": "mouse",
+      "details": "A press on a toast or the menu bar, in another pane, while scrolled back, or as the Shift+right-click\nthat opens the context menu, no longer sends the program a release with no press when the button is\nlet go over the terminal. When a press the program received cannot end normally (the button is let\ngo outside the pane or in another pane, the window loses focus, a dialog opens over the pane, or the\npane's tab is switched away), the program is sent the release straight away at the last position it\nwas told about, so it never keeps a button held down. A drag that began in one pane is no longer\nreported to another pane that became active while the button was held, and a drag that stops moving\nright after the press is still reported at the position it stopped at.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Programs with mouse reporting on receive exactly one button release for each press they were sent."
+    },
+    {
+      "advisories": [],
+      "area": "mouse",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Button presses in X10 mouse mode (`?9`) no longer carry Shift, Alt or Ctrl bits, matching xterm."
+    },
+    {
+      "advisories": [],
       "area": "notifications",
       "details": "A notification service chooses the name and text of its errors, and could repeat a notification's\ntitle or body in them. The log now gives the error's kind, a standard D-Bus error name when the\nerror has one (any other name is logged as `unlisted error name`), and the length of the service's\ndescription instead of its text. On macOS, the notification libraries' own trace and debug\nrecords, which hold whole notifications, are no longer logged, even with `--show-all-debug` or\n`RUST_LOG=trace`.\n",
       "issues": [],
@@ -4339,6 +4405,17 @@
       "platforms": [],
       "prs": [],
       "summary": "A failed desktop notification is logged by the kind of error, without the notification service's own error text."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "Any program can send it. Prompt markers (`A` and `N`) do not move the cursor, so a prompt appears\nexactly as the shell drew it.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The OSC 133 `L` marker now starts a new line unless the cursor is already at the start of one."
     },
     {
       "advisories": [],
@@ -4422,6 +4499,17 @@
     },
     {
       "advisories": [],
+      "area": "shell-integration",
+      "details": "Freminal treats the value as your own: zsh reads your startup files from that `ZDOTDIR`, and fish\ngets that `XDG_DATA_DIRS` back. A `ZDOTDIR` set by the global zshenv still cannot be honoured;\nthe shell integration page lists the workarounds.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A `ZDOTDIR` or `XDG_DATA_DIRS` set in a layout pane's `env` no longer turns off zsh or fish integration."
+    },
+    {
+      "advisories": [],
       "area": "terminal",
       "details": "The cursor is drawn on the last column once text fills a line, and a cursor position report names that\ncolumn instead of one past it. The next printed character still wraps first, unless something clears\nthe pending wrap the way xterm does.\n\n- Cursor movement, carriage return, line feed, insert and delete, `ECH`, `EL 0`, `ED 0`, `ED 2` and\n  `DECALN` clear a pending wrap (insert and delete leave it while the cursor is outside left and\n  right margins, where they do nothing); tabs, `EL 1`, `EL 2`, `SU` and `SD` leave it in place. `ED 1`\n  leaves it too, except with the cursor on the bottom right cell of the screen, where it clears it\n  as xterm does.\n- Tabs stop at the right margin when left and right margins are set, and a tab from right of the\n  margin moves back to it.\n- Soft reset (`DECSTR`) keeps a pending wrap on the live cursor and saves the home position with no\n  pending wrap.\n- A resize clears a pending wrap and leaves the cursor after the last cell written, as kitty does.\n- Text addressed just right of the right margin prints there and runs to the screen edge before it\n  wraps.\n- Double-width lines wrap at the halved line end, as xterm does, including with margins set.\n- A combining mark, `VS16` or Thai SARA AM that arrives at the start of a wrapped line attaches to\n  the last cell of the line above, also when that line began right of the margin and ran to the screen\n  edge.\n- When a write covers half of a wide character, the other half becomes a space that keeps its own\n  colours and attributes.\n- Restoring a saved cursor brings back a pending wrap even when the margins have changed since the\n  save.\n- Cursor forward stops at the right margin when it starts at or left of it, and at the last column\n  when it starts right of it. Without left and right margins it stops at the halved last column on\n  double-width lines.\n- Switching to the alternate screen with `?1049`, or leaving it with `?1047`, clears a pending wrap,\n  as the screen clear does in xterm; `?47` leaves it alone.\n- With autowrap off, a pending wrap on an inner column writes at the cursor, not at the line end.\n- A carriage return in origin mode goes to the left margin.\n- Without left and right margins, making a line double width or double height moves a cursor that is\n  past half the screen width back onto the line, as xterm does; a pending wrap stays pending. With\n  left and right margins set the control is ignored: the line keeps its size and the cursor stays\n  where it is, as in xterm.\n- A resize on the alternate screen settles a pending wrap after the last cell written, as on the\n  primary screen.\n",
       "issues": [],
@@ -4445,7 +4533,18 @@
     {
       "advisories": [],
       "area": "recording",
-      "details": "A recording that was still running when freminal quit could be left without its closing index and\nreported as truncated. Freminal now waits briefly on exit for the recording to be completed.\n",
+      "details": "When freminal cannot write a running recording, for example because the disk is full, it turns the\nrecording off, so the Session menu entry reads Start Recording again, and shows a \"Recording\nfailed\" toast. For a recording started from the menu or shortcut, the toast shows the file path.\nThe file is incomplete. Setting `routing_recording = \"disabled\"` under `[notifications]` hides the\ntoast, but the recording still stops.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A recording that can no longer be written now stops and shows a failure toast instead of silently producing an incomplete file."
+    },
+    {
+      "advisories": [],
+      "area": "recording",
+      "details": "A recording that was still running when freminal quit could be left without its closing index and\nreported as truncated. Freminal now waits briefly on exit for the recording to be completed. This\nalso applies when freminal has to exit because of a fatal error, for example the window shown when\nthe shell cannot start.\n",
       "issues": [],
       "kind": "fixed",
       "migration": null,
@@ -4521,6 +4620,17 @@
     },
     {
       "advisories": [],
+      "area": "shell-integration",
+      "details": "If freminal's own environment has a `ZDOTDIR` or `XDG_DATA_DIRS` whose bytes are not valid UTF-8,\nzsh now reads your startup files from that `ZDOTDIR` instead of ignoring it, and fish keeps that\n`XDG_DATA_DIRS` instead of replacing it with the defaults.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A `ZDOTDIR` or `XDG_DATA_DIRS` that is not valid UTF-8 is no longer lost when zsh or fish integration starts."
+    },
+    {
+      "advisories": [],
       "area": "terminal",
       "details": "The string ends at `ESC \\`, at the 8-bit string terminator while 8-bit controls are on, at a\nbare ESC, or at CAN or SUB. The 8-bit introducers `0x98` and `0x9E` do the same while 8-bit\ncontrols are on.\n",
       "issues": [],
@@ -4533,7 +4643,7 @@
     {
       "advisories": [],
       "area": "tabs-and-panes",
-      "details": "Right-click a tab and choose **Add Tab to New Group**, then name and colour the group by\nright-clicking its chip. Click the chip to collapse or expand the group. Drag a tab into or out of\na group, or drag the chip to move the whole group. The group colours follow your theme.\n\nSaved layouts keep each window's groups. Three new key actions, `add_tab_to_new_group`,\n`remove_tab_from_group` and `toggle_tab_group_collapsed`, have no default chord; bind them under\n`[keybindings]`.\n",
+      "details": "Right-click a tab and choose **Add Tab to New Group**, then name and colour the group by\nright-clicking its chip. Click the chip to collapse or expand the group. Drag a tab into or out of\na group, or drag the chip to move the whole group. The group colours follow your theme. A line in\nthe group colour runs under a group's tabs, and a collapsed chip shows how many tabs it holds.\n\nSaved layouts keep each window's groups. Three new key actions, `add_tab_to_new_group`,\n`remove_tab_from_group` and `toggle_tab_group_collapsed`, have no default chord; bind them under\n`[keybindings]`.\n",
       "issues": [],
       "kind": "added",
       "migration": null,
@@ -4555,7 +4665,18 @@
     {
       "advisories": [],
       "area": "scrollback",
-      "details": "When a scroll down, a reverse index, an insert or delete of lines, or a scroll inside a scroll region\nsplits a multi-line character (OSC 66) whose top rows are already in the scrollback, the character is\nnow erased on every row, as it is when it is entirely on the screen. Erase and character-editing\ncontrols still clear only its rows on the screen.\n",
+      "details": "When a multi-line character (OSC 66) has its top rows in the scrollback, erasing it with an insert,\ndelete or erase of characters, an erase in line or in display, insert mode or a change of line width now\nremoves the character on every row, as it does when it is entirely on the screen. An emoji widened by a\nvariation selector next to the character clears it on every row too. The same holds for the prompt\nReset Terminal puts back at the top of the screen.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Erasing or editing a large text-sizing character no longer leaves its top rows behind in the scrollback."
+    },
+    {
+      "advisories": [],
+      "area": "scrollback",
+      "details": "When a scroll down, a reverse index, an insert or delete of lines, or a scroll inside a scroll region\nsplits a multi-line character (OSC 66) whose top rows are already in the scrollback, the character is\nnow erased on every row, as it is when it is entirely on the screen.\n",
       "issues": [],
       "kind": "fixed",
       "migration": null,
