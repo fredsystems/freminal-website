@@ -43,8 +43,10 @@ Recording starts with freminal and covers every window, tab and pane you open fr
 Freminal overwrites the file if it already exists and does not create missing folders. If it
 cannot create the file, it logs an error and starts without recording.
 
-Quit freminal normally to finish the file. See [`/docs/cli/`](/docs/cli/) for the other command
-line options.
+Quit freminal normally to finish the file: freminal waits a moment on exit for the recording to
+be completed. Freminal also finishes the file when it has to exit because of a fatal error, such
+as the window shown when the shell cannot start. See [`/docs/cli/`](/docs/cli/) for the other
+command line options.
 
 ## Start and stop a recording while freminal runs
 
@@ -69,8 +71,16 @@ windows, tabs, panes and working directories that already exist at that moment. 
 recording that you started with `--recording-path`, pressing the shortcut again starts a new
 file in the recordings folder.
 
-To use another key, rebind the action in your config file. To silence the toasts, turn off the
-recording routing. The options are listed in the [configuration reference](/docs/config/) and the
+If freminal cannot write a running recording, for example because the disk is full, it stops the
+recording, the entry reads Start Recording again, and a "Recording failed" toast says the file is
+incomplete. For a recording started from the menu or the shortcut, the toast also shows the file
+path. Stopping a recording that has already failed shows the same toast. The decoder reads the
+file up to the last part written before the failure; a recording that failed at its very start may
+hold nothing usable.
+
+To use another key, rebind the action in your config file. To silence the started, stopped and
+failed toasts, turn off the recording routing; a failed recording still stops. The options are
+listed in the [configuration reference](/docs/config/) and the
 [keybindings reference](/docs/keybindings/); [configuration](configuration.md) explains where the
 file lives:
 
@@ -102,15 +112,19 @@ Tab changes, splits, focus changes, zooming, theme changes, window moves and win
 not written as events. Freminal does not play recordings back itself.
 
 If a pane produces output faster than freminal can write it, some events can be dropped rather
-than slowing the terminal down.
+than slowing the terminal down. Freminal counts them, and the decoder's summary reports how many
+(see below).
 
 ## The file at a glance
 
-A recording is one binary file in the FREC format: a header, a stream of timestamped events, and
-at the end an index with the total duration and event count. If freminal stops before it can
-write the closing index, for example when it is killed, the decoder reports the file as truncated
-and still reads the events that were written. You do not need to know the byte layout to use the
-decoder below.
+A recording is one binary file in the FREC format: a header, the timestamped events, and at the
+end an index with the total duration, the event count and the number of dropped events. The events
+are compressed, so a recording is typically several times smaller than the text it holds.
+
+If freminal stops before it can write the closing index, for example when it crashes or is killed,
+the file keeps everything recorded up to about the last two seconds, and the decoder reads it and
+reports that the file is truncated. You do not need to know the byte layout to use the decoder
+below.
 
 ## Decode a recording
 
@@ -129,7 +143,8 @@ It needs Python 3 and the `msgpack` package:
 pip install msgpack
 ```
 
-Run it with the recording's path. Write the path after an equals sign:
+It reads compressed recordings and the older, uncompressed ones. Run it with the recording's
+path. Write the path after an equals sign:
 
 ```sh
 python3 sequence_decoder.py --recording-path=session.frec
@@ -146,7 +161,7 @@ Add options to change what you see:
 
 | Option              | What it does                                                                  |
 | ------------------- | ----------------------------------------------------------------------------- |
-| `--summary`         | Print the header, duration, layout and a count of each event.                 |
+| `--summary`         | Print the header, duration, layout, a count of each event and dropped events. |
 | `--show-timing`     | Put the time since the start, in seconds, before each event.                  |
 | `--convert-escape`  | Show each escape character as `ESC` so control sequences are visible.         |
 | `--pane N`          | Show only the events for pane `N`.                                            |

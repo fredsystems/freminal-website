@@ -30,12 +30,6 @@
     "url": "https://invisible-island.net/xterm/ctlseqs/ctlseqs.html"
   },
   {
-    "id": "xterm-source",
-    "kind": "de-facto",
-    "title": "XTerm — Terminal Emulator for the X Window System (source distribution)",
-    "url": "https://invisible-island.net/xterm/xterm.html"
-  },
-  {
     "id": "kitty-keyboard",
     "kind": "de-facto",
     "title": "Kitty: Comprehensive Keyboard Handling in Terminals (keyboard protocol)",
@@ -174,7 +168,7 @@
     "url": "https://gist.github.com/egmontkob/eb114294efbcd5adb1944c9f3cb5feda"
   },
   {
-    "id": "conemu",
+    "id": "ghostty-conemu-osc",
     "kind": "de-facto",
     "title": "Ghostty: ConEmu Extensions (OSC 9;n)",
     "url": "https://ghostty.org/docs/vt/osc/conemu"
@@ -190,6 +184,12 @@
     "kind": "de-facto",
     "title": "Semantic prompts (OSC 133) proposal, Per Bothner",
     "url": "https://gitlab.freedesktop.org/Per_Bothner/specifications/-/blob/master/proposals/semantic-prompts.md"
+  },
+  {
+    "id": "wezterm-escape-sequences",
+    "kind": "de-facto",
+    "title": "WezTerm: escape sequences (graphic rendition, SGR 53, 55 and 73-75)",
+    "url": "https://wezterm.org/escape-sequences.html"
   },
   {
     "id": "wezterm-shell-integration",
