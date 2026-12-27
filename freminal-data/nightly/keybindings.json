@@ -558,6 +558,24 @@
     "label": "Show Command History"
   },
   {
+    "action": "open_command_palette",
+    "defaults": [],
+    "description": "Open the command palette, a searchable list of every action.\n\nNot available yet: the action is accepted in `[keybindings]` but does\nnothing. No default binding; `Ctrl+Shift+P` is reserved for it.",
+    "label": "Command Palette"
+  },
+  {
+    "action": "enter_hints_mode",
+    "defaults": [],
+    "description": "Label the links and other patterns on screen so one can be picked by\ntyping its label.\n\nNot available yet: the action is accepted in `[keybindings]` but does\nnothing. No default binding; `Ctrl+Shift+E` is reserved for it.",
+    "label": "Hints Mode"
+  },
+  {
+    "action": "toggle_ligatures",
+    "defaults": [],
+    "description": "Turn font ligatures on or off for the current session.\n\nNot available yet: the action is accepted in `[keybindings]` but does\nnothing. Unbound by default. Users who want a shortcut should add a\nbinding in `[keybindings]`.",
+    "label": "Toggle Ligatures"
+  },
+  {
     "action": "split_vertical",
     "defaults": [
       {
