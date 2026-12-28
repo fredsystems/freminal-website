@@ -1849,7 +1849,7 @@
         {
           "default": "\"modern\"",
           "deprecated": false,
-          "description": "The chrome style profile: Modern (rounded/soft) or Retro (sharp/dense).\n\nDefault: `\"modern\"`.",
+          "description": "The chrome style profile: Modern (rounded and soft, with sans-serif text)\nor Retro (sharp and dense, with text in the terminal font).\n\nDefault: `\"modern\"`.",
           "home_manager": "programs.freminal.settings.chrome.profile",
           "key": "profile",
           "settings": [
@@ -1862,11 +1862,11 @@
           "type": "string",
           "values": [
             {
-              "description": "Rounded corners, soft borders, and generous spacing.\n\nIntended to match the visual style of modern applications such as\nVS Code and Ghostty.",
+              "description": "Rounded corners, soft borders, generous spacing, and sans-serif text.\n\nIntended to match the visual style of modern applications such as\nVS Code and Ghostty.",
               "value": "modern"
             },
             {
-              "description": "Sharp (zero-radius) corners, harder borders, and tighter spacing.\n\nIntended to evoke the look of classic terminal applications and\nolder desktop environments.",
+              "description": "Sharp (zero-radius) corners, harder borders, tighter spacing, and text in\nthe terminal font.\n\nIntended to evoke the look of classic terminal applications and\nolder desktop environments.",
               "value": "retro"
             }
           ]

@@ -4756,5 +4756,100 @@
       "version": "0.1.0"
     }
   ],
-  "unreleased": []
+  "unreleased": [
+    {
+      "advisories": [],
+      "area": "fonts",
+      "details": "Terminal text is not affected. Tab titles and menus can now also show Nerd Font icons, braille\nspinners and symbols that only an installed fallback font has.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Menus, tabs and dialogs in the `modern` interface style are now drawn in IBM Plex Sans, which is built in."
+    },
+    {
+      "advisories": [],
+      "area": "layouts",
+      "details": "For example, a tab with two stacked panes on the left and one on the right came back without the\nlower left pane. Two columns of two panes lost a pane the same way. In deeper layouts, a pane could\ncome back inside one of its neighbors instead of next to all of them.\n\nA pane that cannot start also no longer keeps panes further out in the layout from loading.\n\nA restored session was then saved without the lost panes, so panes already lost from a saved session\nstay lost.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        751
+      ],
+      "summary": "Loading a layout or restoring a session no longer loses or misplaces panes when a tab's left or top side is itself split."
+    },
+    {
+      "advisories": [],
+      "area": "shell-integration",
+      "details": "These OSC 133 markers still build command blocks, with exit codes, in a pane where freminal's current\nscripts have not sent a marker. What changes:\n\n- They no longer make freminal ignore other tools' markers in that pane, so running another integration\n  beside them can produce duplicate or mismatched blocks.\n- They are ignored once freminal's current scripts have sent a marker in that pane.\n- The `fid=` value no longer says which command a marker belongs to. If a shell sending the old form\n  starts another one that does too, such as `ssh` to a host with old scripts or a nested `bash`, the\n  inner shell ends the outer command's block early: a running `ssh` shows as finished.\n- `freminal_move_keys=1` is ignored on them, so a click at a prompt that also sends `cl=` sends arrow keys.\n\nThe scripts bundled with freminal for bash, zsh and fish have used the current form since v0.13.4.\n",
+      "issues": [],
+      "kind": "removed",
+      "migration": "If freminal starts your shell with its bundled scripts, that shell needs no change. Update any copy of the\nscripts from v0.13.3 or earlier that you keep yourself: in `FREMINAL_RESOURCES_DIR`, in a\n`freminal/shell-integration` folder under `XDG_DATA_DIRS`, or on a remote host. In scripts of your own,\nsend `aid=freminal-<pid>` instead of `freminal=1;fid=<id>`.\n",
+      "platforms": [],
+      "prs": [],
+      "summary": "Prompt markers tagged `freminal=1;fid=` no longer count as freminal's own and are treated like any other tool's."
+    },
+    {
+      "advisories": [],
+      "area": "notifications",
+      "details": "A message with a header field that the D-Bus library did not know made freminal drop its\nsession-bus connection. Notifications on screen could no longer be clicked or reported closed, and\nnew ones failed until freminal reconnected about 30 seconds later. Such fields are now ignored,\nas the D-Bus specification requires. This is\n[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724) in `zbus`, fixed by moving to\nversion 6.9.0.\n",
+      "issues": [],
+      "kind": "security",
+      "migration": null,
+      "platforms": [
+        "linux"
+      ],
+      "prs": [
+        745
+      ],
+      "summary": "A single D-Bus message from another program can no longer interrupt desktop notifications."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "The focused pane's border uses the theme's accent color and the others its border color, each\nadjusted where needed so that the focused pane always stands out. On light themes the other borders\nare no longer darker than the focused one. The yellow borders shown during broadcast input are\nunchanged.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The borders between split panes now follow the theme."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "Terminal windows use the terminal's own font, including one set with `family` under `[font]`. Tabs\nare wider in this style, so they still show about as much of each title as before. The `modern`\nstyle keeps its proportional font.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The `retro` interface style now draws menus, tabs and dialogs in a monospace font."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A collapsed tab group with a bell no longer sometimes shows a short name cut off, such as `wo…` for `work`."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Renaming a tab no longer makes the tab bar taller and pushes the terminal down."
+    }
+  ]
 }
