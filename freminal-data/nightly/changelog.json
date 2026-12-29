@@ -4759,6 +4759,45 @@
   "unreleased": [
     {
       "advisories": [],
+      "area": "terminal",
+      "details": "Before, the mark was added to the last character of the row above. That row no longer continues onto this one, so the\nmark has no base character in its line and is dropped, as on any row that starts a line.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        752
+      ],
+      "summary": "A combining mark typed at the start of a row is now dropped when the row above no longer wraps onto it because it was erased."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "Clearing a wrapped line now ends the wrap, so text printed in its place is a line of its own: when the window is\nresized, when a line is selected or copied, and when a link is detected. Clearing the screen also stops the new prompt\nfrom joining the last line of the scrollback.\n\nClearing from the middle of a row to its end (`CSI 0 K`) leaves the line whole, as before. So a program\nthat prints its new text first and clears the rest of the row afterwards can still have two lines joined.\n\nErasing or deleting characters inside a row (`CSI X`, `CSI P`) also ends its wrap, as in xterm. bash and zsh wrap the row again as\nthey redraw a command.\n\nWith reverse wraparound (`?45`) on, a backspace at the start of a row does not step back onto a row above\nwhose wrap was ended.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        752
+      ],
+      "summary": "Widening the window no longer joins separate lines that were printed over an erased, wrapped line."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "Messages that already fit look the same as before. Failed commands, programs that\nreport an error, and notifications a program marks as critical are shown as errors, so they wrap too.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        754
+      ],
+      "summary": "Error messages that were cut off after one line now wrap, up to six lines."
+    },
+    {
+      "advisories": [],
       "area": "fonts",
       "details": "Terminal text is not affected. Tab titles and menus can now also show Nerd Font icons, braille\nspinners and symbols that only an installed fallback font has.\n",
       "issues": [],
@@ -4783,6 +4822,19 @@
     },
     {
       "advisories": [],
+      "area": "terminal",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        752
+      ],
+      "summary": "Inserting, deleting or scrolling lines no longer erases what is left of a large character whose top had already gone, unless the move cuts through it."
+    },
+    {
+      "advisories": [],
       "area": "shell-integration",
       "details": "These OSC 133 markers still build command blocks, with exit codes, in a pane where freminal's current\nscripts have not sent a marker. What changes:\n\n- They no longer make freminal ignore other tools' markers in that pane, so running another integration\n  beside them can produce duplicate or mismatched blocks.\n- They are ignored once freminal's current scripts have sent a marker in that pane.\n- The `fid=` value no longer says which command a marker belongs to. If a shell sending the old form\n  starts another one that does too, such as `ssh` to a host with old scripts or a nested `bash`, the\n  inner shell ends the outer command's block early: a running `ssh` shows as finished.\n- `freminal_move_keys=1` is ignored on them, so a click at a prompt that also sends `cl=` sends arrow keys.\n\nThe scripts bundled with freminal for bash, zsh and fish have used the current form since v0.13.4.\n",
       "issues": [],
@@ -4791,6 +4843,19 @@
       "platforms": [],
       "prs": [],
       "summary": "Prompt markers tagged `freminal=1;fid=` no longer count as freminal's own and are treated like any other tool's."
+    },
+    {
+      "advisories": [],
+      "area": "notifications",
+      "details": "The whole text was measured again for every frame while the message was on screen, even though only\nthe start of it was shown. Freminal now measures only as much as can be shown. Notifications are off by default, so this\naffected only people who had turned them on.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        754
+      ],
+      "summary": "A program can no longer slow freminal down by sending a very long notification."
     },
     {
       "advisories": [],
@@ -4820,6 +4885,19 @@
     },
     {
       "advisories": [],
+      "area": "terminal",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        752
+      ],
+      "summary": "Reset Terminal no longer brings back the lower half of a large character whose top had already gone."
+    },
+    {
+      "advisories": [],
       "area": "ui",
       "details": "Terminal windows use the terminal's own font, including one set with `family` under `[font]`. Tabs\nare wider in this style, so they still show about as much of each title as before. The `modern`\nstyle keeps its proportional font.\n",
       "issues": [],
@@ -4828,6 +4906,19 @@
       "platforms": [],
       "prs": [],
       "summary": "The `retro` interface style now draws menus, tabs and dialogs in a monospace font."
+    },
+    {
+      "advisories": [],
+      "area": "layouts",
+      "details": "Freminal restores your windows, tabs and splits from the same file it saves them to. If they did not\nall come back, the next save replaced the file, and the rest of the arrangement was gone.\n\n- If the file is damaged, some panes or windows do not open, or some restored shells exit by\n  themselves before receiving any input, freminal now copies the file before replacing it and shows a\n  message naming the copy.\n- If no pane starts, for example because the configured shell no longer exists, nothing is saved.\n- If every restored shell exits by itself before receiving any input, closing the last window does\n  not save.\n- Saving a layout under the name \"last session\" is refused. It replaced the saved session, and the\n  next automatic save then replaced the layout.\n\nOnly the five most recent copies are kept, in the layouts folder, so recover a missing arrangement\nsoon. Sessions lost before this change cannot be recovered.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        754
+      ],
+      "summary": "A last session that cannot be fully restored is no longer lost when freminal next saves."
     },
     {
       "advisories": [],

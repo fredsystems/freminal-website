@@ -1483,7 +1483,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Vacated cells, including the right edge the shift leaves behind, take only\nthe current background colour (BCE); with DECLRMM on, the shift is\nconfined to the right margin, and nothing happens while the cursor is outside\nthe left and right margins. Exactly Ps columns are removed from the cursor. The\nwide character the cursor is inside, and one the deleted range ends inside, are\ncleared whole rather than left half drawn; a wide character the right margin\nwould cut in two is cleared too, including its half outside the margin, and so\nis one the left margin cuts when the cursor is on its continuation, including\nits half left of the margin (a cursor further right leaves that character\nalone).\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. While the cursor is outside the left and right margins nothing happens, and a pending wrap\nstays.\n",
+    "description": "Vacated cells, including the right edge the shift leaves behind, take only\nthe current background colour (BCE); with DECLRMM on, the shift is\nconfined to the right margin, and nothing happens while the cursor is outside\nthe left and right margins. Exactly Ps columns are removed from the cursor. The\nwide character the cursor is inside, and one the deleted range ends inside, are\ncleared whole rather than left half drawn; a wide character the right margin\nwould cut in two is cleared too, including its half outside the margin, and so\nis one the left margin cuts when the cursor is on its continuation, including\nits half left of the margin (a cursor further right leaves that character\nalone).\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. While the cursor is outside the left and right margins nothing happens, and a pending wrap\nstays.\n\nA delete also ends a line that had wrapped onto the next row: the next row then starts a line of its own.\n",
     "example": "printf \"\\e[2P\"",
     "family": "csi",
     "gap": null,
@@ -2352,7 +2352,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Erased cells take only the current background colour (BCE). The left and right\nmargins do not matter: with DECLRMM on, the erase still runs from the cursor\ntowards the screen edge, wherever the cursor is. The count is clamped at the\nscreen edge. An erase that starts or ends inside a wide character clears the\nwhole character, with the erase background colour.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst.\n",
+    "description": "Erased cells take only the current background colour (BCE). The left and right\nmargins do not matter: with DECLRMM on, the erase still runs from the cursor\ntowards the screen edge, wherever the cursor is. The count is clamped at the\nscreen edge. An erase that starts or ends inside a wide character clears the\nwhole character, with the erase background colour.\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. It also ends a line that had wrapped onto the next row, even if the erase stops short of the last\ncolumn: the next row then starts a line of its own.\n",
     "example": "printf \"\\e[2X\"",
     "family": "csi",
     "gap": null,
@@ -2387,7 +2387,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Erased cells take only the current background colour (BCE). An erase that\nstarts or ends inside a wide character clears the whole character.\n\n`CSI 3 J` erases the saved lines (the scrollback) and leaves the visible screen as it is. It also\nremoves every image placement, including images shown on the visible screen. Images kept by virtual\nplacements stay. `CSI 2 J`, `CSI 3 J` and `CSI 22 J` also remove the extra cursors of the\nmultiple-cursors protocol.\n\n`CSI 22 J` is a kitty extension that first moves the screen into the scrollback; see [move screen to scrollback](/docs/vt/csi-move-to-scrollback/).\n\n`CSI 0 J` and `CSI 2 J` clear a pending wrap: the next printed character is written at the cursor,\nwith no wrap first. `CSI 1 J` and `CSI 3 J` leave it in place, so the next printed character still\nwraps first, except that `CSI 1 J` with the cursor on the last column of the last row clears it,\nas in xterm.\n",
+    "description": "Erased cells take only the current background colour (BCE). An erase that\nstarts or ends inside a wide character clears the whole character.\n\n`CSI 3 J` erases the saved lines (the scrollback) and leaves the visible screen as it is. It also\nremoves every image placement, including images shown on the visible screen. Images kept by virtual\nplacements stay. `CSI 2 J`, `CSI 3 J` and `CSI 22 J` also remove the extra cursors of the\nmultiple-cursors protocol.\n\n`CSI 22 J` is a kitty extension that first moves the screen into the scrollback; see [move screen to scrollback](/docs/vt/csi-move-to-scrollback/).\n\n`CSI 0 J` and `CSI 2 J` clear a pending wrap: the next printed character is written at the cursor,\nwith no wrap first. `CSI 1 J` and `CSI 3 J` leave it in place, so the next printed character still\nwraps first, except that `CSI 1 J` with the cursor on the last column of the last row clears it,\nas in xterm.\n\nAn erased row that had wrapped onto the next one no longer does, so the rows are separate lines when\nthe window is resized and when text is selected or copied. With `CSI 1 J` that holds for the rows above\nthe cursor; the cursor's own row keeps its wrap unless the erase leaves no text on it. Clearing the\nwhole screen also separates its first row from the last line of the scrollback, which xterm leaves\njoined.\n",
     "example": "printf \"\\e[2J\"",
     "family": "csi",
     "gap": null,
@@ -2416,7 +2416,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Erased cells take only the current background colour (BCE). An erase that\nstarts or ends inside a wide character clears the whole character.\n\n`CSI 0 K` clears a pending wrap: the next printed character is written at the cursor, with no wrap\nfirst. `CSI 1 K` and `CSI 2 K` leave it in place, so the next printed character still wraps first.\n",
+    "description": "Erased cells take only the current background colour (BCE). An erase that\nstarts or ends inside a wide character clears the whole character.\n\n`CSI 0 K` clears a pending wrap: the next printed character is written at the cursor, with no wrap\nfirst. `CSI 1 K` and `CSI 2 K` leave it in place, so the next printed character still wraps first.\n\n`CSI 2 K` also ends a line that had wrapped onto the next row: the next row then starts a\nline of its own when the window is resized, and when text is selected or copied. `CSI 0 K` does so only\nfrom the first column, and `CSI 1 K` only when it leaves no text on the row. From any other column `CSI 0 K` leaves\nthe rows joined, whatever it erases. xterm differs: it separates the rows after every `CSI 0 K`, and keeps them joined after\n`CSI 1 K` and `CSI 2 K`.\n",
     "example": "printf \"\\e[2K\"",
     "family": "csi",
     "gap": null,
@@ -2503,7 +2503,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Inserted blanks take only the current background colour (BCE); with\nDECLRMM on, the shift is confined to the right margin, and nothing happens\nwhile the cursor is outside the left and right margins. A cursor inside a wide\ncharacter clears that character first, then exactly Ps columns open at the\ncursor. A wide character the shift pushes past the right edge (or the right\nmargin) with only its first half left is cleared. With DECLRMM on, a wide\ncharacter the right margin cuts in two (head on the right margin, continuation\njust outside) is cleared whole before the shift, including its half outside the\nmargin, and so is one the left margin cuts when the cursor is on its\ncontinuation, including its half left of the margin (a cursor further right\nleaves that character alone).\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. While the cursor is outside the left and right margins nothing happens, and a pending wrap\nstays.\n",
+    "description": "Inserted blanks take only the current background colour (BCE); with\nDECLRMM on, the shift is confined to the right margin, and nothing happens\nwhile the cursor is outside the left and right margins. A cursor inside a wide\ncharacter clears that character first, then exactly Ps columns open at the\ncursor. A wide character the shift pushes past the right edge (or the right\nmargin) with only its first half left is cleared. With DECLRMM on, a wide\ncharacter the right margin cuts in two (head on the right margin, continuation\njust outside) is cleared whole before the shift, including its half outside the\nmargin, and so is one the left margin cuts when the cursor is on its\ncontinuation, including its half left of the margin (a cursor further right\nleaves that character alone).\n\nClears a pending wrap: the next printed character is written where the cursor is, with no wrap\nfirst. While the cursor is outside the left and right margins nothing happens, and a pending wrap\nstays.\n\nA line that had wrapped onto the next row still does after an insert.\n",
     "example": "printf \"\\e[2@\"",
     "family": "csi",
     "gap": null,
@@ -2706,7 +2706,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "This is a kitty extension of ED (Erase in Display, `CSI Ps J`). On the primary screen the whole visible screen is pushed into the scrollback, as if the lines had scrolled off the top, whatever the top and bottom or left and right margins are. Command blocks on those lines move with them, and so do images wholly on the screen; an image that reaches below the last line of the screen is dropped, as `CSI 2 J` drops it. The oldest scrollback lines are dropped if the scrollback is full. The screen is then blank, with the current background colour, and the cursor stays where it was.\n\nThe alternate screen has no scrollback, so there `CSI 22 J` is exactly `CSI 2 J`. The scroll position of the view is not changed. On either screen it also removes every extra cursor set with the multiple-cursors protocol, as `CSI 2 J` does.\n\nLike `CSI 2 J`, it clears a pending wrap.\n",
+    "description": "This is a kitty extension of ED (Erase in Display, `CSI Ps J`). On the primary screen the whole visible screen is pushed into the scrollback, as if the lines had scrolled off the top, whatever the top and bottom or left and right margins are. Command blocks on those lines move with them, and so do images wholly on the screen; an image that reaches below the last line of the screen is dropped, as `CSI 2 J` drops it. The oldest scrollback lines are dropped if the scrollback is full. The screen is then blank, with the current background colour, and the cursor stays where it was.\n\nThe alternate screen has no scrollback, so there `CSI 22 J` is exactly `CSI 2 J`, and rows that had wrapped no longer do. The scroll position of the view is not changed. On either screen it also removes every extra cursor set with the multiple-cursors protocol, as `CSI 2 J` does.\n\nLike `CSI 2 J`, it clears a pending wrap.\n",
     "example": "printf \"\\e[22J\"",
     "family": "csi",
     "gap": null,
@@ -4397,7 +4397,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Only takes effect while DECAWM (`?7`) is also set. Default off, matching xterm's `reverseWrap`\nresource.\n\nFrom a pending wrap the cursor is on the last column and the first move only clears the wrap.\n",
+    "description": "Only takes effect while DECAWM (`?7`) is also set. Default off, matching xterm's `reverseWrap`\nresource.\n\nFrom a pending wrap the cursor is on the last column and the first move only clears the wrap.\n\nThe cursor steps back only onto a row that wrapped onto the current one. Erasing that row can end the wrap,\nand then it is not stepped back onto; xterm still does after `CSI 2 K`, and after a `CSI 1 K` or `CSI 1 J` that\nleaves no text on the cursor's row.\n\n`CSI 1 K` and `CSI 1 J` that leave text on the cursor's row keep the wrap, as in xterm. So does `CSI 0 K`\npast the first column. The cursor then does step back; xterm does not after any `CSI 0 K`.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
