@@ -77,7 +77,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "With DECLRMM on, the shift is confined to the right margin. While the cursor is\noutside the left and right margins nothing shifts and new text overwrites, as\nin xterm.\n",
+    "description": "Text written in insert mode wraps at the right margin like other text, and the\ncolumns open on the row each character lands on.\n\nWith DECLRMM on, the shift is confined to the right margin. While the cursor is\noutside the left and right margins nothing shifts and new text overwrites, as\nin xterm.\n",
     "example": null,
     "family": "ansi-mode",
     "gap": null,
@@ -2752,7 +2752,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "The count is clamped to 65535, xterm's `MAX_I_PARAM`, so one sequence\ncannot allocate unbounded memory.\n\nThe repeated characters are printed like ordinary text, so a pending wrap is set and consumed as\nfor any print.\n",
+    "description": "The count is clamped to 65535, xterm's `MAX_I_PARAM`, so one sequence\ncannot allocate unbounded memory.\n\nThe repeated characters are printed like ordinary text, so a pending wrap is set and consumed as\nfor any print. In insert mode the repeats shift the row like typed text.\n",
     "example": "printf \"a\\e[9b\"",
     "family": "csi",
     "gap": null,

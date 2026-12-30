@@ -4759,6 +4759,32 @@
   "unreleased": [
     {
       "advisories": [],
+      "area": "tabs-and-panes",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        759
+      ],
+      "summary": "The Close Tab key no longer asks for confirmation in a window with one tab, where confirming did nothing."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "The prompt that asks before closing a tab or pane with a running command now closes only the one it was\nopened for. Before, if a tab or pane closed by itself while the prompt was open, or the focus moved to\nanother pane, confirming could close another one and end the command running there. If the one it was\nopened for has gone, confirming does nothing.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        756
+      ],
+      "summary": "Confirming a close no longer closes a different tab or pane when the one you were asked about has already gone."
+    },
+    {
+      "advisories": [],
       "area": "terminal",
       "details": "Before, the mark was added to the last character of the row above. That row no longer continues onto this one, so the\nmark has no base character in its line and is dropped, as on any row that starts a line.\n",
       "issues": [],
@@ -4769,6 +4795,84 @@
         752
       ],
       "summary": "A combining mark typed at the start of a row is now dropped when the row above no longer wraps onto it because it was erased."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "The mark goes on the letter the text wrapped after, also when that text has scrolled. If a scroll has separated the\ntwo rows, the mark is dropped, because its letter is no longer there. Some marks that an ordinary screen would place are\nstill dropped inside margins.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        757
+      ],
+      "summary": "A combining mark after a scroll inside left and right margins no longer lands on the wrong letter."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "Before, a mark typed at the start of the next row was added to that empty column, where it had no letter to belong to. If the\ncolumn holds text, the mark still goes on that text. The same now holds when the text on the next row had to move past a tall\ntext-sizing block and left the column empty.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        757
+      ],
+      "summary": "A combining mark is now dropped when the row above ends in an empty column that a wide character did not fit in."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "A command that finished while the list was open moved every entry down, but the highlight stayed at its\nplace, so Enter could insert another command. The highlight now follows the command. The list also\nscrolls to keep the highlight in view. Enter pressed straight after typing a filter now acts on the filtered\nlist, not on the one before it.\n\nIf several panes have the list open, only the focused pane's list now reacts to the keyboard. Before,\nEnter or Escape acted on all of them.\n\nPressing Enter to answer a prompt shown over the list no longer also inserts the highlighted command, and\nEscape no longer closes the list as well.\n\nEnter, Escape and the arrow keys now act on the list only without Ctrl, Alt or Shift, as in the layout\npicker. Before, they worked with those keys held as well. That was never intended.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        756
+      ],
+      "summary": "The command history list no longer inserts a different command than the one highlighted or clicked when it changes while open."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "Press `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS), or choose Command Palette from the Window menu.\n\n- The start of each word is enough, in any order, and so are the first letters: `nt` finds New Tab.\n- Many actions that would do nothing at the moment, such as Close Tab with only one tab, are greyed\n  out.\n- To use another shortcut, bind `open_command_palette` under `[keybindings]`.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        759
+      ],
+      "summary": "A command palette finds freminal's actions by name, shows their shortcuts and runs the one you pick."
+    },
+    {
+      "advisories": [],
+      "area": "selection",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        757
+      ],
+      "summary": "Copying what is left of a tall character no longer copies the text of a different one above it."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "A prompt that arrives while one of these is open can be answered only once it is visible.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        756
+      ],
+      "summary": "Dialogs are now drawn above an open search bar or command history list, which could cover them."
     },
     {
       "advisories": [],
@@ -4798,6 +4902,45 @@
     },
     {
       "advisories": [],
+      "area": "ui",
+      "details": "This could happen just after a shortcut opened it, for example on a busy machine.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        759
+      ],
+      "summary": "Typing that closes the layout picker or a tab's rename box before the screen is next redrawn is no longer sent to the shell as well."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        756
+      ],
+      "summary": "With focus-follows-mouse on, moving the pointer while a dialog, menu or picker is open no longer changes the focused pane."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "Before, after you changed focus from the keyboard or split a pane, the pane under the resting pointer\ntook focus back, and what you typed next went to it. Now a pane takes focus when you move the pointer\nover it or click it.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        758
+      ],
+      "summary": "With focus-follows-mouse on, which is the default, a pointer that is not moving no longer takes focus."
+    },
+    {
+      "advisories": [],
       "area": "fonts",
       "details": "Terminal text is not affected. Tab titles and menus can now also show Nerd Font icons, braille\nspinners and symbols that only an installed fallback font has.\n",
       "issues": [],
@@ -4806,6 +4949,86 @@
       "platforms": [],
       "prs": [],
       "summary": "Menus, tabs and dialogs in the `modern` interface style are now drawn in IBM Plex Sans, which is built in."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "Such a row shows only half of its columns. Text typed past the last of them was dropped, but the hidden text still moved to\nthe right and lost its last character, which showed once the row went back to single width. The text now stays as it was,\nas in xterm.\n\nA wide character on a double-width row of a two-column screen can never fit. It no longer blanks the row.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        757
+      ],
+      "summary": "Insert-mode text with no room on a double-width or double-height row no longer moves the text hidden beside it."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "The repeated characters behave like typed ones, as in xterm and kitty.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        757
+      ],
+      "summary": "Repeating a character (`CSI b`) in insert mode now pushes text to the right instead of overwriting it."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "In insert mode (`CSI 4 h`) the characters that did not fit on the row disappeared, wide characters included. They now\nwrap onto the next row and push the text there to the right.\n\nText that skips past a tall block into the left and right margins now pushes the text there too, with autowrap on or\noff.\n\nOne case still overwrites: when a character is widened by a second one that arrives separately, such as a Thai consonant\nfollowed by SARA AM, or an emoji by its selector, the wider character covers the next letter.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        757
+      ],
+      "summary": "Text typed in insert mode now wraps at the end of a row instead of being lost."
+    },
+    {
+      "advisories": [],
+      "area": "layouts",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        756
+      ],
+      "summary": "An empty `shell` in a layout pane now counts as not set, so the pane starts its usual shell instead of failing."
+    },
+    {
+      "advisories": [],
+      "area": "layouts",
+      "details": "The spelling that sorts first is used, with capital letters before small ones, so `PATH` wins over\n`Path`.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [
+        "windows"
+      ],
+      "prs": [
+        756
+      ],
+      "summary": "A layout pane that spells one environment variable name in different cases now always gets the same value on Windows."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "When a layout was added or removed, or a tab closed by itself, while one of these was open, the highlight\nstayed at its place in the list, and Enter or a click could act on another layout or tab. Now it stays with\nthe entry.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        756
+      ],
+      "summary": "The layout picker, the Layouts menu and the menu of all tabs no longer act on a different entry when the list changes while open."
     },
     {
       "advisories": [],
@@ -4822,14 +5045,41 @@
     },
     {
       "advisories": [],
-      "area": "terminal",
+      "area": "tabs-and-panes",
       "details": null,
       "issues": [],
       "kind": "fixed",
       "migration": null,
       "platforms": [],
       "prs": [
-        752
+        756
+      ],
+      "summary": "The layout picker opens while another pane has search or command history open, instead of staying hidden behind it."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "After scrolling through a long list and closing it, the picker reopened scrolled down with the first layout\nhighlighted out of view, so Enter loaded a layout you could not see.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        756
+      ],
+      "summary": "Reopening the layout picker shows the highlighted layout again instead of staying scrolled away from it."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "This also covers a large character whose lower part was overwritten by the screen alignment test (`ESC # 8`).\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        752,
+        757
       ],
       "summary": "Inserting, deleting or scrolling lines no longer erases what is left of a large character whose top had already gone, unless the move cuts through it."
     },
@@ -4859,6 +5109,19 @@
     },
     {
       "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "With three or more panes in a row or column, dragging an outer divider could move an inner one\ninstead. A drag also goes on when the program in a pane on either side of the divider exits, as long as other\npanes are left on that side.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        758
+      ],
+      "summary": "Dragging the divider between panes always resizes that divider's own split."
+    },
+    {
+      "advisories": [],
       "area": "notifications",
       "details": "A message with a header field that the D-Bus library did not know made freminal drop its\nsession-bus connection. Notifications on screen could no longer be clicked or reported closed, and\nnew ones failed until freminal reconnected about 30 seconds later. Such fields are now ignored,\nas the D-Bus specification requires. This is\n[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724) in `zbus`, fixed by moving to\nversion 6.9.0.\n",
       "issues": [],
@@ -4875,6 +5138,19 @@
     {
       "advisories": [],
       "area": "tabs-and-panes",
+      "details": "Before, the focus stayed where it was, or went to a neighbouring pane that the bar or list hung over.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        756
+      ],
+      "summary": "Clicking a search bar or command history list focuses the pane it belongs to, so what you type next goes there."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
       "details": "The focused pane's border uses the theme's accent color and the others its border color, each\nadjusted where needed so that the focused pane always stands out. On light themes the other borders\nare no longer darker than the focused one. The yellow borders shown during broadcast input are\nunchanged.\n",
       "issues": [],
       "kind": "changed",
@@ -4882,6 +5158,60 @@
       "platforms": [],
       "prs": [],
       "summary": "The borders between split panes now follow the theme."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "- Move Pane Left, Down, Up and Right are `Ctrl+Shift+Alt+H`, `J`, `K` and `L`. The focused pane swaps\n  with the next pane in its row or column, or moves in among several panes there. With nothing next,\n  it leaves its row or column. A pane that already fills that whole edge of the tab stays where it is.\n- Stack Pane with Neighbor is `Ctrl+Shift+Alt+S`. Two panes side by side end up one above the other,\n  and the other way round. A pane stacked onto a space that several panes already share takes half of\n  it, not an equal share.\n\nThe moved pane keeps focus. Nothing moves while a pane is zoomed.\n",
+      "issues": [
+        750
+      ],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        758
+      ],
+      "summary": "Panes can be moved around a tab from the keyboard, without closing them or what runs in them."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "Making a pane very narrow can still lose text. Long lines wrap into many rows, and rows over the scrollback\nlimit are dropped, oldest first. Enlarged text that is wider than the pane is lost too.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        753
+      ],
+      "summary": "Squeezing a pane narrower than two columns no longer erases its text."
+    },
+    {
+      "advisories": [],
+      "area": "config",
+      "details": "Such a value can be a password or a token, and these messages reach the log and on-screen notices. The\nline and column are still given. The old wording is gone, so anything that matched on it needs\nupdating.\n\nA setting with a few fixed choices, such as `bell`, is reported without the word you wrote, and the\naccepted words are listed. A value that freminal reads and then rejects, such as an unknown theme name\nor a number out of range, is still shown. A file that is not valid TOML is reported by line and column\nonly.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        756
+      ],
+      "summary": "A value of the wrong type in a config or layout file is now reported by its key, without quoting the value."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "Define one under `[presets.<name>]` in `config.toml`, or on the new Presets tab of the Settings\nwindow.\n\n- New Tab with Preset (`Ctrl+Shift+Alt+T`, or the Tab menu) opens a tab with the preset you pick.\n- Switch Preset (`Ctrl+Shift+Alt+P`, or the Pane menu) changes the focused pane's theme and bell at\n  once. The running program keeps its shell and environment.\n- A split takes its pane's preset, without typing the command again.\n- A layout pane can name one with `preset = \"<name>\"`, and saved layouts and sessions keep the\n  name.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        756
+      ],
+      "summary": "Presets open a tab or pane with its own theme, shell, startup command, environment variables and bell."
     },
     {
       "advisories": [],
@@ -4910,6 +5240,136 @@
     {
       "advisories": [],
       "area": "layouts",
+      "details": "Before, it saved at once under a name made from the time.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        759
+      ],
+      "summary": "A key bound to Save Layout now asks for a name, as the Layouts menu does."
+    },
+    {
+      "advisories": [],
+      "area": "layouts",
+      "details": "Before, what you typed next was lost until you clicked the name field again.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        759
+      ],
+      "summary": "The Save Layout prompt keeps taking the name after Enter with no name, Tab or a click elsewhere."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "With search open in two panes, Escape closed both bars. The key that answered a prompt could also act on an\nopen search bar. Escape that cancelled a tab drag also closed the layout picker, and Enter during a drag\nloaded a layout.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        756
+      ],
+      "summary": "Escape and Enter no longer act on another pane's search bar, or on a list or search bar behind a prompt or a tab drag."
+    },
+    {
+      "advisories": [],
+      "area": "search",
+      "details": "For example, `é` now finds `É`, as it already did as a regular expression. Case is folded one\ncharacter to one character, so `straße` still does not find `STRASSE`.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        753
+      ],
+      "summary": "Searching with match case off now ignores case for accented and non-Latin letters too, without Regex ticked."
+    },
+    {
+      "advisories": [],
+      "area": "search",
+      "details": "Searches run in the background, and the search bar says \"Searching…\" when one takes more than a moment.\nWith 100,000 lines and a costly regular expression, the window used to stop for about 0.6 seconds each time\nnew output arrived.\n",
+      "issues": [],
+      "kind": "performance",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        753
+      ],
+      "summary": "Searching a large scrollback no longer freezes the window."
+    },
+    {
+      "advisories": [],
+      "area": "search",
+      "details": "Text overwritten in place kept its highlight, and new matches were not found, until the scrollback\ngrew. Output that kept scrolling above a status line could hold back new results until it paused.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        753
+      ],
+      "summary": "Search results stay correct while a program rewrites the screen or keeps scrolling above a status line."
+    },
+    {
+      "advisories": [],
+      "area": "search",
+      "details": "When a refreshed search found the same number of matches in different places, the old positions\ncould stay highlighted.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        753
+      ],
+      "summary": "Search highlights move to the new matches when output arrives while search is open."
+    },
+    {
+      "advisories": [],
+      "area": "search",
+      "details": "When there are more matches, the counter shows a plus sign, as in `1/100000+`.\n\nSearch reads up to 256 MiB of text, starting from the newest. The search bar says so when older rows\nwere not searched. Ordinary text does not get that far.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        753
+      ],
+      "summary": "Search keeps the newest 100,000 matches and accepts up to 1,024 characters."
+    },
+    {
+      "advisories": [],
+      "area": "search",
+      "details": "The reason used to appear for a single frame and was then replaced by \"No matches\". It is now one\nshort line, such as \"Invalid pattern: unclosed group\", and a pattern that needs too much memory is\nreported as \"Pattern too large\".\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        753
+      ],
+      "summary": "The search bar keeps showing why a regular expression is invalid."
+    },
+    {
+      "advisories": [],
+      "area": "search",
+      "details": "With a large scrollback, the pane could stop showing output and taking input until search was\nopened in it again.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        753
+      ],
+      "summary": "Opening and closing search several times in quick succession no longer freezes the pane."
+    },
+    {
+      "advisories": [],
+      "area": "layouts",
       "details": "Freminal restores your windows, tabs and splits from the same file it saves them to. If they did not\nall come back, the next save replaced the file, and the rest of the arrangement was gone.\n\n- If the file is damaged, some panes or windows do not open, or some restored shells exit by\n  themselves before receiving any input, freminal now copies the file before replacing it and shows a\n  message naming the copy.\n- If no pane starts, for example because the configured shell no longer exists, nothing is saved.\n- If every restored shell exits by itself before receiving any input, closing the last window does\n  not save.\n- Saving a layout under the name \"last session\" is refused. It replaced the saved session, and the\n  next automatic save then replaced the layout.\n\nOnly the five most recent copies are kept, in the layouts folder, so recover a missing arrangement\nsoon. Sessions lost before this change cannot be recovered.\n",
       "issues": [],
       "kind": "fixed",
@@ -4919,6 +5379,32 @@
         754
       ],
       "summary": "A last session that cannot be fully restored is no longer lost when freminal next saves."
+    },
+    {
+      "advisories": [],
+      "area": "config",
+      "details": "This covers both Apply in the Settings window and Reload Config. A shell given with `--shell`\nstill applies for as long as freminal runs.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        756
+      ],
+      "summary": "A changed `[shell] path` now applies to newly opened tabs, panes and windows without a restart."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        756
+      ],
+      "summary": "Splitting a zoomed pane ends the zoom. Before, the new pane had the focus but stayed hidden behind the zoomed one."
     },
     {
       "advisories": [],
@@ -4941,6 +5427,30 @@
       "platforms": [],
       "prs": [],
       "summary": "Renaming a tab no longer makes the tab bar taller and pushes the terminal down."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "With `[theme] mode = \"auto\"`, a window that follows a different light or dark preference than the\nSettings window could keep the wrong colours after Cancel.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        756
+      ],
+      "summary": "Cancelling a theme preview gives every window its own theme back."
+    },
+    {
+      "advisories": [],
+      "area": "notifications",
+      "details": null,
+      "issues": [],
+      "kind": "security",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Updated the D-Bus library behind desktop notifications on Linux and the BSDs to a version without a published security advisory."
     }
   ]
 }

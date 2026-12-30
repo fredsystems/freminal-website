@@ -2008,6 +2008,12 @@
       ]
     },
     {
+      "description": "Presets: named bundles of settings that a pane can be opened with, one `[presets.NAME]` table each. A name must not be blank. When more than one configuration file has a `[presets]` section, the one read last is used on its own: presets from different files are not combined. There are none by default. Each preset may set `dark_theme`, `light_theme`, `bell`, `shell`, `command` and `env`. See [Presets](/docs/configuration/#presets).",
+      "home_manager": "programs.freminal.settings.presets",
+      "key": "presets",
+      "options": []
+    },
+    {
       "description": "Keyboard shortcut overrides. Each key is an action name and each value is a key combination; only the shortcuts you list change. See the [keybindings reference](/docs/keybindings/) for every action and its default shortcut.",
       "home_manager": "programs.freminal.settings.keybindings",
       "key": "keybindings",

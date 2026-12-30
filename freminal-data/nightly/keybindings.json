@@ -13,6 +13,32 @@
     "label": "New Tab"
   },
   {
+    "action": "new_tab_with_preset",
+    "defaults": [
+      {
+        "alt": true,
+        "ctrl": true,
+        "key": "T",
+        "shift": true
+      }
+    ],
+    "description": "Open a list of the presets and start a new tab with the one chosen.\n\nThe list shows the `[presets.<name>]` tables of the config. Type to\nfilter by name, use Up/Down to move the highlight, and press Enter or\nclick a preset to open the tab. Escape closes the list without opening\nanything. The tab starts in the focused pane's directory, and the\npreset's command, if it has one, is typed into its shell.\n\nDefault binding: `Ctrl+Shift+Alt+T`.",
+    "label": "New Tab with Preset"
+  },
+  {
+    "action": "switch_preset",
+    "defaults": [
+      {
+        "alt": true,
+        "ctrl": true,
+        "key": "P",
+        "shift": true
+      }
+    ],
+    "description": "Open a list of the presets and give the focused pane the one chosen.\n\nThe list works like the one that opens a new tab with a preset, with a\n\"No preset\" row first. The pane's theme and bell change at once. The\nprogram running in it is left alone: nothing is started or typed, and\nits shell, environment and command stay as they were.\n\nDefault binding: `Ctrl+Shift+Alt+P`.",
+    "label": "Switch Preset"
+  },
+  {
     "action": "close_tab",
     "defaults": [],
     "description": "Close the active tab.",
@@ -554,13 +580,20 @@
         "shift": true
       }
     ],
-    "description": "Open the Quick Command History palette for the focused pane.\n\nThe palette presents a fuzzy-searchable view over (a) the user's\nshell history file (bash / zsh / fish), loaded once at pane spawn\ntime and capped at 1000 entries, and (b) the live OSC 133 command\nblocks captured during the current session.  Selecting an entry\nsends the command text to the pane as keyboard input (it does NOT\nauto-execute — the user reviews and presses Enter themselves).\n\nDefault binding: `Ctrl+Shift+M`.  Deliberately NOT `Ctrl+R`\n(collides with the shell's reverse-i-search), NOT `Ctrl+Shift+R`\n(taken by `Self::ToggleRecording`), NOT `Ctrl+Shift+P` (reserved\nfor the forthcoming command palette).",
+    "description": "Open the Quick Command History palette for the focused pane.\n\nThe palette presents a fuzzy-searchable view over (a) the user's\nshell history file (bash / zsh / fish), loaded once at pane spawn\ntime and capped at 1000 entries, and (b) the live OSC 133 command\nblocks captured during the current session.  Selecting an entry\nsends the command text to the pane as keyboard input (it does NOT\nauto-execute — the user reviews and presses Enter themselves).\n\nDefault binding: `Ctrl+Shift+M`.  Deliberately NOT `Ctrl+R`\n(collides with the shell's reverse-i-search), NOT `Ctrl+Shift+R`\n(taken by `toggle_recording`), NOT `Ctrl+Shift+P` (the command\npalette).",
     "label": "Show Command History"
   },
   {
     "action": "open_command_palette",
-    "defaults": [],
-    "description": "Open the command palette, a searchable list of every action.\n\nNot available yet: the action is accepted in `[keybindings]` but does\nnothing. No default binding; `Ctrl+Shift+P` is reserved for it.",
+    "defaults": [
+      {
+        "alt": false,
+        "ctrl": true,
+        "key": "P",
+        "shift": true
+      }
+    ],
+    "description": "Open the command palette, a searchable list of the actions with the\nshortcut of each.\n\nType to filter, Up and Down to move, Enter to run, Escape to close.\nMany actions that would do nothing at the moment are greyed out, though\nFreminal cannot always tell. The palette acts on the pane that had\nfocus when it opened, and closes if that pane loses focus or something\nelse takes the keyboard.\n\nDefault binding: `Ctrl+Shift+P`.",
     "label": "Command Palette"
   },
   {
@@ -725,6 +758,71 @@
     "label": "Resize Pane Right"
   },
   {
+    "action": "move_pane_left",
+    "defaults": [
+      {
+        "alt": true,
+        "ctrl": true,
+        "key": "H",
+        "shift": true
+      }
+    ],
+    "description": "Move the focused pane one step to the left.\n\nIt swaps places with the pane beside it, moves in among the panes\nthere, or becomes a column of its own. The moved pane keeps focus. A pane\nthat already fills the whole left edge of the tab, a tab's only pane\nand a zoomed pane stay where they are.",
+    "label": "Move Pane Left"
+  },
+  {
+    "action": "move_pane_down",
+    "defaults": [
+      {
+        "alt": true,
+        "ctrl": true,
+        "key": "J",
+        "shift": true
+      }
+    ],
+    "description": "Move the focused pane one step down.\n\nIt swaps places with the pane below it, moves in among the panes\nthere, or becomes a row of its own. The moved pane keeps focus. A pane\nthat already fills the whole bottom edge of the tab, a tab's only pane\nand a zoomed pane stay where they are.",
+    "label": "Move Pane Down"
+  },
+  {
+    "action": "move_pane_up",
+    "defaults": [
+      {
+        "alt": true,
+        "ctrl": true,
+        "key": "K",
+        "shift": true
+      }
+    ],
+    "description": "Move the focused pane one step up.\n\nIt swaps places with the pane above it, moves in among the panes\nthere, or becomes a row of its own. The moved pane keeps focus. A pane\nthat already fills the whole top edge of the tab, a tab's only pane\nand a zoomed pane stay where they are.",
+    "label": "Move Pane Up"
+  },
+  {
+    "action": "move_pane_right",
+    "defaults": [
+      {
+        "alt": true,
+        "ctrl": true,
+        "key": "L",
+        "shift": true
+      }
+    ],
+    "description": "Move the focused pane one step to the right.\n\nIt swaps places with the pane beside it, moves in among the panes\nthere, or becomes a column of its own. The moved pane keeps focus. A pane\nthat already fills the whole right edge of the tab, a tab's only pane\nand a zoomed pane stay where they are.",
+    "label": "Move Pane Right"
+  },
+  {
+    "action": "stack_pane_with_neighbor",
+    "defaults": [
+      {
+        "alt": true,
+        "ctrl": true,
+        "key": "S",
+        "shift": true
+      }
+    ],
+    "description": "Stack the focused pane with the pane next to it.\n\nTwo panes side by side end up one above the other, and two panes one\nabove the other end up side by side. The neighbor is the one to the\nright or below, or the one before when there is none. A pane stacked\nonto an area already divided between several panes takes half of it.\nThe moved pane keeps focus. A tab's only pane and a zoomed pane stay\nwhere they are.",
+    "label": "Stack Pane with Neighbor"
+  },
+  {
     "action": "zoom_pane",
     "defaults": [
       {
@@ -759,7 +857,7 @@
   {
     "action": "save_layout",
     "defaults": [],
-    "description": "Save the current session topology as a layout file.",
+    "description": "Save every open window as a layout.\n\nAsks for a name first, as Save Layout in the Layouts menu does.\n\nNo default binding.",
     "label": "Save Layout"
   },
   {
