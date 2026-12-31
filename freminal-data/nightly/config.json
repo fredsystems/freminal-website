@@ -185,7 +185,7 @@
       ]
     },
     {
-      "description": "The colour theme: which built-in palette to use, separately for dark and light, and whether to follow the operating system's light or dark preference.",
+      "description": "The colour theme: which palette to use, built-in or one of `[custom_themes]`, separately for dark and light, and whether to follow the operating system's light or dark preference.",
       "home_manager": "programs.freminal.settings.theme",
       "key": "theme",
       "options": [
@@ -2011,6 +2011,12 @@
       "description": "Presets: named bundles of settings that a pane can be opened with, one `[presets.NAME]` table each. A name must not be blank. When more than one configuration file has a `[presets]` section, the one read last is used on its own: presets from different files are not combined. There are none by default. Each preset may set `dark_theme`, `light_theme`, `bell`, `shell`, `command` and `env`. See [Presets](/docs/configuration/#presets).",
       "home_manager": "programs.freminal.settings.presets",
       "key": "presets",
+      "options": []
+    },
+    {
+      "description": "Colour themes of your own, one `[custom_themes.NAME]` table each. `foreground`, `background` and `ansi` (16 colours) are required; `cursor`, `cursor_text`, `selection_bg` and `selection_fg` are optional. Every colour is written `\"#rrggbb\"`. A theme is named wherever a built-in one can be, by exactly the name of its table. A name must not be blank. One that a built-in theme has, whatever the case, is accepted with a warning in the log; where it is the built-in theme's name as written in `[theme]`, yours is used in its place. When more than one configuration file has a `[custom_themes]` section, the one read last is used on its own: themes from different files are not combined. There are none by default. See [Custom themes](/docs/configuration/#custom-themes).",
+      "home_manager": "programs.freminal.settings.custom_themes",
+      "key": "custom_themes",
       "options": []
     },
     {

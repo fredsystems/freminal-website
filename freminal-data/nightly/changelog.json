@@ -4850,6 +4850,30 @@
     },
     {
       "advisories": [],
+      "area": "config",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        764
+      ],
+      "summary": "Reloading the config no longer calls every warning about it a deprecation."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "The menu is greyed out while a prompt, a list or another menu is open over the terminal.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Answering a prompt no longer also runs an entry of the terminal's right-click menu, such as Paste, behind it."
+    },
+    {
+      "advisories": [],
       "area": "selection",
       "details": null,
       "issues": [],
@@ -4860,6 +4884,28 @@
         757
       ],
       "summary": "Copying what is left of a tall character no longer copies the text of a different one above it."
+    },
+    {
+      "advisories": [],
+      "area": "layouts",
+      "details": "With a layout name already typed, confirming a paste or a close with Ctrl+Enter also saved the layout, and replaced an\nexisting one of the same name without asking. A dialog with a prompt over it is now greyed out and takes no keys or\nclicks until the prompt is gone. It keeps what was typed into it.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Answering a prompt no longer also answers the Save Layout, tab rename or tab group dialog underneath it."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "A key pressed during heavy output could wait behind a large block of it, and lose its turn several times in a row. For\noutput that is slow to draw, such as very many line feeds between left and right margins, that could take many seconds,\nand the pane did not update meanwhile. Output that had already arrived is still drawn after the program stops.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Ctrl-C and other keys reach the program quickly while it is printing a flood of output."
     },
     {
       "advisories": [],
@@ -4921,6 +4967,39 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
+      "prs": [],
+      "summary": "The first letter typed right after closing the tab group editor reaches the shell."
+    },
+    {
+      "advisories": [],
+      "area": "keyboard",
+      "details": "A held Enter ran whatever was at the prompt, including the command just chosen from the command history. Keypad and\nmedia keys had the same fault. A program that asks for key releases is also no longer sent one for a key pressed while\na list, prompt or menu was open.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Holding Enter or Escape while it closes a list, prompt or menu no longer types it into the shell as well."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The first key typed after returning to a tab or pane is no longer lost when a dialog was open as you left it."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
       "prs": [
         756
       ],
@@ -4938,6 +5017,31 @@
         758
       ],
       "summary": "With focus-follows-mouse on, which is the default, a pointer that is not moving no longer takes focus."
+    },
+    {
+      "advisories": [
+        "GHSA-8j3x-j584-ghp9",
+        "GHSA-jw9m-68fj-p6fj"
+      ],
+      "area": "terminal",
+      "details": "A program, or a file shown with `cat`, could mark text with a hyperlink (OSC 8) of up to a megabyte and change\nthe text's style often. Drawing or scrolling that text froze every window and pane, and keeping it in the\nscrollback could take gigabytes of memory. No click was needed.\n",
+      "issues": [],
+      "kind": "security",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Output with a very long hyperlink can no longer freeze freminal or use up memory."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "The text is still shown, without a link. A link's `id` longer than 250 bytes is ignored, and the link still works.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Hyperlinks (OSC 8) longer than 8192 bytes are no longer made clickable."
     },
     {
       "advisories": [],
@@ -4988,6 +5092,17 @@
         757
       ],
       "summary": "Text typed in insert mode now wraps at the end of a row instead of being lost."
+    },
+    {
+      "advisories": [],
+      "area": "keyboard",
+      "details": "On a busy machine, a shortcut and what you typed after it could be read together. The old shell then got all of it,\nEnter included, and ran it. Now the text follows the keyboard, up to the first key that is not text. That key and any\nafter it, Enter or a paste among them, are dropped: press them again. After a shortcut that opens another window, the\ntext stays in the terminal it was typed in, also without Enter.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Text typed quickly after a shortcut goes to the list, prompt, tab or pane it opens, instead of the shell you were in."
     },
     {
       "advisories": [],
@@ -5109,6 +5224,17 @@
     },
     {
       "advisories": [],
+      "area": "terminal",
+      "details": "A program that set left and right margins and then printed very many line feeds could stop its pane from updating or\nanswering keys, Ctrl-C included, for over two minutes on a large window. Together with the change to how keys are handled during heavy\noutput, the longest wait measured in such a flood is now about 0.2 seconds. Other panes were not affected.\n",
+      "issues": [],
+      "kind": "performance",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Scrolling between left and right margins, as a side-by-side split in tmux can do, takes far less time."
+    },
+    {
+      "advisories": [],
       "area": "tabs-and-panes",
       "details": "With three or more panes in a row or column, dragging an outer divider could move an inner one\ninstead. A drag also goes on when the program in a pane on either side of the divider exits, as long as other\npanes are left on that side.\n",
       "issues": [],
@@ -5134,6 +5260,17 @@
         745
       ],
       "summary": "A single D-Bus message from another program can no longer interrupt desktop notifications."
+    },
+    {
+      "advisories": [],
+      "area": "layouts",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Enter or Escape on a menu, a tab rename or a tab group editor no longer also saves or cancels an open Save Layout prompt."
     },
     {
       "advisories": [],
@@ -5215,6 +5352,71 @@
     },
     {
       "advisories": [],
+      "area": "recording",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        765
+      ],
+      "summary": "The last output of a program that is ending is no longer missing from a recording."
+    },
+    {
+      "advisories": [],
+      "area": "recording",
+      "details": "Each change is stored as the window's whole new layout, and `sequence_decoder.py` prints it on one line. Before, the\nlayout was stored at most once, at the start, and not at all with `--recording-path`. Each pane's size\nwhen it opens is recorded too.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        765
+      ],
+      "summary": "Recordings now follow every change to the tabs and panes: splits, moves, closes, focus, zoom, tab order and divider positions."
+    },
+    {
+      "advisories": [],
+      "area": "recording",
+      "details": "Both change the screen or the history without any output from the program, so a recording could not explain what came\nafter them.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        765
+      ],
+      "summary": "Recordings now show where Reset Terminal and Clear Scrollback were used."
+    },
+    {
+      "advisories": [],
+      "area": "recording",
+      "details": "Files in the recordings folder are named after the second they were started in. If the name is taken, a number is added.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        765
+      ],
+      "summary": "Starting a recording within a second of the last one no longer overwrites the earlier file."
+    },
+    {
+      "advisories": [],
+      "area": "recording",
+      "details": "That window was missing from the layout at the start of the file. With one window open, the layout was empty.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        765
+      ],
+      "summary": "A recording started from the menu or a key now includes the window it was started in."
+    },
+    {
+      "advisories": [],
       "area": "terminal",
       "details": null,
       "issues": [],
@@ -5236,6 +5438,17 @@
       "platforms": [],
       "prs": [],
       "summary": "The `retro` interface style now draws menus, tabs and dialogs in a monospace font."
+    },
+    {
+      "advisories": [],
+      "area": "layouts",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Pressing Enter in an empty Save Layout prompt no longer drops the letter typed right after it."
     },
     {
       "advisories": [],
@@ -5369,6 +5582,17 @@
     },
     {
       "advisories": [],
+      "area": "search",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Ctrl+Super+wheel no longer changes the font size while the search bar is open, as it already did not without it."
+    },
+    {
+      "advisories": [],
       "area": "layouts",
       "details": "Freminal restores your windows, tabs and splits from the same file it saves them to. If they did not\nall come back, the next save replaced the file, and the rest of the arrangement was gone.\n\n- If the file is damaged, some panes or windows do not open, or some restored shells exit by\n  themselves before receiving any input, freminal now copies the file before replacing it and shows a\n  message naming the copy.\n- If no pane starts, for example because the configured shell no longer exists, nothing is saved.\n- If every restored shell exits by itself before receiving any input, closing the last window does\n  not save.\n- Saving a layout under the name \"last session\" is refused. It replaced the saved session, and the\n  next automatic save then replaced the layout.\n\nOnly the five most recent copies are kept, in the layouts folder, so recover a missing arrangement\nsoon. Sessions lost before this change cannot be recovered.\n",
       "issues": [],
@@ -5379,6 +5603,32 @@
         754
       ],
       "summary": "A last session that cannot be fully restored is no longer lost when freminal next saves."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "Before, the first press moved the focus off the button.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        764
+      ],
+      "summary": "Pressing Apply in Settings from the keyboard leaves the focus on Apply."
+    },
+    {
+      "advisories": [],
+      "area": "config",
+      "details": "It names that file and says what to do. If the file was already broken, Settings saves and warns you.",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        764
+      ],
+      "summary": "Settings no longer saves a change that would stop freminal from starting because of a system or `FREMINAL_CONFIG` file."
     },
     {
       "advisories": [],
@@ -5396,6 +5646,17 @@
     {
       "advisories": [],
       "area": "tabs-and-panes",
+      "details": "With a button of the menu bar or tab bar focused, Space closed or opened a tab, switched tabs or ran a menu entry while the\nprompt was still waiting for an answer. Space still works the prompt's own buttons and text field.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Pressing Space while a prompt is open no longer works a button behind it, which could close a tab."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
       "details": null,
       "issues": [],
       "kind": "fixed",
@@ -5405,6 +5666,17 @@
         756
       ],
       "summary": "Splitting a zoomed pane ends the zoom. Before, the new pane had the focus but stayed hidden behind the zoomed one."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The first letter typed right after opening the tab rename box or the tab group editor is no longer lost."
     },
     {
       "advisories": [],
@@ -5430,6 +5702,32 @@
     },
     {
       "advisories": [],
+      "area": "themes",
+      "details": "On the Theme tab of Settings, copy any theme and change its 22 colours by hex value or by hue,\nsaturation and value. Open terminals that use the theme show each change as you make it. A\npane whose preset sets the theme changes when you click Apply.\n\nIn the config file each theme is a `[custom_themes.NAME]` table with `foreground`, `background` and 16\n`ansi` colours; the cursor and selection colours are optional. Name one in `[theme]` or in a preset, or\nchoose it in Settings, where your themes come first in the lists. New colours show in open terminals after\nApply or Reload Config. A theme with a built-in theme's config name is used in place of the built-in one.\nThe Home Manager module has a matching `custom_themes` option.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        764
+      ],
+      "summary": "Make colour themes of your own, in the Settings window or in `config.toml`, and use them wherever a built-in theme can be used."
+    },
+    {
+      "advisories": [],
+      "area": "themes",
+      "details": "With `[theme] mode = \"auto\"`, a window that follows a different light or dark preference than the\nSettings window could be left with the Settings window's theme instead of its own.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        764
+      ],
+      "summary": "Previewing a theme and going back to the current one gives each window its own theme again in `auto` mode."
+    },
+    {
+      "advisories": [],
       "area": "ui",
       "details": "With `[theme] mode = \"auto\"`, a window that follows a different light or dark preference than the\nSettings window could keep the wrong colours after Cancel.\n",
       "issues": [],
@@ -5440,6 +5738,67 @@
         756
       ],
       "summary": "Cancelling a theme preview gives every window its own theme back."
+    },
+    {
+      "advisories": [],
+      "area": "themes",
+      "details": "The Theme tab of the Settings window now lists the themes, in place of the two dropdowns. Enter,\nSpace or a click chooses one. The preview appears after a short pause, so that moving across the list\ndoes not flash your terminals. A terminal whose preset sets the theme it shows keeps it.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        764
+      ],
+      "summary": "Pointing at a theme in Settings, or moving to it with the arrow keys, previews it in your open terminals before you choose it."
+    },
+    {
+      "advisories": [],
+      "area": "themes",
+      "details": "Before, a theme chosen for the other preference did not show in the windows that would use it until\nApply, and a window whose system preference changed during a preview kept the old preview.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        764
+      ],
+      "summary": "In `auto` mode, each window previews the theme chosen in Settings for its own light or dark preference."
+    },
+    {
+      "advisories": [],
+      "area": "themes",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        764
+      ],
+      "summary": "Settings shows a theme set with the old `[theme] name` key, and Catppuccin Mocha can be chosen over it."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "A program, or a file shown with `cat`, could print text that took far longer to search for links than it took\nto print. The pane then stopped updating and answering keys until the search finished. A long URL printed in\nmany colors could freeze every window in the same way. Turning `auto_detect_urls` off also avoided both.\n",
+      "issues": [],
+      "kind": "security",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Output with very long or very many plain-text URLs can no longer freeze a pane, or all of freminal, for seconds or minutes."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "Text is also not searched for URLs when one row holds more than 8192 bytes. A wrapped line of more than 65,536\nbytes gets no links when a URL may run from one of its rows into the next. The text can still be selected and\ncopied, and links that a program marks itself (OSC 8) work as before.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Plain-text URLs longer than 8192 bytes are no longer made clickable."
     },
     {
       "advisories": [],

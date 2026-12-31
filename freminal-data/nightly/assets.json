@@ -1,74 +1,74 @@
 [
   {
-    "name": "freminal-nightly-20261230-linux-amd64",
-    "sha256": "6f625d49cb8edbf30fac272c3aefdcf732d5c46c8ed0cef71dffdd211bbddf99",
-    "size": 73514136,
-    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261230/freminal-nightly-20261230-linux-amd64"
+    "name": "freminal-nightly-20261231-linux-amd64",
+    "sha256": "d32953823a5acb4f8a950cb5800f5eb14dfd50ca8896b4f94cd4018713fb6adc",
+    "size": 74027312,
+    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261231/freminal-nightly-20261231-linux-amd64"
   },
   {
-    "name": "freminal-nightly-20261230-linux-amd64.AppImage",
-    "sha256": "42dd2fb1e6bcf989aa55a59724efa4d283f60d5ebd3989f6263eff44813a1d1a",
-    "size": 37325304,
-    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261230/freminal-nightly-20261230-linux-amd64.AppImage"
+    "name": "freminal-nightly-20261231-linux-amd64.AppImage",
+    "sha256": "0683a67b305e90255be5ebf7ba2134abdf36a4be3c9f3a9b3736aebb32ce4e85",
+    "size": 37509624,
+    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261231/freminal-nightly-20261231-linux-amd64.AppImage"
   },
   {
-    "name": "freminal-nightly-20261230-linux-amd64.deb",
-    "sha256": "163a80c7aae43e07d8492f87cfea0d539952751dfad4b295320b59e4c065eb40",
-    "size": 22696904,
-    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261230/freminal-nightly-20261230-linux-amd64.deb"
+    "name": "freminal-nightly-20261231-linux-amd64.deb",
+    "sha256": "d0077a444288b756fb29a039650dca9160d91e8787d532bc991d7d8bc08f68a9",
+    "size": 22689318,
+    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261231/freminal-nightly-20261231-linux-amd64.deb"
   },
   {
-    "name": "freminal-nightly-20261230-linux-amd64.rpm",
-    "sha256": "d5d2fd6a03e4f80c7cb82a09bb85ee1231c583ab3df9497e6832f3e963902766",
-    "size": 22665549,
-    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261230/freminal-nightly-20261230-linux-amd64.rpm"
+    "name": "freminal-nightly-20261231-linux-amd64.rpm",
+    "sha256": "f8e9cf9b6d84526609966c5e34af1cb02f294c25f16eaea841a79ff7dadca840",
+    "size": 22756435,
+    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261231/freminal-nightly-20261231-linux-amd64.rpm"
   },
   {
-    "name": "freminal-nightly-20261230-linux-arm64",
-    "sha256": "f7a711c598d60854c0851c61ad979bdabe481f4e0f491b3224b54d3c347a46a1",
-    "size": 71261856,
-    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261230/freminal-nightly-20261230-linux-arm64"
+    "name": "freminal-nightly-20261231-linux-arm64",
+    "sha256": "7c83c09462293c595e3ffceed1d420dc7d1c526063cb2eb51d199af3f1a2d1c6",
+    "size": 71683136,
+    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261231/freminal-nightly-20261231-linux-arm64"
   },
   {
-    "name": "freminal-nightly-20261230-linux-arm64.AppImage",
-    "sha256": "3b9acc15ad13fceb18f9186db6ceaa17ce79b6aa6b97c22426602af4bb43d28d",
-    "size": 37452296,
-    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261230/freminal-nightly-20261230-linux-arm64.AppImage"
+    "name": "freminal-nightly-20261231-linux-arm64.AppImage",
+    "sha256": "8f9161b9d55359ce3dccb6b65665b070b6833c75a9b5d6a2ac47103a9f43f963",
+    "size": 37653000,
+    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261231/freminal-nightly-20261231-linux-arm64.AppImage"
   },
   {
-    "name": "freminal-nightly-20261230-linux-arm64.deb",
-    "sha256": "decbbb656de132fbdc03fd2a31e61ec5dc722022fdb397d3a9a2a93278f3e4d6",
-    "size": 22163206,
-    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261230/freminal-nightly-20261230-linux-arm64.deb"
+    "name": "freminal-nightly-20261231-linux-arm64.deb",
+    "sha256": "5f239a7398f97531dfaa847c424a18169f67f709d9046f1c4062f4971fdd0ed1",
+    "size": 22323828,
+    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261231/freminal-nightly-20261231-linux-arm64.deb"
   },
   {
-    "name": "freminal-nightly-20261230-linux-arm64.rpm",
-    "sha256": "b0f1e37043d35cb583304cdd7e5be8241abd003c67e674f697019136e1c1b5d2",
-    "size": 22175744,
-    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261230/freminal-nightly-20261230-linux-arm64.rpm"
+    "name": "freminal-nightly-20261231-linux-arm64.rpm",
+    "sha256": "57ed2bf26881a086c377c8e5de9364ba7af9332d2b5970cb72e6fb21146c00fe",
+    "size": 22334537,
+    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261231/freminal-nightly-20261231-linux-arm64.rpm"
   },
   {
-    "name": "freminal-nightly-20261230-macos-arm64",
-    "sha256": "6639f7179b653dc669b5d2162ecdae63b2d09efec2fca27755cb7c97c7c1e08f",
-    "size": 50946208,
-    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261230/freminal-nightly-20261230-macos-arm64"
+    "name": "freminal-nightly-20261231-macos-arm64",
+    "sha256": "d782dc3223b94db9c3a292f71dcb97c5513b5bc725c7cfdc16d5ff49a962f3a2",
+    "size": 62738112,
+    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261231/freminal-nightly-20261231-macos-arm64"
   },
   {
-    "name": "freminal-nightly-20261230-macos-arm64.app.zip",
-    "sha256": "65868364ac9ef7758509a9d72a2327470065c8446b9b73fa8d759af12a9ee854",
-    "size": 27228136,
-    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261230/freminal-nightly-20261230-macos-arm64.app.zip"
+    "name": "freminal-nightly-20261231-macos-arm64.app.zip",
+    "sha256": "5056fe7097765eba62f636c8dda70e3900ab8623795d9e57de5a9289b7158752",
+    "size": 33346811,
+    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261231/freminal-nightly-20261231-macos-arm64.app.zip"
   },
   {
-    "name": "freminal-nightly-20261230-windows-amd64.exe",
-    "sha256": "773f315abfbe80475885cf08dbd2e18c81a696b3762c9c3a2fda4a2d4e5c35a4",
-    "size": 47329280,
-    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261230/freminal-nightly-20261230-windows-amd64.exe"
+    "name": "freminal-nightly-20261231-windows-amd64.exe",
+    "sha256": "8cc1116f7bd77998a19f7c7ef0a72b7529005376125a2e797690f9a24133d0a1",
+    "size": 59114496,
+    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261231/freminal-nightly-20261231-windows-amd64.exe"
   },
   {
     "name": "freminal.ti",
     "sha256": "528b2a08016d3eca5c3a5f74c21c33092a3daecf68d3d35dddb47c70b383e376",
     "size": 7583,
-    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261230/freminal.ti"
+    "url": "https://github.com/fredsystems/freminal/releases/download/nightly-20261231/freminal.ti"
   }
 ]

@@ -7510,7 +7510,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "`params` is a `:`-separated list; only an `id=` item is read, which groups\nadjacent links so they highlight together on hover. An empty URI, or no `;`\nat all, ends the current link. SGR 0 does not end a link; only `OSC 8 ; ;`, a soft reset (DECSTR) or\na full reset (RIS) does.\n\nOnly a few schemes actually open on click: `http`, `https`, `ftp` (with\n`//`), `mailto`, and a local `file` URI (an absolute path, no UNC form, and\nno launcher such as `.desktop`, `.exe`, `.sh` or an executable file on\nUnix). Every other scheme is refused, and there is no confirmation prompt.\n",
+    "description": "`params` is a `:`-separated list; only an `id=` item is read, which groups\nadjacent links so they highlight together on hover. An empty URI, or no `;`\nat all, ends the current link. SGR 0 does not end a link; only `OSC 8 ; ;`, a soft reset (DECSTR) or\na full reset (RIS) does.\n\nA URI longer than 8192 bytes makes no link: it is not shortened, and it ends\nthe current link. An `id` longer than 250 bytes is ignored and the link is\nkept without one. An OSC 8 sequence longer than 1 MiB is dropped whole, as if it\nhad not been sent, so it does not end the current link.\n\nOnly a few schemes actually open on click: `http`, `https`, `ftp` (with\n`//`), `mailto`, and a local `file` URI (an absolute path, no UNC form, and\nno launcher such as `.desktop`, `.exe`, `.sh` or an executable file on\nUnix). Every other scheme is refused, and there is no confirmation prompt.\n",
     "example": null,
     "family": "osc",
     "gap": null,
