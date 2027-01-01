@@ -4759,6 +4759,17 @@
   "unreleased": [
     {
       "advisories": [],
+      "area": "ui",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "In the `retro` interface style, a new font family now shows in the menu bar and tab names at once, not only after the window is next fully redrawn."
+    },
+    {
+      "advisories": [],
       "area": "tabs-and-panes",
       "details": null,
       "issues": [],
@@ -4948,6 +4959,17 @@
     },
     {
       "advisories": [],
+      "area": "tabs-and-panes",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "At a fractional display scale, a pane or window with room for an exact number of rows or columns no longer loses one of them."
+    },
+    {
+      "advisories": [],
       "area": "ui",
       "details": "This could happen just after a shortcut opened it, for example on a busy machine.\n",
       "issues": [],
@@ -5052,7 +5074,7 @@
       "migration": null,
       "platforms": [],
       "prs": [],
-      "summary": "Menus, tabs and dialogs in the `modern` interface style are now drawn in IBM Plex Sans, which is built in."
+      "summary": "Menus, tabs, dialogs and Settings in the `modern` interface style are now drawn in IBM Plex Sans, which is built in."
     },
     {
       "advisories": [],
@@ -5211,6 +5233,19 @@
     },
     {
       "advisories": [],
+      "area": "fonts",
+      "details": "This applies to fonts with a contextual-ligature (`clig`) feature. Khmer text keeps these\nligatures, because its spelling needs them.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        779
+      ],
+      "summary": "Turning ligatures off now also turns off contextual ligatures, which only the uncommon fonts that have them kept drawing."
+    },
+    {
+      "advisories": [],
       "area": "notifications",
       "details": "The whole text was measured again for every frame while the message was on screen, even though only\nthe start of it was shown. Freminal now measures only as much as can be shown. Notifications are off by default, so this\naffected only people who had turned them on.\n",
       "issues": [],
@@ -5245,6 +5280,32 @@
         758
       ],
       "summary": "Dragging the divider between panes always resizes that divider's own split."
+    },
+    {
+      "advisories": [],
+      "area": "packaging",
+      "details": "The cache is `https://freminal.cachix.org`. If freminal is an input of your own flake, add the cache to\n`nix.settings`; the installation page shows how. A flake that makes freminal follow its own nixpkgs\nstill compiles it.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        784
+      ],
+      "summary": "Release and nightly Nix packages can be downloaded from a binary cache instead of compiled."
+    },
+    {
+      "advisories": [],
+      "area": "packaging",
+      "details": "The package held on to the compiler that built it. Measured on x86_64 Linux, freminal and everything\nit needs went from 2,516 MB to 145 MB. The other systems were not measured. Run\n`nix-collect-garbage` after updating to free the space; old profile generations keep it until they are\ndeleted.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        784
+      ],
+      "summary": "Installing with Nix no longer keeps about 2.4 GB of Rust toolchain in the Nix store."
     },
     {
       "advisories": [],
@@ -5299,6 +5360,19 @@
     {
       "advisories": [],
       "area": "tabs-and-panes",
+      "details": "When a program ended after printing much output that is slow to draw, such as very many line feeds between left and\nright margins, its pane could stand still for over 20 seconds before it closed or showed that the program had ended.\nIt now keeps scrolling, can be searched and can be closed while the rest is drawn. A pane that you close in that time\nstops at once instead of working on out of sight. If a recording is on, output that was not yet drawn when you close the\npane is then left out of it, as it already was when closing a pane whose program is still running.\n\nIf the program left a background job behind that keeps printing slow output, the pane can take about twice as long to\nclose or to show that the program has ended. You can still scroll it and close it in that time.\n\nThe same kind of pause could follow your answer to a question about reading an image file, when the program had gone on\nprinting meanwhile. That output is now drawn step by step too.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        794
+      ],
+      "summary": "A pane no longer freezes when its program ends while slow output is still being drawn."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
       "details": "- Move Pane Left, Down, Up and Right are `Ctrl+Shift+Alt+H`, `J`, `K` and `L`. The focused pane swaps\n  with the next pane in its row or column, or moves in among several panes there. With nothing next,\n  it leaves its row or column. A pane that already fills that whole edge of the tab stays where it is.\n- Stack Pane with Neighbor is `Ctrl+Shift+Alt+S`. Two panes side by side end up one above the other,\n  and the other way round. A pane stacked onto a space that several panes already share takes half of\n  it, not an equal share.\n\nThe moved pane keeps focus. Nothing moves while a pane is zoomed.\n",
       "issues": [
         750
@@ -5310,6 +5384,17 @@
         758
       ],
       "summary": "Panes can be moved around a tab from the keyboard, without closing them or what runs in them."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "The bar shows the title a shell or program gave the pane, or the name of the pane's folder when it has no\ntitle. The focused pane's bar is in the accent color, and clicking a bar focuses its pane. A lone pane and a\nzoomed pane have no bar. The option is under `[tabs]` in `config.toml` and in the Settings window.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Each pane of a split tab has a title bar by default, which takes one row; set `pane_title_bar` to `never` to turn it off."
     },
     {
       "advisories": [],
@@ -5339,16 +5424,28 @@
     },
     {
       "advisories": [],
+      "area": "ui",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The lock in the menu bar no longer occasionally stays missing at a password prompt, or stays on after one, until the window is next redrawn."
+    },
+    {
+      "advisories": [],
       "area": "tabs-and-panes",
-      "details": "Define one under `[presets.<name>]` in `config.toml`, or on the new Presets tab of the Settings\nwindow.\n\n- New Tab with Preset (`Ctrl+Shift+Alt+T`, or the Tab menu) opens a tab with the preset you pick.\n- Switch Preset (`Ctrl+Shift+Alt+P`, or the Pane menu) changes the focused pane's theme and bell at\n  once. The running program keeps its shell and environment.\n- A split takes its pane's preset, without typing the command again.\n- A layout pane can name one with `preset = \"<name>\"`, and saved layouts and sessions keep the\n  name.\n",
+      "details": "Define one under `[presets.<name>]` in `config.toml`, or on the new Presets tab of the Settings\nwindow.\n\n- New Tab with Preset (`Ctrl+Shift+Alt+T`, or the Tab menu) opens a tab with the preset you pick.\n- Switch Preset (`Ctrl+Shift+Alt+P`, or the Pane menu) changes the focused pane's theme, bell and\n  ligatures at once. The running program keeps its shell and environment.\n- A split takes its pane's preset, without typing the command again.\n- A layout pane can name one with `preset = \"<name>\"`, and saved layouts and sessions keep the\n  name.\n",
       "issues": [],
       "kind": "added",
       "migration": null,
       "platforms": [],
       "prs": [
-        756
+        756,
+        779
       ],
-      "summary": "Presets open a tab or pane with its own theme, shell, startup command, environment variables and bell."
+      "summary": "Presets open a tab or pane with its own theme, shell, startup command, environment variables, bell and ligatures."
     },
     {
       "advisories": [],
@@ -5431,13 +5528,13 @@
     {
       "advisories": [],
       "area": "ui",
-      "details": "Terminal windows use the terminal's own font, including one set with `family` under `[font]`. Tabs\nare wider in this style, so they still show about as much of each title as before. The `modern`\nstyle keeps its proportional font.\n",
+      "details": "It is the terminal's own font, including one set with `family` under `[font]`. Tabs are wider in this\nstyle, so they still show about as much of each title as before. The `modern` style keeps its\nproportional font.\n",
       "issues": [],
       "kind": "changed",
       "migration": null,
       "platforms": [],
       "prs": [],
-      "summary": "The `retro` interface style now draws menus, tabs and dialogs in a monospace font."
+      "summary": "The `retro` interface style now draws menus, tabs, dialogs and Settings in a monospace font."
     },
     {
       "advisories": [],
@@ -5593,6 +5690,19 @@
     },
     {
       "advisories": [],
+      "area": "selection",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        779
+      ],
+      "summary": "Changing ligatures, or a font setting that leaves a pane's columns and rows as they are, no longer drops its text selection."
+    },
+    {
+      "advisories": [],
       "area": "layouts",
       "details": "Freminal restores your windows, tabs and splits from the same file it saves them to. If they did not\nall come back, the next save replaced the file, and the rest of the arrangement was gone.\n\n- If the file is damaged, some panes or windows do not open, or some restored shells exit by\n  themselves before receiving any input, freminal now copies the file before replacing it and shows a\n  message naming the copy.\n- If no pane starts, for example because the configured shell no longer exists, nothing is saved.\n- If every restored shell exits by itself before receiving any input, closing the last window does\n  not save.\n- Saving a layout under the name \"last session\" is refused. It replaced the saved session, and the\n  next automatic save then replaced the layout.\n\nOnly the five most recent copies are kept, in the layouts folder, so recover a missing arrangement\nsoon. Sessions lost before this change cannot be recovered.\n",
       "issues": [],
@@ -5616,6 +5726,17 @@
         764
       ],
       "summary": "Pressing Apply in Settings from the keyboard leaves the focus on Apply."
+    },
+    {
+      "advisories": [],
+      "area": "fonts",
+      "details": "It was always drawn in the same font, whatever you picked. In the `retro` interface style the whole Settings window\nfollows the font you pick, as menus and tabs do.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The sample text on the Font tab of the Settings window is drawn in the font you pick, before you apply it."
     },
     {
       "advisories": [],
@@ -5780,6 +5901,19 @@
     },
     {
       "advisories": [],
+      "area": "fonts",
+      "details": "Run it from the command palette, or bind `toggle_ligatures` under `[keybindings]`; it has no default\nkey. The choice is not saved. It ends when Apply or Reload Config changes that pane's ligature\nsetting, or when you use Switch Preset on the pane.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        779
+      ],
+      "summary": "Toggle Ligatures turns font ligatures on or off in the focused pane only."
+    },
+    {
+      "advisories": [],
       "area": "terminal",
       "details": "A program, or a file shown with `cat`, could print text that took far longer to search for links than it took\nto print. The pane then stopped updating and answering keys until the search finished. A long URL printed in\nmany colors could freeze every window in the same way. Turning `auto_detect_urls` off also avoided both.\n",
       "issues": [],
@@ -5810,6 +5944,17 @@
       "platforms": [],
       "prs": [],
       "summary": "Updated the D-Bus library behind desktop notifications on Linux and the BSDs to a version without a published security advisory."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "A pane left alone in its tab no longer stays marked as zoomed, which greyed out \"Un-Zoom Pane\" in the Pane menu."
     }
   ]
 }

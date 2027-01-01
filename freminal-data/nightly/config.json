@@ -40,7 +40,7 @@
         {
           "default": "true",
           "deprecated": false,
-          "description": "Enable OpenType ligatures (`liga`, `clig`).  Default: `true`.",
+          "description": "Enable OpenType ligatures (`liga`, `clig`, `calt`).  Default: `true`.",
           "home_manager": "programs.freminal.settings.font.ligatures",
           "key": "ligatures",
           "settings": [
@@ -611,6 +611,31 @@
           "since": "0.9.0",
           "type": "boolean",
           "values": []
+        },
+        {
+          "default": "\"split\"",
+          "deprecated": false,
+          "description": "Which panes have a title bar, which shows the pane's title, or the\nname of its folder when it has no title. The bar takes one row from\neach pane that has one. Accepted values: `\"never\"` or `\"split\"`\n(only while a tab shows more than one pane). Default: `\"split\"`.",
+          "home_manager": "programs.freminal.settings.tabs.pane_title_bar",
+          "key": "pane_title_bar",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Tabs"
+            }
+          ],
+          "since": "0.14.0",
+          "type": "string",
+          "values": [
+            {
+              "description": "No pane has a title bar.",
+              "value": "never"
+            },
+            {
+              "description": "Each pane of a tab that shows more than one pane has a title bar, one\nterminal row high, showing the pane's title, or the name of its folder\nwhen it has no title. A lone pane and a zoomed pane have none.\nDefault.",
+              "value": "split"
+            }
+          ]
         }
       ]
     },
@@ -2008,7 +2033,7 @@
       ]
     },
     {
-      "description": "Presets: named bundles of settings that a pane can be opened with, one `[presets.NAME]` table each. A name must not be blank. When more than one configuration file has a `[presets]` section, the one read last is used on its own: presets from different files are not combined. There are none by default. Each preset may set `dark_theme`, `light_theme`, `bell`, `shell`, `command` and `env`. See [Presets](/docs/configuration/#presets).",
+      "description": "Presets: named bundles of settings that a pane can be opened with, one `[presets.NAME]` table each. A name must not be blank. When more than one configuration file has a `[presets]` section, the one read last is used on its own: presets from different files are not combined. There are none by default. Each preset may set `dark_theme`, `light_theme`, `bell`, `ligatures`, `shell`, `command` and `env`. See [Presets](/docs/configuration/#presets).",
       "home_manager": "programs.freminal.settings.presets",
       "key": "presets",
       "options": []

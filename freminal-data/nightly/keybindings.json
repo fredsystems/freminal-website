@@ -35,7 +35,7 @@
         "shift": true
       }
     ],
-    "description": "Open a list of the presets and give the focused pane the one chosen.\n\nThe list works like the one that opens a new tab with a preset, with a\n\"No preset\" row first. The pane's theme and bell change at once. The\nprogram running in it is left alone: nothing is started or typed, and\nits shell, environment and command stay as they were.\n\nDefault binding: `Ctrl+Shift+Alt+P`.",
+    "description": "Open a list of the presets and give the focused pane the one chosen.\n\nThe list works like the one that opens a new tab with a preset, with a\n\"No preset\" row first. The pane's theme, bell and ligatures change at\nonce. The program running in it is left alone: nothing is started or\ntyped, and its shell, environment and command stay as they were.\n\nDefault binding: `Ctrl+Shift+Alt+P`.",
     "label": "Switch Preset"
   },
   {
@@ -605,7 +605,7 @@
   {
     "action": "toggle_ligatures",
     "defaults": [],
-    "description": "Turn font ligatures on or off for the current session.\n\nNot available yet: the action is accepted in `[keybindings]` but does\nnothing. Unbound by default. Users who want a shortcut should add a\nbinding in `[keybindings]`.",
+    "description": "Turn font ligatures on or off in the focused pane.\n\nThe choice lasts for the session and is not saved. It is dropped when\napplying Settings or reloading the config changes that pane's ligature\nsetting, and when Switch Preset is used on the pane.\n\nNo default binding. Users who want a shortcut should add one in\n`[keybindings]`.",
     "label": "Toggle Ligatures"
   },
   {
