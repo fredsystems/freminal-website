@@ -13,6 +13,9 @@ to choose which edge it sits on. See [the configuration reference](/docs/config/
 
 - **Open a tab:** click the `+` button at the end of the strip, choose **Tab** > **New Tab**, or
   press the `new_tab` key. The new tab goes at the end of the strip.
+- **Open a tab with a preset:** choose **Tab** > **New Tab with Preset...**, or press the
+  `new_tab_with_preset` key, and pick one from the list. See
+  [presets](configuration.md#presets).
 - **Switch tabs:** click a tab, choose **Tab** > **Next Tab** or **Previous Tab**, or use the
   keys in the table below.
 - **Close a tab:** click the close button on the tab, or choose **Tab** > **Close Tab**. A
@@ -34,6 +37,7 @@ how to write a chord are in [the keybindings reference](/docs/keybindings/).
 | Action                       | Default chord                    |
 | ---------------------------- | -------------------------------- |
 | `new_tab`                    | `Ctrl+Shift+T`                   |
+| `new_tab_with_preset`        | `Ctrl+Shift+Alt+T`               |
 | `close_tab`                  | none                             |
 | `next_tab`                   | `Ctrl+Tab`                       |
 | `prev_tab`                   | `Ctrl+Shift+Tab`                 |
@@ -47,6 +51,67 @@ how to write a chord are in [the keybindings reference](/docs/keybindings/).
 
 On macOS, `Ctrl` in a chord stands for the Command key. `Ctrl+Shift+W` closes the focused pane,
 and closes the tab when that is its last pane.
+
+## Arrange split panes
+
+You can move the focused pane around its tab without closing anything. What runs in it keeps
+running, and it keeps the focus.
+
+| Action                             | Default chord                  |
+| ---------------------------------- | ------------------------------ |
+| `move_pane_left`                   | `Ctrl+Shift+Alt+H`             |
+| `move_pane_down`                   | `Ctrl+Shift+Alt+J`             |
+| `move_pane_up`                     | `Ctrl+Shift+Alt+K`             |
+| `move_pane_right`                  | `Ctrl+Shift+Alt+L`             |
+| `stack_pane_with_neighbor`         | `Ctrl+Shift+Alt+S`             |
+
+What a move does depends on what is next in that direction in the pane's own row or column:
+
+- **One pane:** the two swap places. The sizes stay where they are, so moving back undoes it.
+- **Several panes that share that place:** the pane moves in among them, next to the one level with
+  it, and takes half of that one's space.
+- **Nothing:** the pane leaves its row or column. With A above B in one column and nothing beside
+  them, moving B right makes it a column of its own. With a single pane C to their right, B lands
+  between A and C and takes half of C's space. If C's place is shared by several panes one above
+  another, B moves in among them.
+
+A pane that already fills a whole edge of the tab does not move further that way.
+
+**Stack Pane with Neighbor** puts two panes that are side by side one above the other, or two that
+are one above the other side by side. It takes the pane to the right or below, or the one before
+it when there is none. To turn a row of four panes into a grid of two by two, stack the third pane
+and then the first. A pane stacked onto a space that several panes already share takes half of that
+space.
+
+None of these does anything while a pane is zoomed.
+
+### Pane title bars
+
+While a tab shows more than one pane, each pane has a title bar across its top, so that you can tell
+them apart. A lone pane has none, and neither does a zoomed one.
+
+The bar shows the title that the shell or a program gave the pane. A pane without a title shows the
+name of its folder, if the shell reports it, as it does with
+[shell integration](shell-integration.md), and otherwise `Terminal`. A title made only of spaces or
+invisible characters counts as no title. A program that sets no title,
+such as `htop`, does not appear by name: the bar keeps showing what the shell last set, or the folder.
+
+The focused pane's bar is in the theme's accent colour. While you type into several panes at once
+with broadcast input, every bar is yellow. Click a bar to focus its pane.
+
+A title bar takes one row from its pane, which is why you can turn it off. If you would rather have
+the row, set `pane_title_bar` in `config.toml`, or change **Pane title bar** in the Settings window:
+
+```toml
+[tabs]
+pane_title_bar = "never"
+```
+
+- `"split"`, the default, gives every pane of a split tab a bar, except a pane less than two
+  rows high, which has no room for one.
+- `"never"` gives no pane a bar.
+
+See [the configuration reference](/docs/config/) for the other options.
 
 ## Group tabs
 
@@ -194,9 +259,10 @@ profile = "modern"
   corners. Tabs sit a few points apart, and the bar is shorter than the `retro` bar. Both bars
   keep a little room under the tabs for the group line, whether or not there are groups. The
   close button shows only on the active tab and on the tab under the pointer; every other tab keeps
-  the space free, so nothing shifts when the button appears.
+  the space free, so nothing shifts when the button appears. Text is in IBM Plex Sans, which comes
+  with freminal.
 - **`retro`** draws square tabs with outlines and dividers, and every tab shows its close
-  button.
+  button. Text is in your terminal font, and tabs are a little wider to hold as much of a title.
 
 Group chips take the shape of the profile's tabs: rounded under `modern` and square under
 `retro`.

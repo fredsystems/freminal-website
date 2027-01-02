@@ -6,8 +6,8 @@ order: 30
 
 A layout is a TOML file that describes a workspace: which windows to open, which tabs each one
 has, how each tab is split into panes, and what each pane starts with (a directory, a command, a
-shell, environment variables, a title). Layouts are plain text, so you can edit them by hand,
-share them and keep them in version control next to a project.
+shell, environment variables, a title, a preset). Layouts are plain text, so you can edit them by
+hand, share them and keep them in version control next to a project.
 
 ## Where layout files live
 
@@ -200,6 +200,7 @@ A pane can set:
 | `command`   | Typed into the pane's shell, followed by Enter, once the shell starts.   |
 | `shell`     | Program to run instead of your default shell, for this pane only.        |
 | `env`       | Extra environment variables: `env = { FOO = "bar" }`.                    |
+| `preset`    | Name of a [preset](#open-a-pane-with-a-preset) to open the pane with.    |
 | `title`     | Starting title for the pane.                                             |
 | `active`    | Give this pane focus when the layout opens.                              |
 
@@ -209,6 +210,35 @@ write a full path on Windows.
 If a `directory` does not exist, is not a folder, or cannot be checked within a fraction of a
 second, the pane starts in the default folder instead of failing.
 
+## Open a pane with a preset
+
+A pane can name one of the [presets](configuration.md#presets) in your config:
+
+```toml
+[[tabs]]
+
+  [[tabs.panes]]
+  id = "main"
+  preset = "work"
+```
+
+The pane gets the preset's theme, bell, ligatures, shell, command and environment variables. What
+the pane entry sets itself wins: its own `shell` and `command` replace the preset's, and its `env`
+is added to the preset's variables, replacing those with the same name.
+
+An empty `shell` is the same as leaving `shell` out, and an empty `preset` the same as leaving
+`preset` out. An empty `command` is not: `command = ""` replaces the preset's command, and only
+presses Enter once in the shell.
+
+On Windows, variable names ignore case, so a pane's `Path` replaces its preset's `PATH`. If one
+`env` table spells a name in more than one way, only one spelling is used: the one that sorts
+first, with capital letters before small ones (`PATH` before `Path`). An empty `TERM` is ignored
+here too. On other systems, names that differ in case are different variables.
+
+The name is taken literally, with no variables. If your config has no preset of that name, the pane
+opens without it and freminal says so. A layout stores only the name, so you need the preset in your
+own config to use a layout that someone else wrote.
+
 ## Use variables in a layout
 
 Variables let one layout serve many projects. They work in `directory`, `command`, `shell`,
@@ -217,6 +247,8 @@ Variables let one layout serve many projects. They work in `directory`, `command
 - `${name}` is a named variable. Give it a default under `[layout.variables]`.
 - `$1`, `$2`, and so on are the extra words you put after `--layout` on the command line.
 - `$ENV{NAME}` is an environment variable, such as `$ENV{HOME}`.
+
+They are not filled in within `preset`, or within the preset's own values.
 
 A reference that cannot be filled in stays as written, so a missing `$1` shows up as a literal
 `$1`. Give every variable a default if you also load the layout from the menu, which passes no
@@ -229,10 +261,12 @@ From the command line, pass the layout's name (the file name without `.toml`) or
 be repeated:
 
 ```sh
-freminal --layout dev ~/projects/frontend
 freminal --layout dev --var project_dir=~/projects/backend
-freminal --layout ./layouts/work.toml
+freminal --layout ./layouts/work.toml ~/projects/frontend
 ```
+
+Extra words fill in only `$1`, `$2` and so on. They do not change a named variable, so the `dev`
+layout above, which uses `${project_dir}`, needs `--var`.
 
 `--layout` cannot be combined with `-e`. If you also pass `--working-directory`, panes that do
 not set their own `directory` start there. See [the command-line reference](/docs/cli/).
@@ -272,8 +306,8 @@ put them in. Loading from the picker works like the menu: it replaces the curren
 and panes with no confirmation.
 
 Layouts run what they contain: `command`, `shell` and `env` take effect as soon as the layout
-loads, with no prompt. Read a layout you did not write before you open it, and keep the layouts
-folder writable only by you.
+loads, with no prompt. So do the command, shell and environment of a preset the layout names. Read a
+layout you did not write before you open it, and keep the layouts folder writable only by you.
 
 ## Save your current session
 
@@ -284,16 +318,18 @@ file. The new layout appears in the Layouts menu straight away.
 
 A saved layout records each window's size and position, the tabs and their order, the
 [tab groups](#tab-groups-in-a-layout) with their names, colours and collapsed state, the split
-structure and ratios, each pane's folder and title, the active tab and its active pane, and the
-names you gave tabs. It does not record running programs, `command`, `shell` or `env`; add those
-by hand afterwards. Folders are saved as absolute paths, and you can swap them for variables.
+structure and ratios, each pane's folder and title, the active tab and its active pane, the
+names you gave tabs, and the name of each pane's preset. It does not record running programs, a
+pane's [Toggle Ligatures](configuration.md#turn-ligatures-on-or-off-in-one-pane) choice, or
+any `command`, `shell` or `env`, including the values of a preset; add those by hand afterwards.
+Folders are saved as absolute paths, and you can swap them for variables.
 
 Freminal reads a pane's folder from the shell when shell integration is on (see
 [shell integration](shell-integration.md)) and otherwise asks the operating system, so folders
 are recorded even without it.
 
-Save Layout has no default key. To bind one, add it to `config.toml`; see
-[the keybindings reference](/docs/keybindings/):
+Save Layout has no default key. A key bound to it opens the same name prompt as the menu. To
+bind one, add it to `config.toml`; see [the keybindings reference](/docs/keybindings/):
 
 ```toml
 [keybindings]
@@ -306,6 +342,15 @@ Freminal keeps a layout called `last_session.toml` in the layouts folder. It rew
 once a minute when something has changed, and again when you close freminal. At the next launch
 it opens that layout, so your windows, tabs, splits and folders come back. Programs that were
 running are not restarted.
+
+A pane with a [preset](#open-a-pane-with-a-preset) comes back with that preset's theme, bell,
+ligatures, shell and environment variables, as your config defines them now. The preset's command is
+not typed, because you did not ask for these panes just now. (A layout you open yourself, including
+this file opened from the Layouts menu, does type it.)
+
+Only the preset's name is saved, so a pane you gave another preset with Switch Preset comes back
+with **that** preset's shell and environment, not those of the program that was running in it. A
+pane you switched to "No preset" comes back with your global settings.
 
 Restore is on by default. To turn it off:
 
@@ -326,6 +371,46 @@ restoring.
 
 If `last_session.toml` is empty or damaged, freminal shows a message and opens a normal shell.
 The file also appears in the Layouts menu as "Last Session".
+
+### If your last session does not come back
+
+Freminal keeps your saved session when it cannot restore all of it:
+
+- **The file is damaged, or some panes or windows do not open.** Freminal copies the file before
+  saving over it, and a message names the copy.
+- **Some shells exit by themselves before you type anything**, for example because of an error in a
+  startup file, while others keep running. The next save leaves those panes out, so freminal copies
+  the file first. With `--hold`, a pane that stays open after its shell exited is saved without its
+  folder, so freminal makes a copy then too.
+- **Every shell exits by itself before you type anything.** Closing the last window then does not
+  save, so the file keeps what was last saved.
+- **No pane starts**, for example because the shell set in your configuration no longer exists. The
+  file is left alone. Fix the shell and start freminal again.
+
+If freminal closes as it makes a copy, you will not see the message. Look in the layouts folder if
+something is missing. Copies have names such as `last_session-backup-2026-12-27_14-03-22-UTC.toml.bak`,
+with the time in UTC.
+
+**Only the five most recent copies are kept.** Each new one replaces the oldest, so after five more,
+the copy you need is gone. If something is missing, recover it now rather than after a few more
+launches.
+
+To use a copy:
+
+1. Rename it so that it ends in `.toml`, for example `recovered.toml`. This also keeps it from being
+   replaced.
+2. If the file was damaged, correct it.
+3. Run `freminal --layout recovered`.
+
+The Layouts menu lists it too, the next time you start freminal, but as "Last Session": the menu
+shows the `name` written in the file, so change that to tell the two apart.
+
+If a message says "Session is not being saved", freminal could not make the copy, so it leaves the
+file alone and saves no session until it can. The message gives the reason, such as a file that
+freminal is not allowed to read. Fix that, or move `last_session.toml` out of the folder.
+
+You cannot save a layout of your own under the name "last session", because freminal would replace
+it with the next automatic save.
 
 ## Manage the library
 

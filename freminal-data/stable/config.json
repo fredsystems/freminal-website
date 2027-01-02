@@ -40,7 +40,7 @@
         {
           "default": "true",
           "deprecated": false,
-          "description": "Enable OpenType ligatures (`liga`, `clig`).  Default: `true`.",
+          "description": "Enable OpenType ligatures (`liga`, `clig`, `calt`).  Default: `true`.",
           "home_manager": "programs.freminal.settings.font.ligatures",
           "key": "ligatures",
           "settings": [
@@ -185,7 +185,7 @@
       ]
     },
     {
-      "description": "The colour theme: which built-in palette to use, separately for dark and light, and whether to follow the operating system's light or dark preference.",
+      "description": "The colour theme: which palette to use, built-in or one of `[custom_themes]`, separately for dark and light, and whether to follow the operating system's light or dark preference.",
       "home_manager": "programs.freminal.settings.theme",
       "key": "theme",
       "options": [
@@ -611,6 +611,31 @@
           "since": "0.9.0",
           "type": "boolean",
           "values": []
+        },
+        {
+          "default": "\"split\"",
+          "deprecated": false,
+          "description": "Which panes have a title bar, which shows the pane's title, or the\nname of its folder when it has no title. The bar takes one row from\neach pane that has one. Accepted values: `\"never\"` or `\"split\"`\n(only while a tab shows more than one pane). Default: `\"split\"`.",
+          "home_manager": "programs.freminal.settings.tabs.pane_title_bar",
+          "key": "pane_title_bar",
+          "settings": [
+            {
+              "group": null,
+              "tab": "Tabs"
+            }
+          ],
+          "since": "0.14.0",
+          "type": "string",
+          "values": [
+            {
+              "description": "No pane has a title bar.",
+              "value": "never"
+            },
+            {
+              "description": "Each pane of a tab that shows more than one pane has a title bar, one\nterminal row high, showing the pane's title, or the name of its folder\nwhen it has no title. A lone pane and a zoomed pane have none.\nDefault.",
+              "value": "split"
+            }
+          ]
         }
       ]
     },
@@ -1849,7 +1874,7 @@
         {
           "default": "\"modern\"",
           "deprecated": false,
-          "description": "The chrome style profile: Modern (rounded/soft) or Retro (sharp/dense).\n\nDefault: `\"modern\"`.",
+          "description": "The chrome style profile: Modern (rounded and soft, with sans-serif text)\nor Retro (sharp and dense, with text in the terminal font).\n\nDefault: `\"modern\"`.",
           "home_manager": "programs.freminal.settings.chrome.profile",
           "key": "profile",
           "settings": [
@@ -1862,11 +1887,11 @@
           "type": "string",
           "values": [
             {
-              "description": "Rounded corners, soft borders, and generous spacing.\n\nIntended to match the visual style of modern applications such as\nVS Code and Ghostty.",
+              "description": "Rounded corners, soft borders, generous spacing, and sans-serif text.\n\nIntended to match the visual style of modern applications such as\nVS Code and Ghostty.",
               "value": "modern"
             },
             {
-              "description": "Sharp (zero-radius) corners, harder borders, and tighter spacing.\n\nIntended to evoke the look of classic terminal applications and\nolder desktop environments.",
+              "description": "Sharp (zero-radius) corners, harder borders, tighter spacing, and text in\nthe terminal font.\n\nIntended to evoke the look of classic terminal applications and\nolder desktop environments.",
               "value": "retro"
             }
           ]
@@ -2008,7 +2033,19 @@
       ]
     },
     {
-      "description": "Keyboard shortcut overrides. Each key is an action name and each value is a key combination; only the shortcuts you list change. See the [keybindings reference](/docs/keybindings/) for every action and its default shortcut.",
+      "description": "Presets: named bundles of settings that a pane can be opened with, one `[presets.NAME]` table each. A name must not be blank. When more than one configuration file has a `[presets]` section, the one read last is used on its own: presets from different files are not combined. There are none by default. Each preset may set `dark_theme`, `light_theme`, `bell`, `ligatures`, `shell`, `command` and `env`. See [Presets](/docs/configuration/#presets).",
+      "home_manager": "programs.freminal.settings.presets",
+      "key": "presets",
+      "options": []
+    },
+    {
+      "description": "Colour themes of your own, one `[custom_themes.NAME]` table each. `foreground`, `background` and `ansi` (16 colours) are required; `cursor`, `cursor_text`, `selection_bg` and `selection_fg` are optional. Every colour is written `\"#rrggbb\"`. A theme is named wherever a built-in one can be, by exactly the name of its table. A name must not be blank. One that a built-in theme has, whatever the case, is accepted with a warning in the log; where it is the built-in theme's name as written in `[theme]`, yours is used in its place. When more than one configuration file has a `[custom_themes]` section, the one read last is used on its own: themes from different files are not combined. There are none by default. See [Custom themes](/docs/configuration/#custom-themes).",
+      "home_manager": "programs.freminal.settings.custom_themes",
+      "key": "custom_themes",
+      "options": []
+    },
+    {
+      "description": "Keyboard shortcut overrides. Each key is an action name and each value is a key combination, a list of them, or `\"none\"` for no shortcut. What you set replaces the action's default, so list the default too if you want to keep it. A combination you set is taken from any other action that has it by default. If you set the same one for two actions, the action whose name comes first in the alphabet gets it, and the other does not go back to its default. See the [keybindings reference](/docs/keybindings/) for every action and its default shortcut.",
       "home_manager": "programs.freminal.settings.keybindings",
       "key": "keybindings",
       "options": []
