@@ -4299,7 +4299,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": "Only takes effect while `?40` (allow column-mode switching) is also set; otherwise the request\nis ignored, as xterm does.\n\nA switch clears the screen and homes the cursor. It also puts the top, bottom, left and right\nmargins back to the screen edges, turns left and right margin mode (`?69`) off, and makes every\nline on the screen single width, single height. Origin mode is turned off only when the width\nchanges; a switch to the width the screen already has keeps it.\n\nRestoring `?3` with `XTRESTORE` is not a switch: it clears the screen and homes the cursor, and\nonly when the saved width differs from the current one does it resize, which resets every margin and\nturns origin mode off. Left and right margin mode is not touched. Line sizes are kept only when the\nwidth stays the same; a width change rebuilds the rows and loses them.\n",
+    "description": "freminal allows switching by default. While a program has reset `?40` (allow column-mode\nswitching), the request is ignored.\n\nA switch clears the screen and homes the cursor. It also puts the top, bottom, left and right\nmargins back to the screen edges, turns left and right margin mode (`?69`) off, and makes every\nline on the screen single width, single height. Origin mode is turned off only when the width\nchanges; a switch to the width the screen already has keeps it.\n\nRestoring `?3` with `XTRESTORE` is not a switch: it clears the screen and homes the cursor, and\nonly when the saved width differs from the current one does it resize, which resets every margin and\nturns origin mode off. Left and right margin mode is not touched. Line sizes are kept only when the\nwidth stays the same; a width change rebuilds the rows and loses them.\n\nNeither form wraps the scrollback history again straight away. The history is wrapped to the new\nwidth once output pauses, or at the next window resize. While output keeps coming without a\npause, the history stays as it was. Until it is wrapped, a scrolled-back view is cut at\nthe edge of the screen; search and copying still include the whole text. Scrolling history back\nonto the screen with `CSI + T` before then cuts the rows to the screen's width.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -4348,7 +4348,7 @@
   {
     "codes": null,
     "concepts": [],
-    "description": null,
+    "description": "freminal has this mode set by default, so a program does not need to set it before switching.\nWhile it is reset, `?3` is ignored.\n",
     "example": null,
     "family": "dec-mode",
     "gap": null,
@@ -7395,7 +7395,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "The URI is everything after the first `;`, so it may itself contain `;`. The\nhost part must be empty, `localhost`, or the local hostname, and the decoded\npath must be absolute, valid UTF-8 and free of control characters; a URI that\nfails these checks clears the stored directory instead of setting it.\n\nThe URI scheme may also be `kitty-shell-cwd://host/path`, which kitty's shell\nintegration is observed to send. The path is taken as written, with no percent-decoding, and\nthe same host, absolute-path and control-character rules apply.\n\nNew tabs, splits and saved layouts use this directory only when it still\nexists on disk, falling back to the child process's own working directory\notherwise.\n",
+    "description": "The URI is everything after the first `;`, so it may itself contain `;`. The\nhost part must be empty, `localhost`, or the local hostname, and the decoded\npath must be absolute, valid UTF-8 and free of control characters; a URI that\nfails these checks clears the stored directory instead of setting it. So does a\ndecoded path longer than 4096 bytes, which is never shortened.\n\nThe URI scheme may also be `kitty-shell-cwd://host/path`, which kitty's shell\nintegration is observed to send. The path is taken as written, with no percent-decoding, and\nthe same host, absolute-path and control-character rules apply.\n\nNew tabs, splits and saved layouts use this directory only when it still\nexists on disk, falling back to the child process's own working directory\notherwise.\n",
     "example": null,
     "family": "osc",
     "gap": null,
@@ -7597,7 +7597,7 @@
     "concepts": [
       "osc-parsing"
     ],
-    "description": "The path may be wrapped in one pair of double quotes, which are removed. It is\nused as written, with no percent-decoding, and must be non-empty, free of\ncontrol characters and absolute: a POSIX path starting with `/`, or on Windows\na local drive path such as `C:\\x` or `C:/x`. UNC, device and relative paths are\nrefused. A report that fails these checks clears the stored directory instead\nof setting it, as OSC 7 does.\n\nNew tabs, splits and saved layouts use this directory only when it still\nexists on disk.\n",
+    "description": "The path may be wrapped in one pair of double quotes, which are removed. It is\nused as written, with no percent-decoding, and must be non-empty, free of\ncontrol characters and absolute: a POSIX path starting with `/`, or on Windows\na local drive path such as `C:\\x` or `C:/x`. UNC, device and relative paths are\nrefused, and so is a path longer than 4096 bytes, which is never shortened. A\nreport that fails these checks clears the stored directory instead of setting\nit, as OSC 7 does.\n\nNew tabs, splits and saved layouts use this directory only when it still\nexists on disk.\n",
     "example": "printf '\\e]9;9;\"%s\"\\e\\\\' \"$PWD\"",
     "family": "osc",
     "gap": null,

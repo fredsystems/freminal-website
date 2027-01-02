@@ -466,7 +466,9 @@
           "summary": "A program that keeps writing while its pane's output is paused no longer makes freminal's memory grow; it waits until the pane goes on."
         },
         {
-          "advisories": [],
+          "advisories": [
+            "GHSA-93vx-v3f5-73cq"
+          ],
           "area": "terminal",
           "details": "A program in the terminal (or a remote host) could send a symlink whose modification time was far\noutside the range the system can store, and freminal's handling of that pane's output stopped with a\npanic. The time is now clamped or ignored when the system cannot store it, and the symlink is still\ncreated.\n",
           "issues": [],
@@ -4759,13 +4761,26 @@
   "unreleased": [
     {
       "advisories": [],
+      "area": "shell-integration",
+      "details": "It can still take longer as the history grows if the mark belongs to an older command that has not finished.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Leaving the alternate screen after a shell-integration mark was written there is faster with a long command history."
+    },
+    {
+      "advisories": [],
       "area": "ui",
       "details": null,
       "issues": [],
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        777
+      ],
       "summary": "In the `retro` interface style, a new font family now shows in the menu bar and tab names at once, not only after the window is next fully redrawn."
     },
     {
@@ -4793,6 +4808,19 @@
         756
       ],
       "summary": "Confirming a close no longer closes a different tab or pane when the one you were asked about has already gone."
+    },
+    {
+      "advisories": [
+        "GHSA-p9g4-j987-jq97"
+      ],
+      "area": "scrollback",
+      "details": "A program, or a file shown with `cat`, could freeze a pane with a long scrollback by switching the column count many\ntimes. A switch now leaves the scrollback alone; it is re-wrapped once, when the output pauses. A switch also no longer\nloses scrollback lines when the screen widens.\n",
+      "issues": [],
+      "kind": "security",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Switching repeatedly between 80 and 132 columns no longer re-wraps the whole scrollback each time, which could freeze a pane."
     },
     {
       "advisories": [],
@@ -4848,6 +4876,17 @@
     },
     {
       "advisories": [],
+      "area": "shell-integration",
+      "details": "A command may still be missing if its output scrolled it out of view and then paused before finishing, if it is taller\nthan the screen, or if a great deal of output came at once.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Command history can now list commands that have scrolled out of view, and no longer adds a space where a long command wrapped."
+    },
+    {
+      "advisories": [],
       "area": "ui",
       "details": "Press `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS), or choose Command Palette from the Window menu.\n\n- The start of each word is enough, in any order, and so are the first letters: `nt` finds New Tab.\n- Many actions that would do nothing at the moment, such as Close Tab with only one tab, are greyed\n  out.\n- To use another shortcut, bind `open_command_palette` under `[keybindings]`.\n",
       "issues": [],
@@ -4880,7 +4919,9 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        770
+      ],
       "summary": "Answering a prompt no longer also runs an entry of the terminal's right-click menu, such as Paste, behind it."
     },
     {
@@ -4898,13 +4939,26 @@
     },
     {
       "advisories": [],
+      "area": "selection",
+      "details": null,
+      "issues": [],
+      "kind": "performance",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Copying a long selection from scrollback history is much faster."
+    },
+    {
+      "advisories": [],
       "area": "layouts",
       "details": "With a layout name already typed, confirming a paste or a close with Ctrl+Enter also saved the layout, and replaced an\nexisting one of the same name without asking. A dialog with a prompt over it is now greyed out and takes no keys or\nclicks until the prompt is gone. It keeps what was typed into it.\n",
       "issues": [],
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        770
+      ],
       "summary": "Answering a prompt no longer also answers the Save Layout, tab rename or tab group dialog underneath it."
     },
     {
@@ -4915,8 +4969,36 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        776
+      ],
       "summary": "Ctrl-C and other keys reach the program quickly while it is printing a flood of output."
+    },
+    {
+      "advisories": [],
+      "area": "keyboard",
+      "details": "A shortcut set to Ctrl+X was ignored and the key went to the running program. On Windows,\nshortcuts using Ctrl+Insert or Shift+Delete now work too, including Reset Terminal's default\nCtrl+Shift+Delete, and Settings records them as the keys you pressed. The keyboard's own Copy and\nCut keys no longer run a shortcut set on Ctrl+C or Ctrl+X.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        800
+      ],
+      "summary": "Shortcuts on Ctrl+X now work, and Settings can record Ctrl+C and Ctrl+X."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": "This happens when the window's last shell exits while Settings holds unsaved changes. The pane also shows how the shell ended,\nas a pane started with `--hold` does. The next key closes it.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        838
+      ],
+      "summary": "Declining to close a window whose shell has exited keeps its last output: you can still scroll, search and copy it."
     },
     {
       "advisories": [],
@@ -4930,6 +5012,28 @@
         756
       ],
       "summary": "Dialogs are now drawn above an open search bar or command history list, which could cover them."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "Both are now on a solid card in the theme's colors and the interface font. Before, they were white text on a black box\nand on a dark overlay, whatever the theme. The terminal is only lightly dimmed behind \"Drop files here\".\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The size shown while resizing and the prompt for dropped files follow the theme."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "This helps where the system tells Freminal about dragged files. On native Wayland it does not yet, so there is no prompt there.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The prompt for dropped files is no longer held back, or left behind, in a window where nothing else is changing."
     },
     {
       "advisories": [],
@@ -4965,7 +5069,9 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        777
+      ],
       "summary": "At a fractional display scale, a pane or window with room for an exact number of rows or columns no longer loses one of them."
     },
     {
@@ -4984,12 +5090,27 @@
     {
       "advisories": [],
       "area": "tabs-and-panes",
+      "details": "Each pane used to have its own font zoom, but the whole tab was drawn at the focused pane's size. A split, or\nclosing the pane you had zoomed in, could put the tab back to the normal size without warning. Moving between\npanes of different zoom resized every pane in the tab, so their programs redrew and the window could stutter,\neven when only the pointer moved.\n\nEach tab now has one font zoom, and moving between its panes resizes nothing. Other tabs keep their own.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        817
+      ],
+      "summary": "Font zoom applies to the whole tab, so splitting it or closing a pane no longer resets the font size."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
       "details": null,
       "issues": [],
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        770
+      ],
       "summary": "The first letter typed right after closing the tab group editor reaches the shell."
     },
     {
@@ -5000,7 +5121,9 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        770
+      ],
       "summary": "Holding Enter or Escape while it closes a list, prompt or menu no longer types it into the shell as well."
     },
     {
@@ -5011,8 +5134,34 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        770
+      ],
       "summary": "The first key typed after returning to a tab or pane is no longer lost when a dialog was open as you left it."
+    },
+    {
+      "advisories": [],
+      "area": "notifications",
+      "details": "It waited until something else redrew the window, and could expire without being shown. It takes\n`allow_clipboard_write = \"all\"` for a hidden window to write the clipboard.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The \"Clipboard updated\" message for a copy made in a hidden window now appears in the visible ones straight away."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "Press `Ctrl+Shift+E` (`Cmd+Shift+E` on macOS), or choose Hints Mode from the command palette. Everything that can be\npicked gets a two-letter tag.\n\n- Type a tag to copy what it marks.\n- To open a link, hold Shift for the second letter. The link does not open yet: its address is shown, and `Enter` opens\n  it. What a link says on screen can differ from where it goes.\n- `Escape`, a mouse click or the mouse wheel leaves the mode.\n- To use another shortcut, bind `enter_hints_mode` under `[keybindings]`.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        821
+      ],
+      "summary": "Hints mode copies or opens links, IP addresses, hashes and numbers on screen from the keyboard."
     },
     {
       "advisories": [],
@@ -5041,6 +5190,17 @@
       "summary": "With focus-follows-mouse on, which is the default, a pointer that is not moving no longer takes focus."
     },
     {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The name of the tab under the mouse is easier to read in five themes: ayu-light, catppuccin-latte, everforest-dark, everforest-light and one-dark."
+    },
+    {
       "advisories": [
         "GHSA-8j3x-j584-ghp9",
         "GHSA-jw9m-68fj-p6fj"
@@ -5051,7 +5211,9 @@
       "kind": "security",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        772
+      ],
       "summary": "Output with a very long hyperlink can no longer freeze freminal or use up memory."
     },
     {
@@ -5062,7 +5224,9 @@
       "kind": "changed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        772
+      ],
       "summary": "Hyperlinks (OSC 8) longer than 8192 bytes are no longer made clickable."
     },
     {
@@ -5073,7 +5237,9 @@
       "kind": "changed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        748
+      ],
       "summary": "Menus, tabs, dialogs and Settings in the `modern` interface style are now drawn in IBM Plex Sans, which is built in."
     },
     {
@@ -5123,8 +5289,23 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        770
+      ],
       "summary": "Text typed quickly after a shortcut goes to the list, prompt, tab or pane it opens, instead of the shell you were in."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
+      "details": null,
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        834
+      ],
+      "summary": "A window now closes when its last shell exits, instead of asking about a command that had ended or staying open, blank and impossible to close."
     },
     {
       "advisories": [],
@@ -5228,7 +5409,9 @@
       "kind": "removed",
       "migration": "If freminal starts your shell with its bundled scripts, that shell needs no change. Update any copy of the\nscripts from v0.13.3 or earlier that you keep yourself: in `FREMINAL_RESOURCES_DIR`, in a\n`freminal/shell-integration` folder under `XDG_DATA_DIRS`, or on a remote host. In scripts of your own,\nsend `aid=freminal-<pid>` instead of `freminal=1;fid=<id>`.\n",
       "platforms": [],
-      "prs": [],
+      "prs": [
+        744
+      ],
       "summary": "Prompt markers tagged `freminal=1;fid=` no longer count as freminal's own and are treated like any other tool's."
     },
     {
@@ -5243,6 +5426,17 @@
         779
       ],
       "summary": "Turning ligatures off now also turns off contextual ligatures, which only the uncommon fonts that have them kept drawing."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "Their rows are roomier, have the shape of the style you chose, and light up under the pointer. A command's OK or ER stands at the right of the command.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The command history and the layout picker look like the command palette."
     },
     {
       "advisories": [],
@@ -5265,7 +5459,9 @@
       "kind": "performance",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        774
+      ],
       "summary": "Scrolling between left and right margins, as a side-by-side split in tmux can do, takes far less time."
     },
     {
@@ -5330,7 +5526,9 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        770
+      ],
       "summary": "Enter or Escape on a menu, a tab rename or a tab group editor no longer also saves or cancels an open Save Layout prompt."
     },
     {
@@ -5349,12 +5547,27 @@
     {
       "advisories": [],
       "area": "tabs-and-panes",
+      "details": "This covers the margin beside the pane and the strip left of its text, whether the background comes from a preset, from the program running in the pane or from reverse video. Title bars and the borders between panes keep the theme's colors.",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        839
+      ],
+      "summary": "A pane with a background of its own fills its edges with it, instead of leaving a band of the theme's color around the text."
+    },
+    {
+      "advisories": [],
+      "area": "tabs-and-panes",
       "details": "The focused pane's border uses the theme's accent color and the others its border color, each\nadjusted where needed so that the focused pane always stands out. On light themes the other borders\nare no longer darker than the focused one. The yellow borders shown during broadcast input are\nunchanged.\n",
       "issues": [],
       "kind": "changed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        748
+      ],
       "summary": "The borders between split panes now follow the theme."
     },
     {
@@ -5393,7 +5606,9 @@
       "kind": "added",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        777
+      ],
       "summary": "Each pane of a split tab has a title bar by default, which takes one row; set `pane_title_bar` to `never` to turn it off."
     },
     {
@@ -5430,22 +5645,73 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        777
+      ],
       "summary": "The lock in the menu bar no longer occasionally stays missing at a password prompt, or stays on after one, until the window is next redrawn."
     },
     {
       "advisories": [],
+      "area": "keyboard",
+      "details": "Those keys pasted whatever your shortcuts said, and Settings could not record them. Cmd+V on\nmacOS and Shift+Insert on Windows still paste while no shortcut uses them.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        800
+      ],
+      "summary": "Moving Paste now frees Cmd+Shift+V on macOS, and Cmd+V or Windows Shift+Insert can be given to another action."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "They had a fixed width, so a window narrower than that showed only their middle. They now become as narrow as the\nwindow, and text wraps or ends in \"…\" where it no longer fits.\n\nA layout with a very long name and a description no longer makes the layout picker wider than it should be.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        833
+      ],
+      "summary": "The layout picker and the command history list fit a narrow window instead of being cut off at both sides."
+    },
+    {
+      "advisories": [],
       "area": "tabs-and-panes",
-      "details": "Define one under `[presets.<name>]` in `config.toml`, or on the new Presets tab of the Settings\nwindow.\n\n- New Tab with Preset (`Ctrl+Shift+Alt+T`, or the Tab menu) opens a tab with the preset you pick.\n- Switch Preset (`Ctrl+Shift+Alt+P`, or the Pane menu) changes the focused pane's theme, bell and\n  ligatures at once. The running program keeps its shell and environment.\n- A split takes its pane's preset, without typing the command again.\n- A layout pane can name one with `preset = \"<name>\"`, and saved layouts and sessions keep the\n  name.\n",
+      "details": "Define one under `[presets.<name>]` in `config.toml`, or on the new Presets tab of the Settings\nwindow.\n\n- New Tab with Preset (`Ctrl+Shift+Alt+T`, or the Tab menu) opens a tab with the preset you pick.\n- Switch Preset (`Ctrl+Shift+Alt+P`, or the Pane menu) changes the focused pane's theme, bell and\n  ligatures at once. The running program keeps its shell and environment.\n- Both lists open with the first preset highlighted, so Enter alone chooses it. Switch Preset\n  highlights the pane's own preset when it has one.\n- The Presets tab names both ways to use a preset, with the shortcuts you have set.\n- A split takes its pane's preset, without typing the command again.\n- A layout pane can name one with `preset = \"<name>\"`, and saved layouts and sessions keep the\n  name.\n",
       "issues": [],
       "kind": "added",
       "migration": null,
       "platforms": [],
       "prs": [
         756,
-        779
+        779,
+        840
       ],
       "summary": "Presets open a tab or pane with its own theme, shell, startup command, environment variables, bell and ligatures."
+    },
+    {
+      "advisories": [],
+      "area": "terminal",
+      "details": "The log line for an invalid or ignored escape sequence included recent output, printed text\namong it. It now records printed text as a length. This only affected the log at the `debug`\nlevel or finer; the default is `info`.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Debug logs no longer hold text that was printed on the screen."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "In most dark themes it was the colour of the prompt itself, so the prompt seemed to have a title and buttons and to ask nothing.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The question in the close, broadcast input and permission prompts can be read in every built-in theme."
     },
     {
       "advisories": [],
@@ -5514,6 +5780,30 @@
     },
     {
       "advisories": [],
+      "area": "notifications",
+      "details": "The message that is showing stays up for its full time again instead, and moves below any other\nmessages as the newest. One copy in an application\nthat writes the clipboard several times, as some do with OSC 52, showed the same \"Clipboard\nupdated\" message once for each write. The same clipboard message or notification from two panes\nstill shows twice, and OSC 99 notifications still follow the program that sent them.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "An in-window message that is already showing is no longer stacked a second time when it is repeated."
+    },
+    {
+      "advisories": [],
+      "area": "shell-integration",
+      "details": "freminal keeps the directory with every shell prompt in the scrollback. A program could report a path of up to a\nmegabyte and print a few thousand prompt marks, and the system could then end freminal, with every pane in it. A\ndirectory reported with OSC 7 or OSC 9;9 that is longer than 4096 bytes is now ignored, and freminal uses the\nshell's real directory instead. Consecutive prompts in the same directory share one copy of its name.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        827
+      ],
+      "summary": "A program that reports a very long working directory can no longer make freminal run out of memory."
+    },
+    {
+      "advisories": [],
       "area": "terminal",
       "details": null,
       "issues": [],
@@ -5533,7 +5823,9 @@
       "kind": "changed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        748
+      ],
       "summary": "The `retro` interface style now draws menus, tabs, dialogs and Settings in a monospace font."
     },
     {
@@ -5544,7 +5836,9 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        770
+      ],
       "summary": "Pressing Enter in an empty Save Layout prompt no longer drops the letter typed right after it."
     },
     {
@@ -5572,6 +5866,43 @@
         759
       ],
       "summary": "The Save Layout prompt keeps taking the name after Enter with no name, Tab or a click elsewhere."
+    },
+    {
+      "advisories": [
+        "GHSA-fmj8-8hwq-32r9"
+      ],
+      "area": "scrollback",
+      "details": "A program, or a file shown with `cat`, could keep printing at the top left of the screen. When the top line continued\na long line that had wrapped, and the scrollback above it was compressed, the pane froze. No click was needed.\n",
+      "issues": [],
+      "kind": "security",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Output that keeps printing at the top left of the screen can no longer freeze a pane."
+    },
+    {
+      "advisories": [],
+      "area": "search",
+      "details": "The leftover line stayed until the terminal scrolled. The bar's top and left edges could also be missing\nor out of date.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        801
+      ],
+      "summary": "The search bar no longer leaves part of its old border on screen, or loses its right edge, when its match counter changes."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "They were the characters <, > and X. What they do and their tooltips are the same.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The buttons of the search bar and the command history are icons, and the close button looks like a tab's."
     },
     {
       "advisories": [],
@@ -5685,7 +6016,9 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        770
+      ],
       "summary": "Ctrl+Super+wheel no longer changes the font size while the search bar is open, as it already did not without it."
     },
     {
@@ -5735,7 +6068,9 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        792
+      ],
       "summary": "The sample text on the Font tab of the Settings window is drawn in the font you pick, before you apply it."
     },
     {
@@ -5753,6 +6088,28 @@
     },
     {
       "advisories": [],
+      "area": "ui",
+      "details": "Reset to Defaults, the button that unbinds a shortcut, the one that removes a paste guard pattern and the one that deletes a saved layout still acted while the question was up. Choosing Save then saved the reset or the removal too, and a layout's file was deleted whatever you chose.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "While Settings asks what to do with your unsaved changes, the buttons behind the question no longer reset or remove anything."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "In most dark themes the headings Session Restore, Default Layout and Layout Library were the colour of the window and could not be seen. Explanations were too faint to read in many themes, and had three different looks. In a narrow window the tab you are on, or reach with the Tab key, is now scrolled into view. With a see-through background (`background_opacity` under 1) text in this window can still be hard to read, mostly in light themes. When the config file cannot be changed, for example because home-manager manages it, the settings are still drawn faded and are hard to read in some themes.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "The Settings window's tabs now look like the tab bar's, and its headings and explanations can be read in every built-in theme."
+    },
+    {
+      "advisories": [],
       "area": "config",
       "details": "This covers both Apply in the Settings window and Reload Config. A shell given with `--shell`\nstill applies for as long as freminal runs.\n",
       "issues": [],
@@ -5766,13 +6123,41 @@
     },
     {
       "advisories": [],
+      "area": "keyboard",
+      "details": "For example, `copy = [\"Ctrl+Shift+C\", \"Ctrl+Insert\"]`. An empty list means no shortcut, like `\"none\"`.\nRecording a shortcut in Settings replaces the whole list, and the dialog names what the action loses.\n",
+      "issues": [],
+      "kind": "added",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        800
+      ],
+      "summary": "An action can have several shortcuts: give it a list under `[keybindings]`."
+    },
+    {
+      "advisories": [],
+      "area": "keyboard",
+      "details": "Before, the default kept working beside your own shortcut, although the Settings window showed only\nyours. The key never reached the program in the terminal. Settings now shows every shortcut an action\nreally has.\n\nA combination you set for one action is taken from any other action that has it by default. If you set\nthe same one for two actions, the action whose name comes first in the alphabet gets it, and the other\ndoes not go back to its default. Before, which one got it could change from one start to the next.\n",
+      "issues": [],
+      "kind": "changed",
+      "migration": "If you use both the default and your own shortcut for an action, list both:\n`copy = [\"Ctrl+Shift+C\", \"Ctrl+Insert\"]`. This matters most for `copy`: if you moved it to another key,\n`Ctrl+Shift+C` no longer copies. The program in the terminal gets the key instead, and a shell that does\nnot know it, such as bash or zsh, may print a few characters like `9;6u` on the command line. It does not\ninterrupt the program.\n",
+      "platforms": [],
+      "prs": [
+        800
+      ],
+      "summary": "A shortcut you set under `[keybindings]` or in Settings now replaces the default instead of adding to it."
+    },
+    {
+      "advisories": [],
       "area": "tabs-and-panes",
       "details": "With a button of the menu bar or tab bar focused, Space closed or opened a tab, switched tabs or ran a menu entry while the\nprompt was still waiting for an answer. Space still works the prompt's own buttons and text field.\n",
       "issues": [],
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        770
+      ],
       "summary": "Pressing Space while a prompt is open no longer works a button behind it, which could close a tab."
     },
     {
@@ -5796,7 +6181,9 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        770
+      ],
       "summary": "The first letter typed right after opening the tab rename box or the tab group editor is no longer lost."
     },
     {
@@ -5807,7 +6194,9 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        748
+      ],
       "summary": "A collapsed tab group with a bell no longer sometimes shows a short name cut off, such as `wo…` for `work`."
     },
     {
@@ -5818,7 +6207,9 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        748
+      ],
       "summary": "Renaming a tab no longer makes the tab bar taller and pushes the terminal down."
     },
     {
@@ -5901,6 +6292,17 @@
     },
     {
       "advisories": [],
+      "area": "notifications",
+      "details": "A second window redrawing during a click could make the click do nothing. A click made just as the\nmessages moved could dismiss a different one, or tell a program that its OSC 99 notification had\nbeen clicked; such a click now does nothing.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [],
+      "summary": "Clicks on in-window messages are no longer lost with two windows open, or taken by a message that just moved."
+    },
+    {
+      "advisories": [],
       "area": "fonts",
       "details": "Run it from the command palette, or bind `toggle_ligatures` under `[keybindings]`; it has no default\nkey. The choice is not saved. It ends when Apply or Reload Config changes that pane's ligature\nsetting, or when you use Switch Preset on the pane.\n",
       "issues": [],
@@ -5913,14 +6315,18 @@
       "summary": "Toggle Ligatures turns font ligatures on or off in the focused pane only."
     },
     {
-      "advisories": [],
+      "advisories": [
+        "GHSA-6g2j-m943-5mcq"
+      ],
       "area": "terminal",
       "details": "A program, or a file shown with `cat`, could print text that took far longer to search for links than it took\nto print. The pane then stopped updating and answering keys until the search finished. A long URL printed in\nmany colors could freeze every window in the same way. Turning `auto_detect_urls` off also avoided both.\n",
       "issues": [],
       "kind": "security",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        769
+      ],
       "summary": "Output with very long or very many plain-text URLs can no longer freeze a pane, or all of freminal, for seconds or minutes."
     },
     {
@@ -5931,8 +6337,23 @@
       "kind": "changed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        769
+      ],
       "summary": "Plain-text URLs longer than 8192 bytes are no longer made clickable."
+    },
+    {
+      "advisories": [],
+      "area": "ui",
+      "details": "It named a menu bar shortcut that opens the command history, a Settings shortcut that was\nwrong, and the Edit menu. It also said every change applies as you edit; only appearance changes\nare previewed before you click Apply or OK. The Layouts page now names the right folder on macOS and\nWindows, and says that a layout saves every window and opens in new ones.\n",
+      "issues": [],
+      "kind": "fixed",
+      "migration": null,
+      "platforms": [],
+      "prs": [
+        800
+      ],
+      "summary": "The welcome dialog names the shortcuts you actually have, and says Settings is in the Freminal menu."
     },
     {
       "advisories": [],
@@ -5942,7 +6363,9 @@
       "kind": "security",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        760
+      ],
       "summary": "Updated the D-Bus library behind desktop notifications on Linux and the BSDs to a version without a published security advisory."
     },
     {
@@ -5953,7 +6376,9 @@
       "kind": "fixed",
       "migration": null,
       "platforms": [],
-      "prs": [],
+      "prs": [
+        777
+      ],
       "summary": "A pane left alone in its tab no longer stays marked as zoomed, which greyed out \"Un-Zoom Pane\" in the Pane menu."
     }
   ]

@@ -598,8 +598,15 @@
   },
   {
     "action": "enter_hints_mode",
-    "defaults": [],
-    "description": "Label the links and other patterns on screen so one can be picked by\ntyping its label.\n\nNot available yet: the action is accepted in `[keybindings]` but does\nnothing. No default binding; `Ctrl+Shift+E` is reserved for it.",
+    "defaults": [
+      {
+        "alt": false,
+        "ctrl": true,
+        "key": "E",
+        "shift": true
+      }
+    ],
+    "description": "Pick a link, or other text worth copying, off the screen by typing its\nlabel.\n\nLinks, IP addresses, hashes and numbers on the focused pane's screen\nget a two-letter label each. Type a label to copy what it marks. To\nopen a link instead, hold Shift for the second letter: the address is\nalways shown first, and `Enter` opens it. `Escape`, a mouse click or\nthe mouse wheel leaves the mode.\n\nDefault binding: `Ctrl+Shift+E`.",
     "label": "Hints Mode"
   },
   {
